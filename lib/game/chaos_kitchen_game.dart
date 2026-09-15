@@ -78,6 +78,11 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
   final Set<LogicalKeyboardKey> _keyDownEvents = <LogicalKeyboardKey>{};
   final Map<int, int> _interactionTargets = <int, int>{};
 
+  /// Press order of each key, used to disambiguate facing when the chef is
+  /// moving diagonally (most recently pressed direction wins).
+  final Map<LogicalKeyboardKey, int> _keyDownOrder = <LogicalKeyboardKey, int>{};
+  int _keySeq = 0;
+
   double get timeLeft => (level.duration - elapsed).clamp(0.0, 1e9);
 
   @override
@@ -134,6 +139,7 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
     _syncInputKeys();
     if (event is KeyDownEvent) {
       _keyDownEvents.add(event.logicalKey);
+      _keyDownOrder[event.logicalKey] = _keySeq++;
     }
     return KeyEventResult.handled;
   }
@@ -141,7 +147,10 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
   /// Updates a virtual key from the mobile touch controls.
   void setTouchKey(LogicalKeyboardKey key, bool pressed) {
     if (pressed) {
-      if (_touchKeys.add(key)) _keyDownEvents.add(key);
+      if (_touchKeys.add(key)) {
+        _keyDownEvents.add(key);
+        _keyDownOrder[key] = _keySeq++;
+      }
     } else {
       _touchKeys.remove(key);
     }
@@ -244,10 +253,13 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
     p.moving = dx != 0 || dy != 0;
     if (!p.moving) return;
 
+    // Diagonal movement is allowed, but facing is snapped to a cardinal
+    // direction so interaction / throwing never target an ambiguous tile.
+    p.facing = _resolveFacing(p, dx, dy);
+
     final len = sqrt(dx * dx + dy * dy);
     dx /= len;
     dy /= len;
-    p.facing = Vector2(dx, dy);
 
     final step = Player.speed * dt;
     // X axis, then Y axis: blocked axes slide along the obstacle.
@@ -255,6 +267,23 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
     if (isBoxFree(nx, p.position.y)) p.position.x = nx;
     final ny = p.position.y + dy * step;
     if (isBoxFree(p.position.x, ny)) p.position.y = ny;
+  }
+
+  /// Cardinal facing for the current input. When two directions are held the
+  /// most recently pressed one wins, which matches player intent and keeps
+  /// [Player.facingTile] pointing at the tile the chef is actually looking at.
+  Vector2 _resolveFacing(Player p, double dx, double dy) {
+    final c = p.controls;
+    if (dx != 0 && dy != 0) {
+      final horizontal = dx < 0 ? c.left : c.right;
+      final vertical = dy < 0 ? c.up : c.down;
+      final hOrder = _keyDownOrder[horizontal] ?? -1;
+      final vOrder = _keyDownOrder[vertical] ?? -1;
+      if (hOrder >= vOrder) return Vector2(dx.sign, 0);
+      return Vector2(0, dy.sign);
+    }
+    if (dx != 0) return Vector2(dx.sign, 0);
+    return Vector2(0, dy.sign);
   }
 
   bool isBoxFree(double cx, double cy) {
@@ -332,7 +361,20 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
 
   void _serve(Player p) {
     final h = p.held;
-    if (h == null || !h.isPlate || h.dirty || h.plateContents.isEmpty) {
+    if (h == null) {
+      showMessage('Hold a plated dish to serve');
+      return;
+    }
+    if (!h.isPlate) {
+      showMessage('Plate the food first!');
+      return;
+    }
+    if (h.dirty) {
+      showMessage('Wash that plate first!');
+      return;
+    }
+    if (h.plateContents.isEmpty) {
+      showMessage('Add food to the plate!');
       return;
     }
     final result = orders.serve(h.plateContents);
@@ -497,14 +539,13 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
   void _onThrow(Player p) {
     final h = p.held;
     if (h == null) return;
-    final fx = p.facing.x.abs() > p.facing.y.abs() ? p.facing.x.sign : 0.0;
-    final fy = p.facing.x.abs() > p.facing.y.abs() ? 0.0 : p.facing.y.sign;
-    if (fx == 0 && fy == 0) return;
+    final dir = p.facingCardinal;
+    if (dir.x == 0 && dir.y == 0) return;
     p.held = null;
     add(ThrownItem(
       item: h,
       start: p.position.clone(),
-      direction: Vector2(fx, fy),
+      direction: dir,
     ));
   }
 

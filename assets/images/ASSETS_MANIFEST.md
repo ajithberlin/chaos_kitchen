@@ -41,6 +41,13 @@ Row order: `idle_down, idle_left, idle_right, idle_up, walk_down, walk_left, wal
 - chef1 accent (scarf/belt) = red `#dc322d`; chef2 = blue `#325ae6` (player 2).
 - right rows are horizontal mirrors of left.
 
+## characters/cat.png, dog.png, raccoon.png & chicken.png — 192x144 (4 cols x 3 rows), cell 48x48
+JSON sidecars use the same contract as the chefs, with rows:
+`idle_down, idle_left, idle_up`.
+- Four idle frames per direction with subtle breathing and small accessory motion.
+- Feet are bottom-aligned and every sheet is RGBA with transparent background.
+- Right-facing playback mirrors the left row in code; no duplicate right row is stored.
+
 ## ui/icons.png — 160x32 (5 cols x 1 row), cell 32x32
 JSON: `ui/icons.json`
 

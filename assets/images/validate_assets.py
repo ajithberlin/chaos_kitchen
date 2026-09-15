@@ -2,8 +2,11 @@
 import sys, os
 from PIL import Image, ImageDraw
 BASE=os.path.join(os.path.dirname(__file__))
+os.makedirs(os.path.join(BASE,"previews"), exist_ok=True)
 SHEETS={"tiles/kitchen_tiles.png":(32,32),"items/items.png":(32,32),
         "characters/chef1.png":(48,48),"characters/chef2.png":(48,48),
+        "characters/cat.png":(48,48),"characters/dog.png":(48,48),
+        "characters/raccoon.png":(48,48),"characters/chicken.png":(48,48),
         "ui/icons.png":(32,32)}
 def checker(w,h,s=16):
     bg=Image.new("RGBA",(w,h)); dr=ImageDraw.Draw(bg)

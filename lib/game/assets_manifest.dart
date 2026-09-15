@@ -40,9 +40,9 @@ class IndexedSpriteSheet {
   }
 }
 
-/// Animations for one chef sheet.
+/// Animations for one kitchen character sheet.
 ///
-/// JSON contract (chef1.json):
+/// JSON contract (e.g. chef1.json):
 ///   {"cell":[48,48],
 ///    "rows":["idle_down","idle_left","idle_right","idle_up",
 ///            "walk_down","walk_left","walk_right","walk_up"],
@@ -67,7 +67,7 @@ class AssetManifest {
   final IndexedSpriteSheet items;
   final IndexedSpriteSheet icons;
 
-  /// 'chef1' / 'chef2' -> sheet
+  /// Character id -> sheet, e.g. 'chef1', 'cat', or 'raccoon'.
   final Map<String, CharacterSheet> characters;
 
   // ---- Hardcoded fallback orders (match the asset contract) ----
@@ -246,11 +246,34 @@ class AssetManifest {
       'characters/chef2.png',
       'assets/images/characters/chef2.json',
     );
+    final cat = await _loadCharacter(
+      'characters/cat.png',
+      'assets/images/characters/cat.json',
+    );
+    final dog = await _loadCharacter(
+      'characters/dog.png',
+      'assets/images/characters/dog.json',
+    );
+    final raccoon = await _loadCharacter(
+      'characters/raccoon.png',
+      'assets/images/characters/raccoon.json',
+    );
+    final chicken = await _loadCharacter(
+      'characters/chicken.png',
+      'assets/images/characters/chicken.json',
+    );
     return AssetManifest(
       tiles: tiles,
       items: items,
       icons: icons,
-      characters: {'chef1': chef1, 'chef2': chef2},
+      characters: {
+        'chef1': chef1,
+        'chef2': chef2,
+        'cat': cat,
+        'dog': dog,
+        'raccoon': raccoon,
+        'chicken': chicken,
+      },
     );
   }
 }

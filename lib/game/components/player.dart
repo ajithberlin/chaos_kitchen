@@ -45,7 +45,30 @@ class ControlScheme {
   );
 }
 
-/// A chef. Pure presentation + state; movement, collision and interaction
+/// Resolves the requested facing to the animation row stored on disk.
+///
+/// Character sheets only need one horizontal side: right-facing animation
+/// rows reuse the left-facing row and are mirrored during rendering.
+String characterAnimationNameFor(
+  String requested, {
+  Iterable<String>? available,
+}) {
+  final resolved = requested.endsWith('_right')
+      ? '${requested.substring(0, requested.length - 6)}_left'
+      : requested;
+  if (available == null || available.contains(resolved)) return resolved;
+
+  if (resolved.startsWith('walk_')) {
+    final idle = 'idle_${resolved.substring(5)}';
+    if (available.contains(idle)) return idle;
+  }
+  return resolved;
+}
+
+bool characterNeedsHorizontalMirror(String requested) =>
+    requested.endsWith('_right');
+
+/// A kitchen character. Pure presentation + state; movement, collision and interaction
 /// are resolved by [ChaosKitchenGame] so all logic lives in one place.
 class Player extends SpriteAnimationComponent
     with HasGameReference<ChaosKitchenGame> {
@@ -76,7 +99,7 @@ class Player extends SpriteAnimationComponent
     final sheet = game.manifest.characters[chefId];
     final anims = sheet?.animations;
     if (anims != null && anims.isNotEmpty) {
-      animation = anims[_animName] ?? anims.values.first;
+      animation = _animationFor(anims, _animName);
     }
   }
 
@@ -90,19 +113,29 @@ class Player extends SpriteAnimationComponent
     ];
   }
 
+  /// Facing snapped to a cardinal axis. Diagonal facing is resolved toward
+  /// the horizontal component so interaction / throwing are deterministic.
+  Vector2 get facingCardinal {
+    if (facing.x != 0 && facing.x.abs() >= facing.y.abs()) {
+      return Vector2(facing.x.sign, 0);
+    }
+    if (facing.y != 0) return Vector2(0, facing.y.sign);
+    return Vector2(0, 1);
+  }
+
   /// Tile the player is facing (for station interaction).
   List<int> get facingTile {
     final g = gridPos;
-    final fx = facing.x.abs() > facing.y.abs() ? facing.x.sign.toInt() : 0;
-    final fy = facing.x.abs() > facing.y.abs() ? 0 : facing.y.sign.toInt();
-    return [g[0] + fx, g[1] + fy];
+    final f = facingCardinal;
+    return [g[0] + f.x.toInt(), g[1] + f.y.toInt()];
   }
 
   String _directionSuffix() {
-    if (facing.x.abs() > facing.y.abs()) {
-      return facing.x < 0 ? 'left' : 'right';
+    final f = facingCardinal;
+    if (f.x != 0) {
+      return f.x < 0 ? 'left' : 'right';
     }
-    return facing.y < 0 ? 'up' : 'down';
+    return f.y < 0 ? 'up' : 'down';
   }
 
   @override
@@ -112,7 +145,7 @@ class Player extends SpriteAnimationComponent
     if (name != _animName) {
       _animName = name;
       final anims = game.manifest.characters[chefId]?.animations;
-      final next = anims?[name];
+      final next = anims == null ? null : _animationFor(anims, name);
       if (next != null) animation = next;
     }
   }
@@ -135,6 +168,12 @@ class Player extends SpriteAnimationComponent
               ? const Color(0xFF42A5F5)
               : const Color(0xFFEF5350),
       );
+    } else if (characterNeedsHorizontalMirror(_animName)) {
+      canvas.save();
+      canvas.translate(size.x, 0);
+      canvas.scale(-1, 1);
+      super.render(canvas);
+      canvas.restore();
     } else {
       super.render(canvas);
     }
@@ -155,5 +194,15 @@ class Player extends SpriteAnimationComponent
         );
       }
     }
+  }
+
+  SpriteAnimation? _animationFor(
+      Map<String, SpriteAnimation> animations, String requested) {
+    final resolved = characterAnimationNameFor(
+      requested,
+      available: animations.keys,
+    );
+    return animations[resolved] ??
+        (animations.isEmpty ? null : animations.values.first);
   }
 }
