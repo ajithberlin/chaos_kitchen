@@ -1,0 +1,81 @@
+{
+  "width": 16,
+  "height": 10,
+  "tilewidth": 32,
+  "tileheight": 32,
+  "orientation": "orthogonal",
+  "first_gid": 1,
+  "tileset": {
+    "name": "kitchen_dishes_tiles",
+    "image": "../images/tiles/kitchen_dishes_tiles.png",
+    "imagewidth": 224,
+    "imageheight": 96,
+    "columns": 7,
+    "tilecount": 21,
+    "margin": 0,
+    "spacing": 0
+  },
+  "legend": {
+    ".": "empty",
+    "f": "floor_a",
+    "b": "floor_b",
+    "#": "wall",
+    "C": "counter",
+    "D": "dish_rack",
+    "R": "dish_crate_ramen",
+    "Y": "dish_crate_sushi",
+    "Q": "dish_crate_pizza",
+    "W": "serving_window",
+    "X": "trash_bin"
+  },
+  "layers": {
+    "Ground": [
+      "ffffffffffffffff",
+      "ffffffffffffffff",
+      "ffffffffffffffff",
+      "ffffffffffffffff",
+      "ffffffffffffffff",
+      "ffffffffffffffff",
+      "ffffffffffffffff",
+      "ffffffffffffffff",
+      "ffffffffffffffff",
+      "ffffffffffffffff"
+    ],
+    "Decor": [
+      "................",
+      "................",
+      "........b.......",
+      ".....b..........",
+      "................",
+      "...........b....",
+      "................",
+      "................",
+      "....b...........",
+      "................"
+    ],
+    "Structures": [
+      "################",
+      "#R....C....Y..W#",
+      "#.....C..CC....#",
+      "#.D...C........#",
+      "#.....C..CC....#",
+      "#..............#",
+      "#.....C..CC....#",
+      "#.....C........#",
+      "#X....Q........#",
+      "################"
+    ],
+    "Overhead": [
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................"
+    ]
+  }
+}

@@ -1,5 +1,15 @@
 /// Ingredient kinds tracked by the game logic.
-enum ItemKind { tomatoRaw, tomatoChopped, pattyRaw, pattyCooked, pattyBurnt, bun }
+enum ItemKind {
+  tomatoRaw,
+  tomatoChopped,
+  pattyRaw,
+  pattyCooked,
+  pattyBurnt,
+  bun,
+  ramen,
+  sushi,
+  pizza,
+}
 
 /// A carried / placed thing. Either a raw ingredient ([kind] != null) or a
 /// plate ([isPlate] == true) that accumulates ingredients.
@@ -47,6 +57,12 @@ class Item {
           return 'patty_burnt';
         case ItemKind.bun:
           return 'bun';
+        case ItemKind.ramen:
+          return 'dish_ramen';
+        case ItemKind.sushi:
+          return 'dish_sushi';
+        case ItemKind.pizza:
+          return 'dish_pizza';
       }
     }
     if (dirty) return 'plate_dirty';
@@ -55,6 +71,18 @@ class Item {
     if (plateContents.length == 1 &&
         plateContents.first == ItemKind.tomatoChopped) {
       return 'plate_salad';
+    }
+    if (plateContents.length == 1) {
+      switch (plateContents.first) {
+        case ItemKind.ramen:
+          return 'dish_ramen';
+        case ItemKind.sushi:
+          return 'dish_sushi';
+        case ItemKind.pizza:
+          return 'dish_pizza';
+        default:
+          break;
+      }
     }
     return 'plate_burger';
   }

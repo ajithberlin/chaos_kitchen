@@ -1,0 +1,20 @@
+{
+  "tile_size": 32,
+  "tiles": {
+    "tomato_raw": [0, 0],
+    "tomato_chopped": [1, 0],
+    "patty_raw": [2, 0],
+    "patty_cooked": [3, 0],
+    "patty_burnt": [4, 0],
+    "bun": [5, 0],
+    "plate_empty": [0, 1],
+    "plate_burger": [1, 1],
+    "plate_salad": [2, 1],
+    "plate_full": [3, 1],
+    "key_icon": [4, 1],
+    "plate_dirty": [5, 1],
+    "dish_ramen": [0, 2],
+    "dish_sushi": [1, 2],
+    "dish_pizza": [2, 2]
+  }
+}

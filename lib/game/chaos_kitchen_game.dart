@@ -328,7 +328,17 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
       case TileType.crateBun:
         p.held ??= Item.ingredient(ItemKind.bun);
         break;
+      case TileType.dishCrateRamen:
+        p.held ??= Item.ingredient(ItemKind.ramen);
+        break;
+      case TileType.dishCrateSushi:
+        p.held ??= Item.ingredient(ItemKind.sushi);
+        break;
+      case TileType.dishCratePizza:
+        p.held ??= Item.ingredient(ItemKind.pizza);
+        break;
       case TileType.plateStack:
+      case TileType.dishRack:
         p.held ??= Item.plate();
         break;
       case TileType.trashBin:
@@ -634,6 +644,10 @@ class KitchenRenderer extends PositionComponent
     TileType.plateStack: 'plate_stack',
     TileType.servingWindow: 'serving_window',
     TileType.trashBin: 'trash_bin',
+    TileType.dishCrateRamen: 'dish_crate_ramen',
+    TileType.dishCrateSushi: 'dish_crate_sushi',
+    TileType.dishCratePizza: 'dish_crate_pizza',
+    TileType.dishRack: 'dish_rack',
   };
 
   static const Map<TileType, Color> _tileFallback = {
@@ -650,6 +664,10 @@ class KitchenRenderer extends PositionComponent
     TileType.plateStack: Color(0xFFECEFF1),
     TileType.servingWindow: Color(0xFF81C784),
     TileType.trashBin: Color(0xFF616161),
+    TileType.dishCrateRamen: Color(0xFFB87333),
+    TileType.dishCrateSushi: Color(0xFFB87333),
+    TileType.dishCratePizza: Color(0xFFB87333),
+    TileType.dishRack: Color(0xFF90A4AE),
   };
 
   @override

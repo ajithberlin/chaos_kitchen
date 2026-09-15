@@ -43,6 +43,12 @@ String itemSpriteName(ItemKind kind) {
       return 'patty_burnt';
     case ItemKind.bun:
       return 'bun';
+    case ItemKind.ramen:
+      return 'dish_ramen';
+    case ItemKind.sushi:
+      return 'dish_sushi';
+    case ItemKind.pizza:
+      return 'dish_pizza';
   }
 }
 
@@ -50,7 +56,10 @@ String itemSpriteName(ItemKind kind) {
 bool isPlatable(ItemKind kind) {
   return kind == ItemKind.tomatoChopped ||
       kind == ItemKind.pattyCooked ||
-      kind == ItemKind.bun;
+      kind == ItemKind.bun ||
+      kind == ItemKind.ramen ||
+      kind == ItemKind.sushi ||
+      kind == ItemKind.pizza;
 }
 
 /// Recipe book (GDD 4.3).
@@ -82,7 +91,34 @@ class Recipes {
     weight: 1,
   );
 
-  static const all = [salad, burger, deluxe];
+  static const ramen = Recipe(
+    id: 'ramen',
+    label: 'Ramen',
+    required: [ItemKind.ramen],
+    baseScore: 65,
+    timeLimit: 55,
+    weight: 3,
+  );
+
+  static const sushi = Recipe(
+    id: 'sushi',
+    label: 'Sushi',
+    required: [ItemKind.sushi],
+    baseScore: 75,
+    timeLimit: 55,
+    weight: 2,
+  );
+
+  static const pizza = Recipe(
+    id: 'pizza',
+    label: 'Pizza',
+    required: [ItemKind.pizza],
+    baseScore: 85,
+    timeLimit: 55,
+    weight: 1,
+  );
+
+  static const all = [salad, burger, deluxe, ramen, sushi, pizza];
 
   static Recipe byId(String id) => all.firstWhere((r) => r.id == id);
 }

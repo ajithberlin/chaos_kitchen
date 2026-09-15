@@ -40,6 +40,10 @@ class LevelLoader {
     'L': TileType.plateStack,
     'W': TileType.servingWindow,
     'X': TileType.trashBin,
+    'R': TileType.dishCrateRamen,
+    'Y': TileType.dishCrateSushi,
+    'Q': TileType.dishCratePizza,
+    'D': TileType.dishRack,
   };
 
   static LoadedLevel load(LevelDef def) {
@@ -77,6 +81,10 @@ class LevelLoader {
           case TileType.plateStack:
           case TileType.servingWindow:
           case TileType.trashBin:
+          case TileType.dishCrateRamen:
+          case TileType.dishCrateSushi:
+          case TileType.dishCratePizza:
+          case TileType.dishRack:
             stations.add(Station(x, y, t));
             break;
           default:

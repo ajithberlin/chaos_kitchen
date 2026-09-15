@@ -24,12 +24,24 @@ JSON: `tiles/kitchen_tiles.json` → `{"tile_size":32,"tiles":{name:[col,row]}}`
 | trash_bin | [5,1] | green trash bin on floor |
 | fire | [6,1] | hazard fire: orange/red flames + smoke dots |
 
+## tiles/kitchen_dishes_tiles.png — 224x96 (7 cols x 3 rows), cell 32x32
+JSON: `tiles/kitchen_dishes_tiles.json`
+
+This preserves every original kitchen tile and adds `dish_rack`,
+`dish_crate_ramen`, `dish_crate_sushi`, and `dish_crate_pizza` on row 2.
+
 ## items/items.png — 192x64 (6 cols x 2 rows), cell 32x32
 JSON: `items/items.json`
 
 `tomato_raw` [0,0], `tomato_chopped` [1,0], `patty_raw` [2,0], `patty_cooked` [3,0],
 `patty_burnt` [4,0], `bun` [5,0], `plate_empty` [0,1], `plate_burger` [1,1],
 `plate_salad` [2,1], `plate_full` [3,1], `key_icon` [4,1], `plate_dirty` [5,1]
+
+## items/dishes_items.png — 192x96 (6 cols x 3 rows), cell 32x32
+JSON: `items/dishes_items.json`
+
+This preserves the original ingredient/plate cells and adds `dish_ramen`,
+`dish_sushi`, and `dish_pizza` on row 2.
 
 ## characters/cat.png, dog.png, raccoon.png & chicken.png — 192x144 (4 cols x 3 rows), cell 48x48
 JSON sidecars use the character contract with rows:

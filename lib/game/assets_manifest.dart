@@ -86,6 +86,10 @@ class AssetManifest {
     'serving_window',
     'trash_bin',
     'fire',
+    'dish_rack',
+    'dish_crate_ramen',
+    'dish_crate_sushi',
+    'dish_crate_pizza',
   ];
   static const List<String> itemOrder = [
     'tomato_raw',
@@ -100,6 +104,9 @@ class AssetManifest {
     'plate_full',
     'plate_dirty',
     'key_icon',
+    'dish_ramen',
+    'dish_sushi',
+    'dish_pizza',
   ];
   static const List<String> iconOrder = [
     'coin',
@@ -221,14 +228,14 @@ class AssetManifest {
 
   static Future<AssetManifest> load() async {
     final tiles = await _loadSheet(
-      imagePath: 'tiles/kitchen_tiles.png',
-      jsonPath: 'assets/images/tiles/kitchen_tiles.json',
+      imagePath: 'tiles/kitchen_dishes_tiles.png',
+      jsonPath: 'assets/images/tiles/kitchen_dishes_tiles.json',
       fallbackOrder: tileOrder,
       fallbackCell: 32,
     );
     final items = await _loadSheet(
-      imagePath: 'items/items.png',
-      jsonPath: 'assets/images/items/items.json',
+      imagePath: 'items/dishes_items.png',
+      jsonPath: 'assets/images/items/dishes_items.json',
       fallbackOrder: itemOrder,
       fallbackCell: 32,
     );

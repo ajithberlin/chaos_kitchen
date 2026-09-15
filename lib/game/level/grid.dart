@@ -15,6 +15,10 @@ enum TileType {
   plateStack,
   servingWindow,
   trashBin,
+  dishCrateRamen,
+  dishCrateSushi,
+  dishCratePizza,
+  dishRack,
 }
 
 /// Uniform grid. Logic coordinates are tile indices; rendering multiplies by
@@ -44,7 +48,10 @@ class Grid {
         t == TileType.cuttingBoard ||
         t == TileType.crateTomato ||
         t == TileType.cratePatty ||
-        t == TileType.crateBun;
+        t == TileType.crateBun ||
+        t == TileType.dishCrateRamen ||
+        t == TileType.dishCrateSushi ||
+        t == TileType.dishCratePizza;
   }
 
   int index(int x, int y) => y * cols + x;

@@ -476,6 +476,24 @@ class _Bot {
         final ca = approach(counter);
         if (ca == null) return null;
         prepared.add(_Prepared(counter, [counter.gx - ca[0], counter.gy - ca[1]]));
+      } else if (kind == ItemKind.ramen ||
+          kind == ItemKind.sushi ||
+          kind == ItemKind.pizza) {
+        final sourceType = switch (kind) {
+          ItemKind.ramen => TileType.dishCrateRamen,
+          ItemKind.sushi => TileType.dishCrateSushi,
+          ItemKind.pizza => TileType.dishCratePizza,
+          _ => TileType.dishCrateRamen,
+        };
+        final crate = _first(sourceType);
+        if (crate == null) return null;
+        final counter = _emptyCounter(used);
+        if (counter == null) return null;
+        used.add(counter);
+        if (!_fetchPlace(actions, crate, counter)) return null;
+        final ca = approach(counter);
+        if (ca == null) return null;
+        prepared.add(_Prepared(counter, [counter.gx - ca[0], counter.gy - ca[1]]));
       } else {
         return null;
       }
@@ -488,7 +506,8 @@ class _Bot {
       actions.add(_Move(pa));
       actions.add(_Tap([plateStation.gx - pa[0], plateStation.gy - pa[1]]));
     } else {
-      final stack = _first(TileType.plateStack);
+      final stack =
+          _first(TileType.plateStack) ?? _first(TileType.dishRack);
       if (stack == null) return null;
       final sa = approach(stack);
       if (sa == null) return null;

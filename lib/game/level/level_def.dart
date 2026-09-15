@@ -60,6 +60,7 @@ class LevelDef {
 ///   'C' counter     'B' cutting board  'S' stove   'K' sink
 ///   'T' tomato crate 'P' patty crate  'U' bun crate
 ///   'L' plate stack 'W' serving window 'X' trash bin
+///   'R' ramen crate  'Y' sushi crate  'Q' pizza crate  'D' dish rack
 ///   '1' P1 spawn    '2' P2 spawn
 class Levels {
   static const _mapA = [
@@ -98,6 +99,19 @@ class Levels {
     '#.C.C.....C....#',
     '#....,....C..B.#',
     '#.P.U....CC.X..#',
+    '################',
+  ];
+
+  static const _mapD = [
+    '################',
+    '#R....C....Y..W#',
+    '#.....C..CC....#',
+    '#.D...C........#',
+    '#.....C..CC....#',
+    '#.1..........2.#',
+    '#.....C..CC....#',
+    '#.....C........#',
+    '#X....Q........#',
     '################',
   ];
 
@@ -145,6 +159,16 @@ class Levels {
       orderIntervalEnd: 6,
       fireEnabled: true,
       fireStartTime: 40,
+    ),
+    LevelDef(
+      id: '1-5',
+      name: 'Dishes Kitchen',
+      map: _mapD,
+      orderPool: ['ramen', 'sushi', 'pizza'],
+      duration: 170,
+      starThresholds: [180, 340, 520],
+      orderIntervalStart: 11,
+      orderIntervalEnd: 7,
     ),
     LevelDef(
       id: '1-Boss',
