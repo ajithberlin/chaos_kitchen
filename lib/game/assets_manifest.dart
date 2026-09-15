@@ -42,7 +42,7 @@ class IndexedSpriteSheet {
 
 /// Animations for one kitchen character sheet.
 ///
-/// JSON contract (e.g. chef1.json):
+/// JSON contract (e.g. cat.json):
 ///   {"cell":[48,48],
 ///    "rows":["idle_down","idle_left","idle_right","idle_up",
 ///            "walk_down","walk_left","walk_right","walk_up"],
@@ -67,7 +67,7 @@ class AssetManifest {
   final IndexedSpriteSheet items;
   final IndexedSpriteSheet icons;
 
-  /// Character id -> sheet, e.g. 'chef1', 'cat', or 'raccoon'.
+  /// Character id -> animal sheet, e.g. 'cat', 'dog', or 'raccoon'.
   final Map<String, CharacterSheet> characters;
 
   // ---- Hardcoded fallback orders (match the asset contract) ----
@@ -238,14 +238,6 @@ class AssetManifest {
       fallbackOrder: iconOrder,
       fallbackCell: 32,
     );
-    final chef1 = await _loadCharacter(
-      'characters/chef1.png',
-      'assets/images/characters/chef1.json',
-    );
-    final chef2 = await _loadCharacter(
-      'characters/chef2.png',
-      'assets/images/characters/chef2.json',
-    );
     final cat = await _loadCharacter(
       'characters/cat.png',
       'assets/images/characters/cat.json',
@@ -267,8 +259,6 @@ class AssetManifest {
       items: items,
       icons: icons,
       characters: {
-        'chef1': chef1,
-        'chef2': chef2,
         'cat': cat,
         'dog': dog,
         'raccoon': raccoon,

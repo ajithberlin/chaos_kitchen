@@ -75,12 +75,12 @@ class Player extends SpriteAnimationComponent
   Player({
     required this.playerIndex,
     required this.controls,
-    required this.chefId,
+    required this.characterId,
   });
 
   final int playerIndex; // 0 or 1
   final ControlScheme controls;
-  final String chefId; // 'chef1' / 'chef2'
+  final String characterId;
 
   static const double speed = 115; // px / s
   static const double hitRadius = 11; // half-extent of the collision box
@@ -96,7 +96,7 @@ class Player extends SpriteAnimationComponent
     await super.onLoad();
     size = Vector2.all(48);
     anchor = Anchor.center;
-    final sheet = game.manifest.characters[chefId];
+    final sheet = game.manifest.characters[characterId];
     final anims = sheet?.animations;
     if (anims != null && anims.isNotEmpty) {
       animation = _animationFor(anims, _animName);
@@ -144,7 +144,7 @@ class Player extends SpriteAnimationComponent
     final name = (moving ? 'walk_' : 'idle_') + _directionSuffix();
     if (name != _animName) {
       _animName = name;
-      final anims = game.manifest.characters[chefId]?.animations;
+      final anims = game.manifest.characters[characterId]?.animations;
       final next = anims == null ? null : _animationFor(anims, name);
       if (next != null) animation = next;
     }
@@ -178,7 +178,7 @@ class Player extends SpriteAnimationComponent
       super.render(canvas);
     }
 
-    // Held item floats above the chef's head.
+    // Held item floats above the character's head.
     final heldItem = held;
     if (heldItem != null) {
       final sheet = game.manifest.items;

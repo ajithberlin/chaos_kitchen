@@ -80,7 +80,8 @@ assets/images/tiles/kitchen_tiles.png|json      (32px cells; floor_a, floor_b,
 assets/images/items/items.png|json              (tomato_raw, tomato_chopped,
       patty_raw, patty_cooked, patty_burnt, bun, plate_empty, plate_burger,
       plate_salad, plate_full, plate_dirty, key_icon)
-assets/images/characters/chef1.png|json, chef2.png|json  (48x48, 8 rows x 4)
+assets/images/characters/cat.png|json, dog.png|json, raccoon.png|json,
+      chicken.png|json  (48x48, 3 idle rows x 4 frames)
 assets/images/ui/icons.png|json                 (coin, star, timer, flame, heart)
 ```
 
@@ -96,7 +97,7 @@ lib/
     level/level_def.dart         # World 1 level definitions (ASCII maps)
     level/level_loader.dart      # ASCII -> Grid + stations
     level/grid.dart              # tile grid, walkability, flammability
-    components/player.dart       # chef sprite + control schemes
+    components/player.dart       # animal sprite + control schemes
     components/station.dart      # station state (item, progress)
     components/item.dart         # ingredient/plate model
     components/order.dart        # order + serve grades

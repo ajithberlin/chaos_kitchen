@@ -78,7 +78,7 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
   final Set<LogicalKeyboardKey> _keyDownEvents = <LogicalKeyboardKey>{};
   final Map<int, int> _interactionTargets = <int, int>{};
 
-  /// Press order of each key, used to disambiguate facing when the chef is
+  /// Press order of each key, used to disambiguate facing when the character is
   /// moving diagonally (most recently pressed direction wins).
   final Map<LogicalKeyboardKey, int> _keyDownOrder = <LogicalKeyboardKey, int>{};
   int _keySeq = 0;
@@ -105,7 +105,7 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
     final p1 = Player(
       playerIndex: 0,
       controls: ControlScheme.p1,
-      chefId: 'chef1',
+      characterId: 'cat',
     );
     await add(p1);
     p1.position = _spawnPixel(levelData.p1Spawn);
@@ -115,7 +115,7 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
       final p2 = Player(
         playerIndex: 1,
         controls: ControlScheme.p2,
-        chefId: 'chef2',
+        characterId: 'dog',
       );
       await add(p2);
       p2.position = _spawnPixel(levelData.p2Spawn);
@@ -271,7 +271,7 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
 
   /// Cardinal facing for the current input. When two directions are held the
   /// most recently pressed one wins, which matches player intent and keeps
-  /// [Player.facingTile] pointing at the tile the chef is actually looking at.
+  /// [Player.facingTile] pointing at the tile the character is actually looking at.
   Vector2 _resolveFacing(Player p, double dx, double dy) {
     final c = p.controls;
     if (dx != 0 && dy != 0) {

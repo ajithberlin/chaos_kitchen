@@ -31,18 +31,8 @@ JSON: `items/items.json`
 `patty_burnt` [4,0], `bun` [5,0], `plate_empty` [0,1], `plate_burger` [1,1],
 `plate_salad` [2,1], `plate_full` [3,1], `key_icon` [4,1], `plate_dirty` [5,1]
 
-## characters/chef1.png & chef2.png — 192x384 (4 cols x 8 rows), cell 48x48
-JSON: `{"cell":[48,48],"rows":[...],"frames_per_row":4}`
-
-Row order: `idle_down, idle_left, idle_right, idle_up, walk_down, walk_left, walk_right, walk_up`
-- Columns = frames 0..3. Idle: 2-frame breathing (1px bob) duplicated to 4 frames.
-- Walk: leg cycle apart/together/opposite-apart/together with 1px bob.
-- Feet at cell bottom, horizontally centered; sprite ≈ 26px wide x 44px tall.
-- chef1 accent (scarf/belt) = red `#dc322d`; chef2 = blue `#325ae6` (player 2).
-- right rows are horizontal mirrors of left.
-
 ## characters/cat.png, dog.png, raccoon.png & chicken.png — 192x144 (4 cols x 3 rows), cell 48x48
-JSON sidecars use the same contract as the chefs, with rows:
+JSON sidecars use the character contract with rows:
 `idle_down, idle_left, idle_up`.
 - Four idle frames per direction with subtle breathing and small accessory motion.
 - Feet are bottom-aligned and every sheet is RGBA with transparent background.
