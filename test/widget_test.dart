@@ -12,17 +12,29 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:chaos_kitchen/main.dart';
 import 'package:chaos_kitchen/ui/hud.dart';
 import 'package:chaos_kitchen/ui/level_select.dart';
+import 'package:chaos_kitchen/ui/title_screen.dart';
 
 void main() {
-  testWidgets('shows the title screen', (WidgetTester tester) async {
+  testWidgets('opens on a logo loading screen before the title screen',
+      (WidgetTester tester) async {
     await tester.pumpWidget(const ChaosKitchenApp());
+
+    expect(find.byKey(const ValueKey('loading-logo')), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 900));
+
+    expect(find.text('START SHIFT'), findsOneWidget);
+  });
+
+  testWidgets('shows the title screen', (WidgetTester tester) async {
+    await tester.pumpWidget(const MaterialApp(home: TitleScreen()));
     final semantics = tester.ensureSemantics();
 
     expect(find.text('CHAOS KITCHEN'), findsOneWidget);
-    expect(find.text('1 PLAYER'), findsOneWidget);
-    expect(find.text('2 PLAYERS'), findsOneWidget);
-    expect(find.text('START SOLO SHIFT'), findsOneWidget);
-    expect(find.text('SERVICE IS OPEN'), findsOneWidget);
+    expect(find.text('SOLO CAMPAIGN'), findsOneWidget);
+    expect(find.text('START SHIFT'), findsOneWidget);
+    expect(find.text('2 PLAYERS'), findsNothing);
+    expect(find.text('MULTIPLAYER'), findsNothing);
+    expect(find.byType(Scrollable), findsNothing);
     expect(find.bySemanticsLabel('Start solo shift'), findsOneWidget);
     semantics.dispose();
   });
@@ -64,5 +76,16 @@ void main() {
     expect(find.text('SCORE'), findsOneWidget);
     expect(find.text('TIME LEFT'), findsOneWidget);
     expect(find.text('FIRST SHIFT'), findsOneWidget);
+  });
+
+  testWidgets('starts the solo progression from the landing CTA',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const MaterialApp(home: TitleScreen()));
+
+    await tester.tap(find.text('START SHIFT'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('SERVICE BOARD'), findsOneWidget);
+    expect(find.text('First Shift'), findsOneWidget);
   });
 }

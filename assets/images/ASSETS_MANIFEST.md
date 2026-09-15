@@ -31,14 +31,20 @@ This preserves every original kitchen tile and adds `dish_rack`,
 `dish_crate_ramen`, `dish_crate_sushi`, `dish_crate_pizza`,
 `plating_counter`, `serving_cloche`, and `sauce_tray` on row 2.
 
-## tiles/cafe_dishes_tiles.png — 512x64 (16 cols x 2 rows), cell 32x32
+## source/cafe/cafe_reference_atlas.png — generated café reference source
+
+The supplied café sheet is retained as the source reference. It is a
+presentation sheet with labels/checkerboard removed at build time by
+`build_cafe_reference_tiles.py`.
+
+## tiles/cafe_dishes_tiles.png — 512x128 (16 cols x 4 rows), cell 32x32
 JSON: `tiles/cafe_dishes_tiles.json`
 
-The café theme uses a cream/mint terrazzo floor, espresso brick, wood counters,
-and a self-contained drink bar: espresso machine, latte bar, milkshake blender,
-matcha bar, pastry case, cup stack, dish rack, plated pass, and serving window.
-The atlas is power-of-two and packed by the tile-object-extractor pipeline.
-Level `1-6` selects it without changing the original kitchen levels.
+The café theme uses a cream/mint terrazzo floor, green espresso brick, wood
+counters, and the reference sheet's register, menu, pastry case, shelves,
+seating, plants, doors, window, fridge, oven, ice bin, coffee bags, and drink
+bar props. Legacy cooking sprites remain in the atlas so level `1-6` keeps its
+existing workflows while gaining a complete café interior.
 
 ## items/items.png — 192x64 (6 cols x 2 rows), cell 32x32
 JSON: `items/items.json`
@@ -79,6 +85,18 @@ their feet while sprinting.
 JSON: `ui/icons.json`
 
 `coin` [0,0], `star` [1,0], `timer` [2,0], `flame` [3,0], `heart` [4,0]
+
+## hero/chaos_kitchen_hero.png — 1672x941 (16:9)
+
+AI-generated landing artwork with a dark left-side text-safe area and the cat
+and raccoon chefs sprinting through the dinner rush on the right.
+
+## ui/generated/chaos_kitchen_ui_stickers.png — 1254x1254 RGBA
+
+AI-generated transparent pixel UI sheet for Flutter overlays. It contains
+button plates, action buttons, order tickets, telemetry chips, a star badge,
+a level pin, and a fire badge. `components_v3/manifest.json` records the
+automatically extracted reusable regions.
 
 ## Extras
 - `validate_assets.py` — re-opens every PNG, checks RGBA mode, cell-multiple size,

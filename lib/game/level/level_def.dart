@@ -68,6 +68,9 @@ class LevelDef {
 ///   'p' plating counter  'c' serving cloche  'a' sauce tray
 ///   'E' coffee machine  'F' latte bar  'M' milkshake blender  'H' matcha bar
 ///   '1' P1 spawn    '2' P2 spawn
+/// Café décor chars (1-6): G register, N menu, V pastry case, J shelf,
+/// O table, h chair, b booth, q plant, l pendant lamp, r fridge, o oven,
+/// i ice bin, t staff door, A café door, d window, g coffee bags.
 class Levels {
   static const _mapA = [
     '################',
@@ -122,16 +125,22 @@ class Levels {
   ];
 
   static const _mapCafe = [
-    '################',
-    '#R..E...D...W..#',
-    '#....C..CC..p..#',
-    '#Y..F..........#',
-    '#....C..CC..c..#',
-    '#.1.........2..#',
-    '#....C..CC..a..#',
-    '#....M........Q#',
-    '#X..S....K..H..#',
-    '################',
+    '########################',
+    '#...N..J...V...J...W...#',
+    '#..GCCCCCCCCCCCCCCCC...#',
+    '#..E.F.M.H..B..K.SL....#',
+    '#......................#',
+    '#..T..P..U..D..R.Yc..a..#',
+    '#....C...C...C...p.....#',
+    '#...1.........2........#',
+    '#..O..h.....O..h..O....#',
+    '#..h........h....h.....#',
+    '#..O..h.....b....q.....#',
+    '#......J....g.....J....#',
+    '#..r...o...i...l...d...#',
+    '#..t.......A...........#',
+    '#..Q...........X.......#',
+    '########################',
   ];
 
   static const List<LevelDef> world1 = [

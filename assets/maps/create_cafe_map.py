@@ -14,59 +14,83 @@ SPEC_PATH = os.path.join(ROOT, "cafe_service_spec.json")
 MAP_PATH = os.path.join(ROOT, "cafe_service.json")
 PREVIEW_PATH = os.path.join(ROOT, "cafe_service_preview.png")
 
-WIDTH = 16
-HEIGHT = 10
+WIDTH = 24
+HEIGHT = 16
 TILE_SIZE = 32
 SCALE = 2
 
 LAYOUT = {
     "Ground": [
-        "ffffffffffffffff",
-        "ffffffffffffffff",
-        "ffffffffffffffff",
-        "ffffffffffffffff",
-        "ffffffffffffffff",
-        "ffffffffffffffff",
-        "ffffffffffffffff",
-        "ffffffffffffffff",
-        "ffffffffffffffff",
-        "ffffffffffffffff",
+        "f" * WIDTH,
+        "f" * WIDTH,
+        "f" * WIDTH,
+        "f" * WIDTH,
+        "f" * WIDTH,
+        "f" * WIDTH,
+        "f" * WIDTH,
+        "f" * WIDTH,
+        "f" * WIDTH,
+        "f" * WIDTH,
+        "f" * WIDTH,
+        "f" * WIDTH,
+        "f" * WIDTH,
+        "f" * WIDTH,
+        "f" * WIDTH,
+        "f" * WIDTH,
     ],
     "Decor": [
-        "................",
-        "................",
-        "..b...b.........",
-        ".............b..",
-        "....b...........",
-        "........b.......",
-        ".............b..",
-        "..b.............",
-        "........b.......",
-        "................",
+        "." * WIDTH,
+        "." * WIDTH,
+        "." * WIDTH,
+        "." * WIDTH,
+        "." * WIDTH,
+        "." * WIDTH,
+        "." * WIDTH,
+        "." * WIDTH,
+        "." * WIDTH,
+        "." * WIDTH,
+        "." * WIDTH,
+        "." * WIDTH,
+        "." * WIDTH,
+        "." * WIDTH,
+        "." * WIDTH,
+        "." * WIDTH,
     ],
     "Structures": [
-        "################",
-        "#R..E...D...W..#",
-        "#....C..CC..p..#",
-        "#Y..F..........#",
-        "#....C..CC..c..#",
-        "#..............#",
-        "#....C..CC..a..#",
-        "#....M........Q#",
-        "#X..S....K..H..#",
-        "################",
+        "########################",
+        "#...N..J...V...J...W...#",
+        "#..GCCCCCCCCCCCCCCCC...#",
+        "#..E.F.M.H..B..K.SL....#",
+        "#......................#",
+        "#..T..P..U..D..R.c..a..#",
+        "#....C...C...C...p.....#",
+        "#...1.........2........#",
+        "#..O..h.....O..h..O....#",
+        "#..h........h....h.....#",
+        "#..O..h.....b....q.....#",
+        "#......J....g.....J....#",
+        "#..r...o...i...l...d...#",
+        "#..t.......A...........#",
+        "#..Q...........X.......#",
+        "########################",
     ],
     "Overhead": [
-        "................",
-        "................",
-        "................",
-        "................",
-        "................",
-        "................",
-        "................",
-        "................",
-        "................",
-        "................",
+        "." * WIDTH,
+        "." * WIDTH,
+        "." * WIDTH,
+        "." * WIDTH,
+        "." * WIDTH,
+        "." * WIDTH,
+        "." * WIDTH,
+        "." * WIDTH,
+        "." * WIDTH,
+        "." * WIDTH,
+        "." * WIDTH,
+        "." * WIDTH,
+        "." * WIDTH,
+        "." * WIDTH,
+        "." * WIDTH,
+        "." * WIDTH,
     ],
 }
 
@@ -107,6 +131,22 @@ LEGEND = {
     "F": "latte_station",
     "M": "milkshake_blender",
     "H": "matcha_station",
+    "G": "register",
+    "N": "menu_board",
+    "V": "pastry_case",
+    "J": "shelf",
+    "O": "table",
+    "h": "chair",
+    "b": "booth",
+    "q": "plant",
+    "l": "pendant_lamp",
+    "r": "fridge",
+    "o": "oven",
+    "i": "ice_bin",
+    "t": "staff_door",
+    "A": "cafe_door",
+    "d": "window",
+    "g": "coffee_bags",
 }
 
 for symbol, tile_name in LEGEND.items():
@@ -117,7 +157,7 @@ for symbol, tile_name in LEGEND.items():
 
 def layer_data(rows):
     if len(rows) != HEIGHT or any(len(row) != WIDTH for row in rows):
-        raise ValueError("café map rows must all be 16 cells wide")
+        raise ValueError("café map rows must all be 24 cells wide")
     return [TILE_IDS.get(symbol, 0) for row in rows for symbol in row]
 
 

@@ -111,6 +111,10 @@ class Player extends SpriteAnimationComponent
 
   String _animName = 'idle_down';
 
+  /// The animation row currently selected (e.g. `idle_right`). Right-facing
+  /// rows are stored as left rows and mirrored at render time.
+  String get animationName => _animName;
+
   @override
   Future<void> onLoad() async {
     await super.onLoad();

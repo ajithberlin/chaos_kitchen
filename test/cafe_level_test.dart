@@ -14,8 +14,8 @@ void main() {
 
     expect(level.name, 'Café Service');
     expect(level.tileset, 'cafe');
-    expect(loaded.grid.cols, 16);
-    expect(loaded.grid.rows, 10);
+    expect(loaded.grid.cols, 24);
+    expect(loaded.grid.rows, 16);
     expect(
       loaded.grid.walkable(loaded.p1Spawn[0], loaded.p1Spawn[1]),
       isTrue,
@@ -72,6 +72,10 @@ void main() {
       loaded.stations.where((s) => s.type == TileType.matchaStation),
       hasLength(1),
     );
+    expect(loaded.grid.at(4, 1), TileType.menuBoard);
+    expect(loaded.grid.at(11, 1), TileType.pastryCase);
+    expect(loaded.grid.at(3, 8), TileType.table);
+    expect(loaded.grid.at(7, 12), TileType.oven);
     expect(
       level.orderPool,
       containsAll(<String>[
@@ -114,6 +118,20 @@ void main() {
           'serving_cloche',
           'sauce_tray',
           'serving_window',
+          'register',
+          'menu_board',
+          'shelf',
+          'table',
+          'chair',
+          'booth',
+          'plant',
+          'pendant_lamp',
+          'fridge',
+          'oven',
+          'ice_bin',
+          'staff_door',
+          'cafe_door',
+          'window',
         ]));
     expect(
       File('assets/images/tiles/cafe_dishes_tiles.png').existsSync(),

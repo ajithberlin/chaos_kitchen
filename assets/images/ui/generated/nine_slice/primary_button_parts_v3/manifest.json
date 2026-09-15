@@ -1,0 +1,143 @@
+{
+  "image": "primary_button.png",
+  "w": 577,
+  "h": 284,
+  "pieces": [
+    {
+      "name": "tl",
+      "file": "tl.png",
+      "bbox": [
+        0,
+        0,
+        68,
+        58
+      ],
+      "w": 68,
+      "h": 58
+    },
+    {
+      "name": "t",
+      "file": "t.png",
+      "bbox": [
+        68,
+        0,
+        509,
+        58
+      ],
+      "w": 441,
+      "h": 58
+    },
+    {
+      "name": "tr",
+      "file": "tr.png",
+      "bbox": [
+        509,
+        0,
+        577,
+        58
+      ],
+      "w": 68,
+      "h": 58
+    },
+    {
+      "name": "l",
+      "file": "l.png",
+      "bbox": [
+        0,
+        58,
+        68,
+        226
+      ],
+      "w": 68,
+      "h": 168
+    },
+    {
+      "name": "c",
+      "file": "c.png",
+      "bbox": [
+        68,
+        58,
+        509,
+        226
+      ],
+      "w": 441,
+      "h": 168
+    },
+    {
+      "name": "r",
+      "file": "r.png",
+      "bbox": [
+        509,
+        58,
+        577,
+        226
+      ],
+      "w": 68,
+      "h": 168
+    },
+    {
+      "name": "bl",
+      "file": "bl.png",
+      "bbox": [
+        0,
+        226,
+        68,
+        284
+      ],
+      "w": 68,
+      "h": 58
+    },
+    {
+      "name": "b",
+      "file": "b.png",
+      "bbox": [
+        68,
+        226,
+        509,
+        284
+      ],
+      "w": 441,
+      "h": 58
+    },
+    {
+      "name": "br",
+      "file": "br.png",
+      "bbox": [
+        509,
+        226,
+        577,
+        284
+      ],
+      "w": 68,
+      "h": 58
+    }
+  ],
+  "mode": "nineslice",
+  "insets": {
+    "left": 68,
+    "top": 58,
+    "right": 68,
+    "bottom": 58
+  },
+  "engine_hints": {
+    "unity_sprite_border": [
+      68,
+      58,
+      68,
+      58
+    ],
+    "godot_ninepatch_patch_margin": {
+      "left": 68,
+      "top": 58,
+      "right": 68,
+      "bottom": 58
+    },
+    "flame_nine_tile_box": {
+      "left": 68,
+      "top": 58,
+      "right": 68,
+      "bottom": 58
+    },
+    "note": "use piece 'c' (center) tiled or stretched; edges t/b stretch horizontally, l/r vertically"
+  }
+}

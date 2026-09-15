@@ -837,7 +837,8 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
         break;
       case ServeGrade.partial:
         showMessage('Partial +$points');
-        AudioManager.instance.playSfx(AudioManager.sfxServePerfect, volume: 0.6);
+        AudioManager.instance
+            .playSfx(AudioManager.sfxServePerfect, volume: 0.6);
         break;
       case ServeGrade.wrong:
         showMessage('Wrong dish! $points');
@@ -1157,6 +1158,22 @@ class KitchenRenderer extends PositionComponent
     TileType.latteStation: 'latte_station',
     TileType.milkshakeBlender: 'milkshake_blender',
     TileType.matchaStation: 'matcha_station',
+    TileType.register: 'register',
+    TileType.menuBoard: 'menu_board',
+    TileType.pastryCase: 'pastry_case',
+    TileType.shelf: 'shelf',
+    TileType.table: 'table',
+    TileType.chair: 'chair',
+    TileType.booth: 'booth',
+    TileType.plant: 'plant',
+    TileType.pendantLamp: 'pendant_lamp',
+    TileType.fridge: 'fridge',
+    TileType.oven: 'oven',
+    TileType.iceBin: 'ice_bin',
+    TileType.staffDoor: 'staff_door',
+    TileType.cafeDoor: 'cafe_door',
+    TileType.window: 'window',
+    TileType.coffeeBags: 'coffee_bags',
   };
 
   static const Map<TileType, Color> _tileFallback = {
@@ -1184,6 +1201,22 @@ class KitchenRenderer extends PositionComponent
     TileType.latteStation: Color(0xFFB6C5C5),
     TileType.milkshakeBlender: Color(0xFFE56D7D),
     TileType.matchaStation: Color(0xFF9DBA4D),
+    TileType.register: Color(0xFF2E3A35),
+    TileType.menuBoard: Color(0xFF234538),
+    TileType.pastryCase: Color(0xFFE8C98D),
+    TileType.shelf: Color(0xFF9E6A45),
+    TileType.table: Color(0xFF9E6A45),
+    TileType.chair: Color(0xFF3F7772),
+    TileType.booth: Color(0xFF315E4D),
+    TileType.plant: Color(0xFF709B64),
+    TileType.pendantLamp: Color(0xFFEFC15C),
+    TileType.fridge: Color(0xFFB7C1BE),
+    TileType.oven: Color(0xFF4E514D),
+    TileType.iceBin: Color(0xFF5E9FBD),
+    TileType.staffDoor: Color(0xFF315E4D),
+    TileType.cafeDoor: Color(0xFF6E4933),
+    TileType.window: Color(0xFF5E9FBD),
+    TileType.coffeeBags: Color(0xFF9E6A45),
   };
 
   @override

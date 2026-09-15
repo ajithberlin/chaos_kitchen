@@ -26,6 +26,22 @@ enum TileType {
   latteStation,
   milkshakeBlender,
   matchaStation,
+  register,
+  menuBoard,
+  pastryCase,
+  shelf,
+  table,
+  chair,
+  booth,
+  plant,
+  pendantLamp,
+  fridge,
+  oven,
+  iceBin,
+  staffDoor,
+  cafeDoor,
+  window,
+  coffeeBags,
 }
 
 /// Uniform grid. Logic coordinates are tile indices; rendering multiplies by

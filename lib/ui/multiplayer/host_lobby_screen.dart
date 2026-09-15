@@ -201,6 +201,7 @@ class _HostLobbyScreenState extends State<HostLobbyScreen> {
 
   Widget _qrCard() {
     final hasAddress = _addresses.isNotEmpty;
+    final port = _session?.boundPort ?? widget.port;
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -228,7 +229,7 @@ class _HostLobbyScreenState extends State<HostLobbyScreen> {
                 borderRadius: BorderRadius.circular(12),
               ),
               child: QrImageView(
-                data: encodeJoinTarget(_addresses.first, kGamePort),
+                data: encodeJoinTarget(_addresses.first, port),
                 size: 180,
                 backgroundColor: Colors.white,
               ),
@@ -247,7 +248,7 @@ class _HostLobbyScreenState extends State<HostLobbyScreen> {
           const SizedBox(height: 16),
           if (hasAddress)
             SelectableText(
-              'Or type: ${_addresses.map((a) => '$a:$kGamePort').join('  ·  ')}',
+              'Or type: ${_addresses.map((a) => '$a:$port').join('  ·  ')}',
               textAlign: TextAlign.center,
               style: const TextStyle(color: Colors.white70, fontSize: 13),
             ),

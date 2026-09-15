@@ -51,6 +51,22 @@ class LevelLoader {
     'F': TileType.latteStation,
     'M': TileType.milkshakeBlender,
     'H': TileType.matchaStation,
+    'G': TileType.register,
+    'N': TileType.menuBoard,
+    'V': TileType.pastryCase,
+    'J': TileType.shelf,
+    'O': TileType.table,
+    'h': TileType.chair,
+    'b': TileType.booth,
+    'q': TileType.plant,
+    'l': TileType.pendantLamp,
+    'r': TileType.fridge,
+    'o': TileType.oven,
+    'i': TileType.iceBin,
+    't': TileType.staffDoor,
+    'A': TileType.cafeDoor,
+    'd': TileType.window,
+    'g': TileType.coffeeBags,
   };
 
   static LoadedLevel load(LevelDef def) {

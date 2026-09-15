@@ -1,7 +1,9 @@
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:chaos_kitchen/game/components/item.dart';
 import 'package:chaos_kitchen/net/client_session.dart';
+import 'package:chaos_kitchen/net/connectivity.dart';
 import 'package:chaos_kitchen/net/host_session.dart';
 import 'package:chaos_kitchen/net/net_config.dart';
 import 'package:chaos_kitchen/net/protocol.dart';
@@ -302,6 +304,173 @@ void main() {
 
       await guest.dispose();
       await host.dispose();
+    });
+  });
+
+  group('characters', () {
+    test('characterForSlot cycles through the roster and wraps', () {
+      expect(characterForSlot(0), kCharacterIds[0]);
+      expect(characterForSlot(kCharacterIds.length), kCharacterIds[0]);
+      expect(characterForSlot(kCharacterIds.length + 1), kCharacterIds[1]);
+      for (var slot = 0; slot < kMaxPlayers; slot++) {
+        expect(kCharacterIds.contains(characterForSlot(slot)), isTrue);
+      }
+    });
+  });
+
+  group('protocol edge cases', () {
+    test('match finish round-trips', () {
+      final decoded = MatchFinish.fromJson(
+        const MatchFinish(score: 420, stars: 3).toJson(),
+      );
+      expect(decoded.score, 420);
+      expect(decoded.stars, 3);
+    });
+
+    test('unknown message types and non-map payloads are rejected/sanitised',
+        () {
+      expect(NetMessage.decode('{"v":"$kNetProtocolVersion","t":"nope","d":{}}'),
+          isNull);
+      final sanitised = NetMessage.decode(
+          '{"v":"$kNetProtocolVersion","t":"lobby","d":42}');
+      expect(sanitised?.type, NetMessageType.lobby);
+      expect(sanitised?.data, isEmpty);
+    });
+
+    test('lobby state tolerates missing fields', () {
+      final state = LobbyState.fromJson(const <String, dynamic>{});
+      expect(state.roomName, 'Room');
+      expect(state.count, 0);
+      expect(state.started, isFalse);
+      expect(state.playerById(9), isNull);
+    });
+
+    test('player snapshot tolerates a null held item', () {
+      final snapshot = PlayerSnapshot.fromJson(
+        const <dynamic>[3, 10, 20, 0, -1, 0, 0, null],
+      );
+      expect(snapshot.id, 3);
+      expect(snapshot.facingY, -1);
+      expect(snapshot.held, isNull);
+      expect(snapshot.moving, isFalse);
+    });
+
+    test('input frame copy is independent of the original', () {
+      final frame = InputFrame(moveX: 1, interactPressed: true);
+      final copy = frame.copy();
+      frame.clearPressed();
+      expect(copy.interactPressed, isTrue);
+      copy.moveX = 0;
+      expect(frame.moveX, 1);
+    });
+  });
+
+  group('connectivity mapping', () {
+    test('maps wifi / ethernet / vpn to wifi', () {
+      expect(linkKindFromResults(const [ConnectivityResult.wifi]),
+          LinkKind.wifi);
+      expect(linkKindFromResults(const [ConnectivityResult.ethernet]),
+          LinkKind.wifi);
+      expect(linkKindFromResults(const [ConnectivityResult.vpn]),
+          LinkKind.wifi);
+    });
+
+    test('maps mobile, none and other', () {
+      expect(linkKindFromResults(const [ConnectivityResult.mobile]),
+          LinkKind.mobile);
+      expect(linkKindFromResults(const [ConnectivityResult.none]),
+          LinkKind.none);
+      expect(linkKindFromResults(const [ConnectivityResult.bluetooth]),
+          LinkKind.other);
+      expect(linkKindFromResults(const []), LinkKind.none);
+    });
+
+    test('LinkStatus reports availability', () {
+      const wifi = LinkStatus(LinkKind.wifi);
+      expect(wifi.hasWifi, isTrue);
+      expect(wifi.hasAny, isTrue);
+      const none = LinkStatus(LinkKind.none);
+      expect(none.hasWifi, isFalse);
+      expect(none.hasAny, isFalse);
+    });
+  });
+
+  group('session lifecycle', () {
+    test('guests are seated in order and get slot characters', () async {
+      final host = newHost();
+      await host.start();
+      expect(host.startedLevelId, isNull);
+
+      final first = ClientSession(playerName: 'First');
+      await first.connect('127.0.0.1', port: host.boundPort!);
+      await first.welcomed;
+      final second = ClientSession(playerName: 'Second');
+      await second.connect('127.0.0.1', port: host.boundPort!);
+      await second.welcomed;
+      await pump();
+
+      final roster = host.lobby.value.players;
+      expect(roster.map((p) => p.name), ['HOST', 'First', 'Second']);
+      expect(roster[1].character, characterForSlot(1));
+      expect(roster[2].character, characterForSlot(2));
+
+      host.startMatch('1-3');
+      await pump();
+      expect(host.startedLevelId, '1-3');
+      expect(first.startedLevelId, '1-3');
+      expect(second.startedLevelId, '1-3');
+
+      await first.dispose();
+      await second.dispose();
+      await host.dispose();
+    });
+
+    test('a guest leaving frees its seat', () async {
+      final host = newHost();
+      await host.start();
+      final guest = ClientSession(playerName: 'Guest');
+      await guest.connect('127.0.0.1', port: host.boundPort!);
+      await guest.welcomed;
+      await pump();
+      expect(host.lobby.value.count, 2);
+
+      await guest.dispose();
+      await pump();
+      expect(host.lobby.value.count, 1);
+      expect(host.lobby.value.players.single.isHost, isTrue);
+      await host.dispose();
+    });
+
+    test('a denied guest sees a reason', () async {
+      final host = newHost();
+      await host.start();
+      final guests = <ClientSession>[];
+      for (var i = 0; i < kMaxPlayers - 1; i++) {
+        final guest = ClientSession(playerName: 'P$i');
+        await guest.connect('127.0.0.1', port: host.boundPort!);
+        await guest.welcomed;
+        guests.add(guest);
+      }
+      final extra = ClientSession(playerName: 'Extra');
+      await extra.connect('127.0.0.1', port: host.boundPort!);
+      await expectLater(extra.welcomed, throwsA(anything));
+      await pump();
+      expect(extra.error.value, contains('full'));
+
+      for (final guest in guests) {
+        await guest.dispose();
+      }
+      await extra.dispose();
+      await host.dispose();
+    });
+
+    test('sending input before connecting is a safe no-op', () async {
+      final client = ClientSession(playerName: 'Lonely');
+      expect(
+        () => client.sendLocalInput(InputFrame(moveX: 1)),
+        returnsNormally,
+      );
+      await client.dispose();
     });
   });
 }

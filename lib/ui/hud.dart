@@ -410,7 +410,7 @@ class _OrderCard extends StatelessWidget {
           children: [
             PixelFrame(fill: KitchenPalette.cream, border: accent),
             const PixelSticker(
-                source: PixelStickers.ticket, size: const Size(154, 70)),
+                source: PixelStickers.ticket, size: Size(154, 70)),
             Padding(
               padding: const EdgeInsets.fromLTRB(14, 10, 10, 8),
               child: Column(
