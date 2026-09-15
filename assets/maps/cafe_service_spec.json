@@ -12,10 +12,10 @@
   "tileset": {
     "name": "cafe_dishes_tiles",
     "image": "../images/tiles/cafe_dishes_tiles.png",
-    "imagewidth": 224,
-    "imageheight": 96,
-    "columns": 7,
-    "tilecount": 21,
+    "imagewidth": 512,
+    "imageheight": 64,
+    "columns": 16,
+    "tilecount": 32,
     "margin": 0,
     "spacing": 0
   },
@@ -34,14 +34,17 @@
     "L": "plate_stack",
     "W": "serving_window",
     "X": "trash_bin",
-    "F": "fire",
+    "F": "latte_station",
     "D": "dish_rack",
     "R": "dish_crate_ramen",
     "Y": "dish_crate_sushi",
     "Q": "dish_crate_pizza",
     "p": "plating_counter",
     "c": "serving_cloche",
-    "a": "sauce_tray"
+    "a": "sauce_tray",
+    "E": "coffee_machine",
+    "M": "milkshake_blender",
+    "H": "matcha_station"
   },
   "layers": {
     "Ground": [
@@ -70,14 +73,14 @@
     ],
     "Structures": [
       "################",
-      "#R..C....D...W.#",
+      "#R..E...D...W..#",
       "#....C..CC..p..#",
-      "#.Y..C.........#",
+      "#Y..F..........#",
       "#....C..CC..c..#",
       "#..............#",
       "#....C..CC..a..#",
-      "#....C........Q#",
-      "#X..S....K.....#",
+      "#....M........Q#",
+      "#X..S....K..H..#",
       "################"
     ],
     "Overhead": [

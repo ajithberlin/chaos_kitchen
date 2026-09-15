@@ -1,6 +1,8 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 import 'level_select.dart';
+import 'multiplayer/multiplayer_menu.dart';
 
 /// Title screen: pick 1P or 2P, then move on to level select.
 class TitleScreen extends StatelessWidget {
@@ -32,6 +34,10 @@ class TitleScreen extends StatelessWidget {
             _menuButton(context, '1 PLAYER', 1),
             const SizedBox(height: 16),
             _menuButton(context, '2 PLAYERS', 2),
+            if (!kIsWeb) ...[
+              const SizedBox(height: 16),
+              _multiplayerButton(context),
+            ],
             const SizedBox(height: 48),
             const Text(
               'P1: WASD move · Left Alt sprint · Space interact · Left Shift throw\n'
@@ -41,6 +47,29 @@ class TitleScreen extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _multiplayerButton(BuildContext context) {
+    return SizedBox(
+      width: 240,
+      height: 48,
+      child: OutlinedButton.icon(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: Colors.orangeAccent,
+          side: const BorderSide(color: Colors.orangeAccent, width: 2),
+          textStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+        ),
+        onPressed: () {
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => const MultiplayerMenuScreen(),
+            ),
+          );
+        },
+        icon: const Icon(Icons.groups),
+        label: const Text('MULTIPLAYER'),
       ),
     );
   }

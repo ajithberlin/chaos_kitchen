@@ -130,8 +130,8 @@ class _KitchenHudState extends State<KitchenHud> {
                     Expanded(
                       child: Row(
                         children: s.orders
-                            .map((o) =>
-                                _OrderCard(view: o, sheet: _manifest?.items))
+                            .map(
+                                (o) => _OrderCard(view: o, manifest: _manifest))
                             .toList(),
                       ),
                     ),
@@ -182,10 +182,10 @@ class _KitchenHudState extends State<KitchenHud> {
 }
 
 class _OrderCard extends StatelessWidget {
-  const _OrderCard({required this.view, required this.sheet});
+  const _OrderCard({required this.view, required this.manifest});
 
   final OrderView view;
-  final IndexedSpriteSheet? sheet;
+  final AssetManifest? manifest;
 
   @override
   Widget build(BuildContext context) {
@@ -209,7 +209,8 @@ class _OrderCard extends StatelessWidget {
               for (final icon in view.icons)
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 1),
-                  child: _KitchenHudState._sheetIcon(sheet, icon, 16),
+                  child: _KitchenHudState._sheetIcon(
+                      manifest?.itemsForSprite(icon), icon, 16),
                 ),
             ],
           ),

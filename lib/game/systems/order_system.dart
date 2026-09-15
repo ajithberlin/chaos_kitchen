@@ -41,6 +41,7 @@ class OrderSystem extends Component with HasGameReference<ChaosKitchenGame> {
   void update(double dt) {
     super.update(dt);
     if (game.finished) return;
+    if (game.isClient) return;
 
     final level = game.level;
 

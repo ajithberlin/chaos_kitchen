@@ -50,7 +50,7 @@ class ThrownItem extends PositionComponent
   @override
   void render(Canvas canvas) {
     super.render(canvas);
-    final sheet = game.manifest.items;
+    final sheet = game.manifest.itemsForSprite(item.spriteName);
     if (sheet.image != null) {
       sheet
           .sprite(item.spriteName)

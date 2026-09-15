@@ -10,6 +10,9 @@ import 'package:flutter/services.dart'
 import 'package:flutter/widgets.dart' show KeyEventResult;
 
 import '../ui/hud.dart';
+import '../net/net_config.dart';
+import '../net/network_bridge.dart';
+import '../net/protocol.dart';
 import 'assets_manifest.dart';
 import 'components/animation_effect.dart';
 import 'components/fire_hazard.dart';
@@ -42,11 +45,26 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
     required this.level,
     required this.playerCount,
     required this.onFinished,
+    this.network,
+    this.roster = const <LobbyPlayer>[],
+    this.localPlayerId = 0,
   });
 
   final LevelDef level;
   final int playerCount;
   final void Function(GameResult result) onFinished;
+
+  /// Non-null in multiplayer: host or client bridge to the room.
+  final NetworkBridge? network;
+
+  /// Lobby roster for a networked match (empty in local play).
+  final List<LobbyPlayer> roster;
+
+  /// Lobby id of the player this device drives.
+  final int localPlayerId;
+
+  bool get isNetworked => network != null && roster.isNotEmpty;
+  bool get isClient => isNetworked && !network!.isHost;
 
   /// Pixel offset of the grid inside the world. The HUD is a translucent
   /// Flutter overlay on top of the full-screen camera, so no strip is reserved.
@@ -63,7 +81,9 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
   final Map<int, GameAnimationEffect> _stationEffects =
       <int, GameAnimationEffect>{};
   final Map<int, String> _desiredStationEffects = <int, String>{};
-  final Map<int, GameAnimationEffect> _sprintEffects =
+  final Map<int, GameAnimationEffect> _sprintWindEffects =
+      <int, GameAnimationEffect>{};
+  final Map<int, GameAnimationEffect> _sprintDirtEffects =
       <int, GameAnimationEffect>{};
   late OrderSystem orders;
   late Scoring scoring;
@@ -100,6 +120,15 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
       <LogicalKeyboardKey, int>{};
   int _keySeq = 0;
 
+  // --- Multiplayer ---
+  final Map<int, Station> _stationByIndex = <int, Station>{};
+  List<OrderSnapshot> _netOrders = const <OrderSnapshot>[];
+  double _snapshotTimer = 0;
+  double _inputSendTimer = 0;
+
+  /// Slot index the mobile joystick drives (first local player).
+  int _localTouchPlayerIndex = 0;
+
   double get timeLeft => (level.duration - elapsed).clamp(0.0, 1e9);
 
   @override
@@ -120,28 +149,96 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
     world.add(KitchenRenderer());
     world.add(FireRenderer());
 
-    final p1 = Player(
-      playerIndex: 0,
-      controls: ControlScheme.p1,
-      characterId: 'cat',
-    );
-    await world.add(p1);
-    p1.position = _spawnPixel(levelData.p1Spawn);
-    players.add(p1);
-
-    if (playerCount >= 2) {
-      final p2 = Player(
-        playerIndex: 1,
-        controls: ControlScheme.p2,
-        characterId: 'dog',
-      );
-      await world.add(p2);
-      p2.position = _spawnPixel(levelData.p2Spawn);
-      players.add(p2);
-    }
+    _buildStationIndex();
+    await _spawnPlayers();
 
     world.add(_cameraTarget);
     _setupCamera();
+  }
+
+  void _buildStationIndex() {
+    _stationByIndex.clear();
+    for (final st in stations) {
+      _stationByIndex[grid.index(st.gx, st.gy)] = st;
+    }
+  }
+
+  /// Spawns 1-2 local players, or every player in the networked roster.
+  Future<void> _spawnPlayers() async {
+    if (isNetworked) {
+      final spawns = _computeSpawns(roster.length);
+      var localAssigned = false;
+      for (var i = 0; i < roster.length; i++) {
+        final lp = roster[i];
+        final isLocal = lp.id == localPlayerId;
+        final p = Player(
+          playerIndex: i,
+          playerId: lp.id,
+          isLocal: isLocal,
+          controls: ControlScheme.p1,
+          characterId: lp.character,
+        );
+        await world.add(p);
+        p.position = _spawnPixel(spawns[i]);
+        players.add(p);
+        if (isLocal && !localAssigned) {
+          _localTouchPlayerIndex = i;
+          localAssigned = true;
+        }
+      }
+      return;
+    }
+
+    final spawns = _computeSpawns(playerCount);
+    for (var i = 0; i < playerCount; i++) {
+      final p = Player(
+        playerIndex: i,
+        controls: i == 0 ? ControlScheme.p1 : ControlScheme.p2,
+        characterId: i == 0 ? 'cat' : 'dog',
+      );
+      await world.add(p);
+      p.position = _spawnPixel(spawns[i]);
+      players.add(p);
+    }
+    _localTouchPlayerIndex = 0;
+  }
+
+  /// Picks up to [count] well-spread walkable spawn tiles. The first two reuse
+  /// the level's designed spawns; the rest are greedily chosen to maximise
+  /// distance from the already-chosen tiles.
+  List<List<int>> _computeSpawns(int count) {
+    final seeds = <List<int>>[levelData.p1Spawn, levelData.p2Spawn];
+    final spawns = <List<int>>[];
+    for (var i = 0; i < count; i++) {
+      if (i < seeds.length) {
+        spawns.add(seeds[i]);
+      } else {
+        spawns.add(_farthestWalkable(spawns));
+      }
+    }
+    return spawns;
+  }
+
+  List<int> _farthestWalkable(List<List<int>> chosen) {
+    List<int>? best;
+    var bestDist = -1.0;
+    for (var y = 0; y < grid.rows; y++) {
+      for (var x = 0; x < grid.cols; x++) {
+        if (!grid.walkable(x, y)) continue;
+        if (levelData.stationAt(x, y) != null) continue;
+        var minDist = double.infinity;
+        for (final c in chosen) {
+          final d =
+              ((x - c[0]) * (x - c[0]) + (y - c[1]) * (y - c[1])).toDouble();
+          if (d < minDist) minDist = d;
+        }
+        if (minDist > bestDist) {
+          bestDist = minDist;
+          best = [x, y];
+        }
+      }
+    }
+    return best ?? levelData.p1Spawn;
   }
 
   // ---------------------------------------------------------------
@@ -273,18 +370,24 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
     super.update(dt);
     if (finished) return;
 
+    if (isClient) {
+      _updateClient(dt);
+      return;
+    }
+
     elapsed += dt;
     scoring.update(dt);
 
     _desiredStationEffects.clear();
     for (final p in players) {
-      _updatePlayerMovement(p, dt);
-      final holdConsumed = _updateHoldInteraction(p, dt);
+      final frame = _frameFor(p);
+      _updatePlayerMovement(p, dt, frame);
+      final holdConsumed = _updateHoldInteraction(p, dt, frame);
       _pickupFloorItem(p);
 
-      final shouldInteract = _shouldInteract(p);
+      final shouldInteract = _shouldInteract(p, frame);
       if (!holdConsumed && shouldInteract) _onInteract(p);
-      if (_justPressed(p.controls.throwKey)) _onThrow(p);
+      if (frame.throwPressed) _onThrow(p);
     }
     _syncStationEffects();
     _prevKeys = Set<LogicalKeyboardKey>.of(_keys);
@@ -297,12 +400,191 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
     }
     _cameraTarget.position.setFrom(_playersCenter());
     _clampCamera();
+    _publishSnapshotIfHost(dt);
     _pushHud();
+  }
+
+  // ---------------------------------------------------------------
+  // Multiplayer: input frames + snapshots
+  // ---------------------------------------------------------------
+
+  /// Client loop: stream local input up, render the host's latest snapshot.
+  void _updateClient(double dt) {
+    final bridge = network!;
+    final local = _localPlayer();
+    if (local != null) {
+      final frame = _buildLocalFrame(local);
+      _inputSendTimer += dt;
+      if (_inputSendTimer >= 1 / 30) {
+        _inputSendTimer = 0;
+        bridge.sendLocalInput(frame);
+      }
+    }
+    // Edge-detect locally too so one-shot presses do not repeat every frame.
+    _prevKeys = Set<LogicalKeyboardKey>.of(_keys);
+    _keyDownEvents.clear();
+
+    final snapshot = bridge.latestSnapshot();
+    if (snapshot != null) _applySnapshot(snapshot);
+    for (final p in players) {
+      _syncSprintEffect(p);
+    }
+    _cameraTarget.position.setFrom(_playersCenter());
+    _clampCamera();
+    _pushHud();
+  }
+
+  Player? _localPlayer() {
+    for (final p in players) {
+      if (p.isLocal) return p;
+    }
+    return null;
+  }
+
+  Player? _playerById(int id) {
+    for (final p in players) {
+      if (p.playerId == id) return p;
+    }
+    return null;
+  }
+
+  InputFrame _frameFor(Player p) {
+    if (p.isLocal) return _buildLocalFrame(p);
+    return network?.remoteInput(p.playerId) ?? InputFrame.idle();
+  }
+
+  /// Turns this device's keyboard / joystick into one input frame.
+  InputFrame _buildLocalFrame(Player p) {
+    final c = p.controls;
+    var dx = 0.0;
+    var dy = 0.0;
+    var joystickDriven = false;
+
+    if (p.playerIndex == _localTouchPlayerIndex && _joystickActive) {
+      dx = _joystick.x;
+      dy = _joystick.y;
+      joystickDriven = true;
+    } else {
+      if (_keys.contains(c.left)) dx -= 1;
+      if (_keys.contains(c.right)) dx += 1;
+      if (_keys.contains(c.up)) dy -= 1;
+      if (_keys.contains(c.down)) dy += 1;
+    }
+
+    final frame = InputFrame(
+      moveX: dx,
+      moveY: dy,
+      analog: joystickDriven ? _joystick.length.clamp(0.0, 1.0) : 1,
+      sprint: _keys.contains(c.sprintKey) ||
+          (joystickDriven && _joystick.length > 0.92),
+      interactHeld: _keys.contains(c.interact),
+      interactPressed: _justPressed(c.interact),
+      throwPressed: _justPressed(c.throwKey),
+    );
+
+    if (dx != 0 && dy != 0) {
+      if (joystickDriven) {
+        frame.dominantAxis = dx.abs() >= dy.abs() ? 0 : 1;
+      } else {
+        final horizontal = dx < 0 ? c.left : c.right;
+        final vertical = dy < 0 ? c.up : c.down;
+        frame.dominantAxis =
+            (_keyDownOrder[horizontal] ?? -1) >= (_keyDownOrder[vertical] ?? -1)
+                ? 0
+                : 1;
+      }
+    }
+    return frame;
+  }
+
+  void _publishSnapshotIfHost(double dt) {
+    final bridge = network;
+    if (bridge == null || !bridge.isHost) return;
+    _snapshotTimer += dt;
+    if (_snapshotTimer < 1 / kSnapshotHz) return;
+    _snapshotTimer = 0;
+    bridge.publishSnapshot(_buildSnapshot());
+  }
+
+  GameSnapshot _buildSnapshot() {
+    return GameSnapshot(
+      elapsed: elapsed,
+      score: scoring.score,
+      combo: scoring.combo,
+      multiplier: scoring.multiplier,
+      message: elapsed < _messageUntil ? _message : '',
+      players: [
+        for (final p in players)
+          PlayerSnapshot(
+            id: p.playerId,
+            x: p.position.x,
+            y: p.position.y,
+            facingX: p.facingCardinal.x,
+            facingY: p.facingCardinal.y,
+            moving: p.moving,
+            sprinting: p.sprinting,
+            held: p.held?.spriteName,
+          ),
+      ],
+      stations: [
+        for (final st in stations)
+          if (st.item != null || st.progress > 0)
+            StationSnapshot(
+              index: grid.index(st.gx, st.gy),
+              item: st.item?.spriteName,
+              progress: st.progress,
+              cooking: st.cooking,
+            ),
+      ],
+      fireTiles: fire.burning.toList(growable: false),
+      orders: [
+        for (final o in orders.active)
+          OrderSnapshot(
+            label: o.recipe.label,
+            icons: ['plate_empty', ...o.recipe.iconNames],
+            fraction: o.fraction,
+          ),
+      ],
+    );
+  }
+
+  /// Client: adopt the host's authoritative state.
+  void _applySnapshot(GameSnapshot snap) {
+    elapsed = snap.elapsed;
+    scoring.score = snap.score;
+    scoring.combo = snap.combo;
+    _message = snap.message;
+    _messageUntil = snap.message.isEmpty ? -1 : elapsed + 0.75;
+
+    for (final ps in snap.players) {
+      final p = _playerById(ps.id);
+      if (p == null) continue;
+      p.position.setValues(ps.x, ps.y);
+      p.facing = Vector2(ps.facingX, ps.facingY);
+      p.moving = ps.moving;
+      p.sprinting = ps.sprinting;
+      p.held = ps.held == null ? null : Item.fromSpriteName(ps.held!);
+    }
+
+    for (final ss in snap.stations) {
+      final st = _stationByIndex[ss.index];
+      if (st == null) continue;
+      st.item = ss.item == null ? null : Item.fromSpriteName(ss.item!);
+      st.progress = ss.progress;
+      st.cooking = ss.cooking;
+    }
+
+    fire.burning
+      ..clear()
+      ..addAll(snap.fireTiles);
+
+    _netOrders = snap.orders;
   }
 
   void _finish() {
     finished = true;
     final stars = level.starsFor(scoring.score);
+    network?.reportFinished(score: scoring.score, stars: stars);
     onFinished(GameResult(level: level, score: scoring.score, stars: stars));
   }
 
@@ -311,10 +593,9 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
     _messageUntil = elapsed + seconds;
   }
 
-  bool _shouldInteract(Player p) {
-    final key = p.controls.interact;
-    final justPressed = _justPressed(key);
-    if (!_keys.contains(key) && !justPressed) {
+  bool _shouldInteract(Player p, InputFrame frame) {
+    final justPressed = frame.interactPressed;
+    if (!frame.interactHeld && !justPressed) {
       _interactionTargets.remove(p.playerIndex);
       return false;
     }
@@ -338,30 +619,12 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
   // axis-separated so the player slides along blocked edges.
   // ---------------------------------------------------------------
 
-  void _updatePlayerMovement(Player p, double dt) {
-    final c = p.controls;
-    var dx = 0.0;
-    var dy = 0.0;
-    var joystickDriven = false;
+  void _updatePlayerMovement(Player p, double dt, InputFrame frame) {
+    final dx = frame.moveX;
+    final dy = frame.moveY;
 
-    // The virtual joystick drives player 1 with analog magnitude; the keyboard
-    // stays available and takes over when the stick is released.
-    if (p.playerIndex == 0 && _joystickActive) {
-      dx = _joystick.x;
-      dy = _joystick.y;
-      joystickDriven = true;
-    } else {
-      if (_keys.contains(c.left)) dx -= 1;
-      if (_keys.contains(c.right)) dx += 1;
-      if (_keys.contains(c.up)) dy -= 1;
-      if (_keys.contains(c.down)) dy += 1;
-    }
-
-    p.moving = dx != 0 || dy != 0;
-    // Pushing the stick all the way to the rim sprints, matching the DASH key.
-    final sprintHeld = _keys.contains(c.sprintKey) ||
-        (joystickDriven && _joystick.length > 0.92);
-    p.sprinting = p.moving && sprintHeld;
+    p.moving = frame.isMoving;
+    p.sprinting = p.moving && frame.sprint;
     if (!p.moving) {
       _syncSprintEffect(p);
       return;
@@ -369,47 +632,66 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
 
     // Diagonal movement is allowed, but facing is snapped to a cardinal
     // direction so interaction / throwing never target an ambiguous tile.
-    p.facing = _resolveFacing(p, dx, dy, joystickDriven);
+    p.facing = _resolveFacing(dx, dy, frame.dominantAxis);
 
     final len = sqrt(dx * dx + dy * dy);
-    dx /= len;
-    dy /= len;
+    final dirX = dx / len;
+    final dirY = dy / len;
 
-    final analog = joystickDriven ? _joystick.length.clamp(0.0, 1.0) : 1.0;
+    final analog = frame.analog.clamp(0.0, 1.0);
     final step =
         (p.sprinting ? Player.sprintSpeed : Player.speed) * analog * dt;
     // X axis, then Y axis: blocked axes slide along the obstacle.
-    final nx = p.position.x + dx * step;
+    final nx = p.position.x + dirX * step;
     if (isBoxFree(nx, p.position.y)) p.position.x = nx;
-    final ny = p.position.y + dy * step;
+    final ny = p.position.y + dirY * step;
     if (isBoxFree(p.position.x, ny)) p.position.y = ny;
     _syncSprintEffect(p);
   }
 
   void _syncSprintEffect(Player p) {
-    final current = _sprintEffects[p.playerIndex];
     if (!p.sprinting) {
-      current?.removeFromParent();
-      _sprintEffects.remove(p.playerIndex);
+      _sprintWindEffects.remove(p.playerIndex)?.removeFromParent();
+      _sprintDirtEffects.remove(p.playerIndex)?.removeFromParent();
       return;
     }
 
-    final animation = manifest.effects['sprint_wind']?.animation;
-    if (animation == null) return;
-    final angle = _sprintWindAngle(p.facingCardinal);
-    if (current == null) {
-      final effect = GameAnimationEffect(
-        effectId: 'sprint_wind',
-        animation: animation,
-        position: p.position.clone(),
-        effectPriority: 8,
-        angle: angle,
-      );
-      _sprintEffects[p.playerIndex] = effect;
-      world.add(effect);
-    } else {
-      current.position.setFrom(p.position);
-      current.angle = angle;
+    final windAnimation = manifest.effects['sprint_wind']?.animation;
+    if (windAnimation != null) {
+      final current = _sprintWindEffects[p.playerIndex];
+      final angle = _sprintWindAngle(p.facingCardinal);
+      if (current == null) {
+        final effect = GameAnimationEffect(
+          effectId: 'sprint_wind',
+          animation: windAnimation,
+          position: p.position.clone(),
+          effectPriority: 0,
+          angle: angle,
+        );
+        _sprintWindEffects[p.playerIndex] = effect;
+        world.add(effect);
+      } else {
+        current.position.setFrom(p.position);
+        current.angle = angle;
+      }
+    }
+
+    final dirtAnimation = manifest.effects['dirt_sprint']?.animation;
+    if (dirtAnimation != null) {
+      final current = _sprintDirtEffects[p.playerIndex];
+      if (current == null) {
+        final effect = GameAnimationEffect(
+          effectId: 'dirt_sprint',
+          animation: dirtAnimation,
+          position: p.position + Vector2(0, 8),
+          effectPriority: 8,
+        );
+        _sprintDirtEffects[p.playerIndex] = effect;
+        world.add(effect);
+      } else {
+        current.position.setFrom(p.position);
+        current.position.y += 8;
+      }
     }
   }
 
@@ -418,22 +700,12 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
     return facing.y > 0 ? -pi / 2 : pi / 2;
   }
 
-  /// Cardinal facing for the current input. With a keyboard, when two
-  /// directions are held the most recently pressed one wins. With the analog
-  /// stick the dominant axis wins. Either way [Player.facingTile] points at the
-  /// tile the character is actually looking at.
-  Vector2 _resolveFacing(Player p, double dx, double dy, bool joystickDriven) {
-    final c = p.controls;
+  /// Cardinal facing for the current input. When moving diagonally the
+  /// [dominantAxis] (0 = X, 1 = Y) decides which way the character looks, so
+  /// [Player.facingTile] always points at an unambiguous tile.
+  Vector2 _resolveFacing(double dx, double dy, int dominantAxis) {
     if (dx != 0 && dy != 0) {
-      if (joystickDriven) {
-        return dx.abs() >= dy.abs() ? Vector2(dx.sign, 0) : Vector2(0, dy.sign);
-      }
-      final horizontal = dx < 0 ? c.left : c.right;
-      final vertical = dy < 0 ? c.up : c.down;
-      final hOrder = _keyDownOrder[horizontal] ?? -1;
-      final vOrder = _keyDownOrder[vertical] ?? -1;
-      if (hOrder >= vOrder) return Vector2(dx.sign, 0);
-      return Vector2(0, dy.sign);
+      return dominantAxis == 1 ? Vector2(0, dy.sign) : Vector2(dx.sign, 0);
     }
     if (dx != 0) return Vector2(dx.sign, 0);
     return Vector2(0, dy.sign);
@@ -489,6 +761,18 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
         break;
       case TileType.dishCratePizza:
         p.held ??= Item.ingredient(ItemKind.pizza);
+        break;
+      case TileType.coffeeMachine:
+        p.held ??= Item.ingredient(ItemKind.coffee);
+        break;
+      case TileType.latteStation:
+        p.held ??= Item.ingredient(ItemKind.latte);
+        break;
+      case TileType.milkshakeBlender:
+        p.held ??= Item.ingredient(ItemKind.milkshake);
+        break;
+      case TileType.matchaStation:
+        p.held ??= Item.ingredient(ItemKind.matchaLatte);
         break;
       case TileType.plateStack:
       case TileType.dishRack:
@@ -635,8 +919,8 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
   }
 
   /// Held-key interactions: chopping (1.2 s), washing (1 s), fire (1 s).
-  bool _updateHoldInteraction(Player p, double dt) {
-    if (!_keys.contains(p.controls.interact)) return false;
+  bool _updateHoldInteraction(Player p, double dt, InputFrame frame) {
+    if (!frame.interactHeld) return false;
     final t = p.facingTile;
 
     // Fire extinguishing.
@@ -669,7 +953,7 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
         showMessage('Plate washed');
       }
       return true;
-    } else if (!_justPressed(p.controls.interact)) {
+    } else if (!frame.interactPressed) {
       return _tryCombine(p, st);
     }
     return false;
@@ -799,13 +1083,21 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
       multiplier: scoring.multiplier,
       timeLeft: timeLeft,
       duration: level.duration,
-      orders: orders.active
-          .map((o) => OrderView(
-                label: o.recipe.label,
-                icons: ['plate_empty', ...o.recipe.iconNames],
-                fraction: o.fraction,
-              ))
-          .toList(growable: false),
+      orders: isClient
+          ? _netOrders
+              .map((o) => OrderView(
+                    label: o.label,
+                    icons: o.icons,
+                    fraction: o.fraction,
+                  ))
+              .toList(growable: false)
+          : orders.active
+              .map((o) => OrderView(
+                    label: o.recipe.label,
+                    icons: ['plate_empty', ...o.recipe.iconNames],
+                    fraction: o.fraction,
+                  ))
+              .toList(growable: false),
       message: elapsed < _messageUntil ? _message : '',
       levelName: level.name,
     );
@@ -846,6 +1138,10 @@ class KitchenRenderer extends PositionComponent
     TileType.platingCounter: 'plating_counter',
     TileType.servingCloche: 'serving_cloche',
     TileType.sauceTray: 'sauce_tray',
+    TileType.coffeeMachine: 'coffee_machine',
+    TileType.latteStation: 'latte_station',
+    TileType.milkshakeBlender: 'milkshake_blender',
+    TileType.matchaStation: 'matcha_station',
   };
 
   static const Map<TileType, Color> _tileFallback = {
@@ -869,6 +1165,10 @@ class KitchenRenderer extends PositionComponent
     TileType.platingCounter: Color(0xFF9E6A45),
     TileType.servingCloche: Color(0xFFE8C98D),
     TileType.sauceTray: Color(0xFF8A5A3D),
+    TileType.coffeeMachine: Color(0xFFD49B38),
+    TileType.latteStation: Color(0xFFB6C5C5),
+    TileType.milkshakeBlender: Color(0xFFE56D7D),
+    TileType.matchaStation: Color(0xFF9DBA4D),
   };
 
   @override
@@ -902,13 +1202,13 @@ class KitchenRenderer extends PositionComponent
     }
 
     // Station contents + progress.
-    final items = game.manifest.items;
     for (final st in game.stations) {
       final baseX = ChaosKitchenGame.worldOffsetX + st.gx * ts.toDouble();
       final baseY = ChaosKitchenGame.worldOffsetY + st.gy * ts.toDouble();
       final it = st.item;
       if (it != null) {
         final dst = Rect.fromLTWH(baseX + 4, baseY + 4, ts - 8.0, ts - 8.0);
+        final items = game.manifest.itemsForSprite(it.spriteName);
         if (items.image != null) {
           items.sprite(it.spriteName).renderRect(canvas, dst);
         } else {
@@ -955,6 +1255,7 @@ class KitchenRenderer extends PositionComponent
         ts - 12.0,
         ts - 12.0,
       );
+      final items = game.manifest.itemsForSprite(f.item.spriteName);
       if (items.image != null) {
         items.sprite(f.item.spriteName).renderRect(canvas, dst);
       } else {

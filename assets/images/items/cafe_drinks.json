@@ -1,0 +1,25 @@
+{
+  "tile_size": 32,
+  "columns": 4,
+  "image_width": 128,
+  "image_height": 32,
+  "tilecount": 4,
+  "tiles": {
+    "drink_coffee": [
+      0,
+      0
+    ],
+    "drink_latte": [
+      1,
+      0
+    ],
+    "drink_milkshake": [
+      2,
+      0
+    ],
+    "drink_matcha_latte": [
+      3,
+      0
+    ]
+  }
+}

@@ -49,6 +49,14 @@ String itemSpriteName(ItemKind kind) {
       return 'dish_sushi';
     case ItemKind.pizza:
       return 'dish_pizza';
+    case ItemKind.coffee:
+      return 'drink_coffee';
+    case ItemKind.latte:
+      return 'drink_latte';
+    case ItemKind.milkshake:
+      return 'drink_milkshake';
+    case ItemKind.matchaLatte:
+      return 'drink_matcha_latte';
   }
 }
 
@@ -59,7 +67,11 @@ bool isPlatable(ItemKind kind) {
       kind == ItemKind.bun ||
       kind == ItemKind.ramen ||
       kind == ItemKind.sushi ||
-      kind == ItemKind.pizza;
+      kind == ItemKind.pizza ||
+      kind == ItemKind.coffee ||
+      kind == ItemKind.latte ||
+      kind == ItemKind.milkshake ||
+      kind == ItemKind.matchaLatte;
 }
 
 /// Recipe book (GDD 4.3).
@@ -118,7 +130,54 @@ class Recipes {
     weight: 1,
   );
 
-  static const all = [salad, burger, deluxe, ramen, sushi, pizza];
+  static const coffee = Recipe(
+    id: 'coffee',
+    label: 'Coffee',
+    required: [ItemKind.coffee],
+    baseScore: 55,
+    timeLimit: 45,
+    weight: 3,
+  );
+
+  static const latte = Recipe(
+    id: 'latte',
+    label: 'Latte',
+    required: [ItemKind.latte],
+    baseScore: 65,
+    timeLimit: 50,
+    weight: 3,
+  );
+
+  static const milkshake = Recipe(
+    id: 'milkshake',
+    label: 'Milkshake',
+    required: [ItemKind.milkshake],
+    baseScore: 75,
+    timeLimit: 50,
+    weight: 2,
+  );
+
+  static const matchaLatte = Recipe(
+    id: 'matcha_latte',
+    label: 'Matcha Latte',
+    required: [ItemKind.matchaLatte],
+    baseScore: 80,
+    timeLimit: 55,
+    weight: 2,
+  );
+
+  static const all = [
+    salad,
+    burger,
+    deluxe,
+    ramen,
+    sushi,
+    pizza,
+    coffee,
+    latte,
+    milkshake,
+    matchaLatte,
+  ];
 
   static Recipe byId(String id) => all.firstWhere((r) => r.id == id);
 }

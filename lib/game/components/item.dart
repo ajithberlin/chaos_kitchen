@@ -9,6 +9,10 @@ enum ItemKind {
   ramen,
   sushi,
   pizza,
+  coffee,
+  latte,
+  milkshake,
+  matchaLatte,
 }
 
 /// A carried / placed thing. Either a raw ingredient ([kind] != null) or a
@@ -31,6 +35,54 @@ class Item {
 
   /// Ingredients on the plate (only meaningful when [isPlate]).
   final List<ItemKind> plateContents = <ItemKind>[];
+
+  /// Rebuilds an item from its [spriteName], used to render items that arrive
+  /// over the network (clients never own item logic, only its appearance).
+  factory Item.fromSpriteName(String name) {
+    switch (name) {
+      case 'plate_empty':
+        return Item.plate();
+      case 'plate_dirty':
+        return Item.plate()..dirty = true;
+      case 'plate_salad':
+        return Item.plate()..plateContents.add(ItemKind.tomatoChopped);
+      case 'plate_burger':
+        return Item.plate()
+          ..plateContents.addAll([ItemKind.bun, ItemKind.pattyCooked]);
+      case 'plate_full':
+        return Item.plate()
+          ..plateContents.addAll(
+              [ItemKind.bun, ItemKind.pattyCooked, ItemKind.tomatoChopped]);
+      case 'tomato_raw':
+        return Item.ingredient(ItemKind.tomatoRaw);
+      case 'tomato_chopped':
+        return Item.ingredient(ItemKind.tomatoChopped);
+      case 'patty_raw':
+        return Item.ingredient(ItemKind.pattyRaw);
+      case 'patty_cooked':
+        return Item.ingredient(ItemKind.pattyCooked);
+      case 'patty_burnt':
+        return Item.ingredient(ItemKind.pattyBurnt);
+      case 'bun':
+        return Item.ingredient(ItemKind.bun);
+      case 'dish_ramen':
+        return Item.ingredient(ItemKind.ramen);
+      case 'dish_sushi':
+        return Item.ingredient(ItemKind.sushi);
+      case 'dish_pizza':
+        return Item.ingredient(ItemKind.pizza);
+      case 'drink_coffee':
+        return Item.ingredient(ItemKind.coffee);
+      case 'drink_latte':
+        return Item.ingredient(ItemKind.latte);
+      case 'drink_milkshake':
+        return Item.ingredient(ItemKind.milkshake);
+      case 'drink_matcha_latte':
+        return Item.ingredient(ItemKind.matchaLatte);
+      default:
+        return Item.plate();
+    }
+  }
 
   bool get isEmptyPlate => isPlate && plateContents.isEmpty;
 
@@ -63,6 +115,14 @@ class Item {
           return 'dish_sushi';
         case ItemKind.pizza:
           return 'dish_pizza';
+        case ItemKind.coffee:
+          return 'drink_coffee';
+        case ItemKind.latte:
+          return 'drink_latte';
+        case ItemKind.milkshake:
+          return 'drink_milkshake';
+        case ItemKind.matchaLatte:
+          return 'drink_matcha_latte';
       }
     }
     if (dirty) return 'plate_dirty';
@@ -80,6 +140,14 @@ class Item {
           return 'dish_sushi';
         case ItemKind.pizza:
           return 'dish_pizza';
+        case ItemKind.coffee:
+          return 'drink_coffee';
+        case ItemKind.latte:
+          return 'drink_latte';
+        case ItemKind.milkshake:
+          return 'drink_milkshake';
+        case ItemKind.matchaLatte:
+          return 'drink_matcha_latte';
         default:
           break;
       }

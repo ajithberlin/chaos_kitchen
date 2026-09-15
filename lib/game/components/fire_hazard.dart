@@ -41,6 +41,7 @@ class FireHazard extends Component with HasGameReference<ChaosKitchenGame> {
   void update(double dt) {
     super.update(dt);
     final game = this.game;
+    if (game.isClient) return;
     if (game.finished ||
         !game.level.fireEnabled ||
         game.elapsed < game.level.fireStartTime) {

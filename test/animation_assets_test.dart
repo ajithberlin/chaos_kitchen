@@ -12,7 +12,12 @@ import 'package:chaos_kitchen/game/components/player.dart';
 import 'package:chaos_kitchen/game/level/level_def.dart';
 
 const _animalIds = ['cat', 'dog', 'raccoon', 'chicken'];
-const _effectIds = ['knife_cutting', 'wash_bubbles', 'sprint_wind'];
+const _effectIds = [
+  'knife_cutting',
+  'wash_bubbles',
+  'sprint_wind',
+  'dirt_sprint',
+];
 
 Future<ChaosKitchenGame> _loadGame(WidgetTester tester) async {
   final game = ChaosKitchenGame(
@@ -121,7 +126,7 @@ void main() {
     expect(sink.item, isNotNull);
   });
 
-  testWidgets('sprinting moves faster and shows wind without dirt',
+  testWidgets('sprinting moves faster and shows dirt with wind behind',
       (tester) async {
     final game = await _loadGame(tester);
     final player = game.players.single;
@@ -146,8 +151,18 @@ void main() {
       game.world.children
           .whereType<GameAnimationEffect>()
           .map((effect) => effect.effectId),
-      isNot(contains('dirt_sprint')),
+      contains('dirt_sprint'),
     );
+    final sprintEffects =
+        game.world.children.whereType<GameAnimationEffect>().toList();
+    final wind =
+        sprintEffects.firstWhere((effect) => effect.effectId == 'sprint_wind');
+    final dirt =
+        sprintEffects.firstWhere((effect) => effect.effectId == 'dirt_sprint');
+    expect(wind.effectPriority, lessThan(dirt.effectPriority));
+    expect(wind.effectPriority, lessThan(player.priority));
+    expect(dirt.position.x, closeTo(player.position.x, 0.01));
+    expect(dirt.position.y, closeTo(player.position.y + 8, 0.01));
 
     await tester.sendKeyUpEvent(LogicalKeyboardKey.keyD);
     await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);

@@ -1,0 +1,285 @@
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:chaos_kitchen/game/components/item.dart';
+import 'package:chaos_kitchen/net/client_session.dart';
+import 'package:chaos_kitchen/net/host_session.dart';
+import 'package:chaos_kitchen/net/net_config.dart';
+import 'package:chaos_kitchen/net/protocol.dart';
+
+Future<void> pump([int ms = 120]) =>
+    Future<void>.delayed(Duration(milliseconds: ms));
+
+HostSession newHost({int port = 0}) => HostSession(
+      roomName: 'Test Room',
+      hostName: 'HOST',
+      hostCharacter: 'cat',
+      port: port,
+    );
+
+void main() {
+  group('protocol codec', () {
+    test('lobby state round-trips with six players', () {
+      final state = LobbyState(
+        roomName: 'Kitchen',
+        players: [
+          for (var i = 0; i < kMaxPlayers; i++)
+            LobbyPlayer(
+              id: i,
+              name: 'P$i',
+              character: characterForSlot(i),
+              ready: i.isOdd,
+              isHost: i == 0,
+            ),
+        ],
+      );
+      final decoded = LobbyState.fromJson(state.toJson());
+      expect(decoded.roomName, 'Kitchen');
+      expect(decoded.count, kMaxPlayers);
+      expect(decoded.players.first.isHost, isTrue);
+      expect(decoded.players[1].ready, isTrue);
+      expect(decoded.players[2].character, characterForSlot(2));
+    });
+
+    test('game snapshot round-trips every section', () {
+      const snapshot = GameSnapshot(
+        elapsed: 12.5,
+        score: 340,
+        combo: 3,
+        multiplier: 1.3,
+        message: 'PERFECT!',
+        players: [
+          PlayerSnapshot(
+            id: 0,
+            x: 48,
+            y: 96,
+            facingX: -1,
+            facingY: 0,
+            moving: true,
+            sprinting: false,
+            held: 'tomato_raw',
+          ),
+        ],
+        stations: [
+          StationSnapshot(index: 17, item: 'plate_dirty', progress: 0.5, cooking: true),
+        ],
+        fireTiles: [3, 4, 5],
+        orders: [
+          OrderSnapshot(
+            label: 'Burger',
+            icons: ['plate_empty', 'bun', 'patty_cooked'],
+            fraction: 0.75,
+          ),
+        ],
+      );
+
+      final decoded = GameSnapshot.fromJson(snapshot.toJson());
+      expect(decoded.elapsed, closeTo(12.5, 0.01));
+      expect(decoded.score, 340);
+      expect(decoded.combo, 3);
+      expect(decoded.multiplier, closeTo(1.3, 0.01));
+      expect(decoded.players.single.held, 'tomato_raw');
+      expect(decoded.players.single.facingX, -1);
+      expect(decoded.stations.single.cooking, isTrue);
+      expect(decoded.stations.single.progress, closeTo(0.5, 0.01));
+      expect(decoded.fireTiles, [3, 4, 5]);
+      expect(decoded.orders.single.icons, contains('patty_cooked'));
+    });
+
+    test('input frame keeps one-shot press flags', () {
+      final frame = InputFrame(
+        moveX: 1,
+        moveY: -1,
+        sprint: true,
+        interactHeld: true,
+        interactPressed: true,
+        throwPressed: true,
+        dominantAxis: 1,
+      );
+      final decoded = InputFrame.fromJson(frame.toJson());
+      expect(decoded.moveX, 1);
+      expect(decoded.moveY, -1);
+      expect(decoded.sprint, isTrue);
+      expect(decoded.interactHeld, isTrue);
+      expect(decoded.interactPressed, isTrue);
+      expect(decoded.throwPressed, isTrue);
+      expect(decoded.dominantAxis, 1);
+
+      decoded.clearPressed();
+      expect(decoded.interactPressed, isFalse);
+      expect(decoded.throwPressed, isFalse);
+      expect(decoded.interactHeld, isTrue);
+    });
+
+    test('envelope rejects wrong version and garbage', () {
+      final encoded = NetMessage(
+        NetMessageType.beacon,
+        const {'room': 'A'},
+      ).encode();
+      expect(NetMessage.decode(encoded)?.type, NetMessageType.beacon);
+      expect(NetMessage.decode('not json'), isNull);
+      expect(
+        NetMessage.decode('{"v":"other","t":"beacon","d":{}}'),
+        isNull,
+      );
+    });
+
+    test('room beacon decodes to a joinable RoomInfo', () {
+      final beacon = NetMessage(NetMessageType.beacon, <String, dynamic>{
+        'room': 'Chaos Room 123',
+        'host': 'HOST',
+        'count': 3,
+        'max': kMaxPlayers,
+        'port': kGamePort,
+      });
+      final decoded = NetMessage.decode(beacon.encode())!;
+      final room = RoomInfo.fromJson(decoded.data, '192.168.43.1');
+      expect(room.roomName, 'Chaos Room 123');
+      expect(room.hostAddress, '192.168.43.1');
+      expect(room.playerCount, 3);
+      expect(room.isFull, isFalse);
+    });
+  });
+
+  group('sprite reconstruction', () {
+    test('every item sprite name round-trips to itself', () {
+      const names = [
+        'tomato_raw',
+        'tomato_chopped',
+        'patty_raw',
+        'patty_cooked',
+        'patty_burnt',
+        'bun',
+        'dish_ramen',
+        'dish_sushi',
+        'dish_pizza',
+        'plate_empty',
+        'plate_dirty',
+        'plate_salad',
+        'plate_burger',
+        'plate_full',
+      ];
+      for (final name in names) {
+        expect(Item.fromSpriteName(name).spriteName, name,
+            reason: 'sprite $name should survive a network round-trip');
+      }
+    });
+  });
+
+  group('host/client session', () {
+    test('host is player 0 and a guest joins the six-seat lobby', () async {
+      final host = newHost();
+      await host.start();
+      expect(host.localPlayerId, 0);
+      expect(host.lobby.value.count, 1);
+      expect(host.lobby.value.players.single.isHost, isTrue);
+
+      final client = ClientSession(playerName: 'Guest');
+      await client.connect('127.0.0.1', port: host.boundPort!);
+      final id = await client.welcomed;
+      await pump();
+
+      expect(id, 1);
+      expect(host.lobby.value.count, 2);
+      expect(client.lobby.value.count, 2);
+      expect(client.lobby.value.playerById(1)?.name, 'Guest');
+
+      client.setReady(true);
+      await pump();
+      expect(host.lobby.value.playerById(1)?.ready, isTrue);
+      expect(host.lobby.value.canStart, isTrue);
+
+      host.startMatch('1-1');
+      await pump();
+      expect(client.startedLevelId, '1-1');
+      expect(client.lobby.value.started, isTrue);
+
+      client.sendLocalInput(InputFrame(moveX: 1, interactPressed: true));
+      await pump();
+      final frame = host.remoteInput(1);
+      expect(frame, isNotNull);
+      expect(frame!.moveX, 1);
+      expect(frame.interactPressed, isTrue);
+      // One-shot press consumed so it cannot apply twice.
+      expect(host.remoteInput(1)!.interactPressed, isFalse);
+
+      host.publishSnapshot(const GameSnapshot(
+        elapsed: 5,
+        score: 10,
+        combo: 0,
+        multiplier: 1,
+        message: '',
+        players: [
+          PlayerSnapshot(
+            id: 0,
+            x: 32,
+            y: 32,
+            facingX: 1,
+            facingY: 0,
+            moving: false,
+            sprinting: false,
+          ),
+        ],
+        stations: [],
+        fireTiles: [],
+        orders: [],
+      ));
+      await pump();
+      expect(client.latestSnapshot()?.elapsed, closeTo(5, 0.01));
+
+      host.reportFinished(score: 123, stars: 2);
+      await pump();
+      expect(client.finished.value?.score, 123);
+      expect(client.finished.value?.stars, 2);
+
+      await client.dispose();
+      await pump();
+      expect(host.lobby.value.count, 1);
+      await host.dispose();
+    });
+
+    test('room caps at six players including the host', () async {
+      final host = newHost();
+      await host.start();
+
+      final guests = <ClientSession>[];
+      for (var i = 0; i < kMaxPlayers - 1; i++) {
+        final guest = ClientSession(playerName: 'P${i + 1}');
+        await guest.connect('127.0.0.1', port: host.boundPort!);
+        await guest.welcomed;
+        guests.add(guest);
+      }
+      await pump();
+      expect(host.lobby.value.count, kMaxPlayers);
+
+      final extra = ClientSession(playerName: 'TooMany');
+      await extra.connect('127.0.0.1', port: host.boundPort!);
+      await expectLater(extra.welcomed, throwsA(anything));
+      await pump();
+      expect(host.lobby.value.count, kMaxPlayers);
+      expect(host.lobby.value.isFull, isTrue);
+
+      for (final guest in guests) {
+        await guest.dispose();
+      }
+      await extra.dispose();
+      await host.dispose();
+    });
+
+    test('canStart requires every guest to be ready', () async {
+      final host = newHost();
+      await host.start();
+      final guest = ClientSession(playerName: 'Guest');
+      await guest.connect('127.0.0.1', port: host.boundPort!);
+      await guest.welcomed;
+      await pump();
+
+      expect(host.lobby.value.canStart, isFalse);
+      guest.setReady(true);
+      await pump();
+      expect(host.lobby.value.canStart, isTrue);
+
+      await guest.dispose();
+      await host.dispose();
+    });
+  });
+}

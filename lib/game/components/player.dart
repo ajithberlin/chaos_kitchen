@@ -72,6 +72,16 @@ String characterAnimationNameFor(
 bool characterNeedsHorizontalMirror(String requested) =>
     requested.endsWith('_right');
 
+/// Accent colour per lobby slot (matches the multiplayer lobby UI).
+const List<Color> kPlayerColors = <Color>[
+  Color(0xFF42A5F5), // blue
+  Color(0xFFEF5350), // red
+  Color(0xFF66BB6A), // green
+  Color(0xFFFFCA28), // amber
+  Color(0xFFAB47BC), // purple
+  Color(0xFF26C6DA), // cyan
+];
+
 /// A kitchen character. Pure presentation + state; movement, collision and interaction
 /// are resolved by [ChaosKitchenGame] so all logic lives in one place.
 class Player extends SpriteAnimationComponent
@@ -80,9 +90,13 @@ class Player extends SpriteAnimationComponent
     required this.playerIndex,
     required this.controls,
     required this.characterId,
-  });
+    int? playerId,
+    this.isLocal = true,
+  }) : playerId = playerId ?? playerIndex;
 
-  final int playerIndex; // 0 or 1
+  final int playerIndex; // slot index (0..5)
+  final int playerId; // lobby id (host = 0)
+  final bool isLocal; // driven by this device's input
   final ControlScheme controls;
   final String characterId;
 
@@ -169,10 +183,7 @@ class Player extends SpriteAnimationComponent
           width: 24,
           height: 24,
         ),
-        Paint()
-          ..color = playerIndex == 0
-              ? const Color(0xFF42A5F5)
-              : const Color(0xFFEF5350),
+        Paint()..color = kPlayerColors[playerIndex % kPlayerColors.length],
       );
     } else if (characterNeedsHorizontalMirror(_animName)) {
       canvas.save();
@@ -187,7 +198,7 @@ class Player extends SpriteAnimationComponent
     // Held item floats above the character's head.
     final heldItem = held;
     if (heldItem != null) {
-      final sheet = game.manifest.items;
+      final sheet = game.manifest.itemsForSprite(heldItem.spriteName);
       final topLeft = Vector2(size.x / 2 - 12, -18);
       if (sheet.image != null) {
         sheet

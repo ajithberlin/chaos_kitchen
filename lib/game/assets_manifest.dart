@@ -68,6 +68,7 @@ class AssetManifest {
     required this.tiles,
     required this.cafeTiles,
     required this.items,
+    required this.cafeItems,
     required this.icons,
     required this.characters,
     required this.effects,
@@ -76,6 +77,7 @@ class AssetManifest {
   final IndexedSpriteSheet tiles;
   final IndexedSpriteSheet cafeTiles;
   final IndexedSpriteSheet items;
+  final IndexedSpriteSheet cafeItems;
   final IndexedSpriteSheet icons;
 
   /// Character id -> animal sheet, e.g. 'cat', 'dog', or 'raccoon'.
@@ -86,6 +88,9 @@ class AssetManifest {
 
   IndexedSpriteSheet tilesFor(String theme) =>
       theme == 'cafe' ? cafeTiles : tiles;
+
+  IndexedSpriteSheet itemsForSprite(String spriteName) =>
+      spriteName.startsWith('drink_') ? cafeItems : items;
 
   // ---- Hardcoded fallback orders (match the asset contract) ----
   static const List<String> tileOrder = [
@@ -111,6 +116,40 @@ class AssetManifest {
     'serving_cloche',
     'sauce_tray',
   ];
+  static const List<String> cafeTileOrder = [
+    'coffee_machine',
+    'counter',
+    'crate_bun',
+    'crate_patty',
+    'crate_tomato',
+    'cup_stack',
+    'cutting_board',
+    'dish_crate_pizza',
+    'dish_crate_ramen',
+    'dish_crate_sushi',
+    'dish_rack',
+    'drink_crate_coffee',
+    'drink_crate_latte',
+    'drink_crate_matcha',
+    'drink_crate_milkshake',
+    'fire',
+    'floor_a',
+    'floor_b',
+    'latte_station',
+    'matcha_station',
+    'milkshake_blender',
+    'menu_board',
+    'pastry_case',
+    'plate_stack',
+    'plating_counter',
+    'sauce_tray',
+    'serving_cloche',
+    'serving_window',
+    'sink',
+    'stove',
+    'trash_bin',
+    'wall',
+  ];
   static const List<String> itemOrder = [
     'tomato_raw',
     'tomato_chopped',
@@ -130,6 +169,12 @@ class AssetManifest {
     'dish_curry',
     'dish_bento',
     'dish_dumplings',
+  ];
+  static const List<String> cafeItemOrder = [
+    'drink_coffee',
+    'drink_latte',
+    'drink_milkshake',
+    'drink_matcha_latte',
   ];
   static const List<String> iconOrder = [
     'coin',
@@ -296,10 +341,16 @@ class AssetManifest {
       fallbackOrder: itemOrder,
       fallbackCell: 32,
     );
+    final cafeItems = await _loadSheet(
+      imagePath: 'items/cafe_drinks.png',
+      jsonPath: 'assets/images/items/cafe_drinks.json',
+      fallbackOrder: cafeItemOrder,
+      fallbackCell: 32,
+    );
     final cafeTiles = await _loadSheet(
       imagePath: 'tiles/cafe_dishes_tiles.png',
       jsonPath: 'assets/images/tiles/cafe_dishes_tiles.json',
-      fallbackOrder: tileOrder,
+      fallbackOrder: cafeTileOrder,
       fallbackCell: 32,
     );
     final icons = await _loadSheet(
@@ -339,10 +390,16 @@ class AssetManifest {
       'assets/images/effects/sprint_wind.json',
       'sprint_wind',
     );
+    final sprintDirt = await _loadEffect(
+      'effects/dirt_sprint.png',
+      'assets/images/effects/dirt_sprint.json',
+      'dirt_sprint',
+    );
     return AssetManifest(
       tiles: tiles,
       cafeTiles: cafeTiles,
       items: items,
+      cafeItems: cafeItems,
       icons: icons,
       characters: {
         'cat': cat,
@@ -354,6 +411,7 @@ class AssetManifest {
         'knife_cutting': knifeCutting,
         'wash_bubbles': washBubbles,
         'sprint_wind': sprintWind,
+        'dirt_sprint': sprintDirt,
       },
     );
   }

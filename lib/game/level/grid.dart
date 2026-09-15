@@ -22,6 +22,10 @@ enum TileType {
   platingCounter,
   servingCloche,
   sauceTray,
+  coffeeMachine,
+  latteStation,
+  milkshakeBlender,
+  matchaStation,
 }
 
 /// Uniform grid. Logic coordinates are tile indices; rendering multiplies by

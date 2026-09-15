@@ -47,6 +47,10 @@ class LevelLoader {
     'p': TileType.platingCounter,
     'c': TileType.servingCloche,
     'a': TileType.sauceTray,
+    'E': TileType.coffeeMachine,
+    'F': TileType.latteStation,
+    'M': TileType.milkshakeBlender,
+    'H': TileType.matchaStation,
   };
 
   static LoadedLevel load(LevelDef def) {
@@ -91,6 +95,10 @@ class LevelLoader {
           case TileType.platingCounter:
           case TileType.servingCloche:
           case TileType.sauceTray:
+          case TileType.coffeeMachine:
+          case TileType.latteStation:
+          case TileType.milkshakeBlender:
+          case TileType.matchaStation:
             stations.add(Station(x, y, t));
             break;
           default:

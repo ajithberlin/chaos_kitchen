@@ -501,10 +501,18 @@ class _Bot {
         if (ca == null) return null;
         prepared
             .add(_Prepared(counter, [counter.gx - ca[0], counter.gy - ca[1]]));
-      } else if (kind == ItemKind.ramen ||
+      } else if (kind == ItemKind.coffee ||
+          kind == ItemKind.latte ||
+          kind == ItemKind.milkshake ||
+          kind == ItemKind.matchaLatte ||
+          kind == ItemKind.ramen ||
           kind == ItemKind.sushi ||
           kind == ItemKind.pizza) {
         final sourceType = switch (kind) {
+          ItemKind.coffee => TileType.coffeeMachine,
+          ItemKind.latte => TileType.latteStation,
+          ItemKind.milkshake => TileType.milkshakeBlender,
+          ItemKind.matchaLatte => TileType.matchaStation,
           ItemKind.ramen => TileType.dishCrateRamen,
           ItemKind.sushi => TileType.dishCrateSushi,
           ItemKind.pizza => TileType.dishCratePizza,

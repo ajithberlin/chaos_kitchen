@@ -1,89 +1,41 @@
 {
   "tile_size": 32,
+  "columns": 16,
+  "image_width": 512,
+  "image_height": 64,
+  "tilecount": 32,
   "tiles": {
-    "floor_a": [
-      0,
-      0
-    ],
-    "floor_b": [
-      1,
-      0
-    ],
-    "wall": [
-      2,
-      0
-    ],
-    "counter": [
-      3,
-      0
-    ],
-    "cutting_board": [
-      4,
-      0
-    ],
-    "stove": [
-      5,
-      0
-    ],
-    "sink": [
-      6,
-      0
-    ],
-    "crate_tomato": [
-      0,
-      1
-    ],
-    "crate_patty": [
-      1,
-      1
-    ],
-    "crate_bun": [
-      2,
-      1
-    ],
-    "plate_stack": [
-      3,
-      1
-    ],
-    "serving_window": [
-      4,
-      1
-    ],
-    "trash_bin": [
-      5,
-      1
-    ],
-    "fire": [
-      6,
-      1
-    ],
-    "dish_rack": [
-      0,
-      2
-    ],
-    "dish_crate_ramen": [
-      1,
-      2
-    ],
-    "dish_crate_sushi": [
-      2,
-      2
-    ],
-    "dish_crate_pizza": [
-      3,
-      2
-    ],
-    "plating_counter": [
-      4,
-      2
-    ],
-    "serving_cloche": [
-      5,
-      2
-    ],
-    "sauce_tray": [
-      6,
-      2
-    ]
+    "coffee_machine": [0, 0],
+    "counter": [1, 0],
+    "crate_bun": [2, 0],
+    "crate_patty": [3, 0],
+    "crate_tomato": [4, 0],
+    "cup_stack": [5, 0],
+    "cutting_board": [6, 0],
+    "dish_crate_pizza": [7, 0],
+    "dish_crate_ramen": [8, 0],
+    "dish_crate_sushi": [9, 0],
+    "dish_rack": [10, 0],
+    "drink_crate_coffee": [11, 0],
+    "drink_crate_latte": [12, 0],
+    "drink_crate_matcha": [13, 0],
+    "drink_crate_milkshake": [14, 0],
+    "fire": [15, 0],
+    "floor_a": [0, 1],
+    "floor_b": [1, 1],
+    "latte_station": [2, 1],
+    "matcha_station": [3, 1],
+    "menu_board": [4, 1],
+    "milkshake_blender": [5, 1],
+    "pastry_case": [6, 1],
+    "plate_stack": [7, 1],
+    "plating_counter": [8, 1],
+    "sauce_tray": [9, 1],
+    "serving_cloche": [10, 1],
+    "serving_window": [11, 1],
+    "sink": [12, 1],
+    "stove": [13, 1],
+    "trash_bin": [14, 1],
+    "wall": [15, 1]
   }
 }

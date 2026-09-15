@@ -1,4 +1,4 @@
-"""Build the Café Service Tiled export and a quick visual preview."""
+"""Build the Café Service Tiled export from the packed café atlas."""
 
 import json
 import os
@@ -9,6 +9,7 @@ from PIL import Image
 ROOT = os.path.dirname(__file__)
 TILESET_DIR = os.path.join(ROOT, "..", "images", "tiles")
 TILESET_PATH = os.path.join(TILESET_DIR, "cafe_dishes_tiles.png")
+TILESET_JSON_PATH = os.path.join(TILESET_DIR, "cafe_dishes_tiles.json")
 SPEC_PATH = os.path.join(ROOT, "cafe_service_spec.json")
 MAP_PATH = os.path.join(ROOT, "cafe_service.json")
 PREVIEW_PATH = os.path.join(ROOT, "cafe_service_preview.png")
@@ -45,14 +46,14 @@ LAYOUT = {
     ],
     "Structures": [
         "################",
-        "#R..C....D...W.#",
+        "#R..E...D...W..#",
         "#....C..CC..p..#",
-        "#.Y..C.........#",
+        "#Y..F..........#",
         "#....C..CC..c..#",
         "#..............#",
         "#....C..CC..a..#",
-        "#....C........Q#",
-        "#X..S....K.....#",
+        "#....M........Q#",
+        "#X..S....K..H..#",
         "################",
     ],
     "Overhead": [
@@ -69,28 +70,14 @@ LAYOUT = {
     ],
 }
 
+with open(TILESET_JSON_PATH, encoding="utf-8") as handle:
+    TILESET = json.load(handle)
+
 TILE_IDS = {
-    "f": 1,
-    "b": 2,
-    "#": 3,
-    "C": 4,
-    "B": 5,
-    "S": 6,
-    "K": 7,
-    "T": 8,
-    "P": 9,
-    "U": 10,
-    "L": 11,
-    "W": 12,
-    "X": 13,
-    "F": 14,
-    "D": 15,
-    "R": 16,
-    "Y": 17,
-    "Q": 18,
-    "p": 19,
-    "c": 20,
-    "a": 21,
+    "f": TILESET["tiles"]["floor_a"][0]
+        + TILESET["tiles"]["floor_a"][1] * TILESET["columns"] + 1,
+    "b": TILESET["tiles"]["floor_b"][0]
+        + TILESET["tiles"]["floor_b"][1] * TILESET["columns"] + 1,
 }
 
 LEGEND = {
@@ -116,7 +103,16 @@ LEGEND = {
     "p": "plating_counter",
     "c": "serving_cloche",
     "a": "sauce_tray",
+    "E": "coffee_machine",
+    "F": "latte_station",
+    "M": "milkshake_blender",
+    "H": "matcha_station",
 }
+
+for symbol, tile_name in LEGEND.items():
+    if tile_name != "empty":
+        col, row = TILESET["tiles"][tile_name]
+        TILE_IDS[symbol] = col + row * TILESET["columns"] + 1
 
 
 def layer_data(rows):
@@ -154,10 +150,10 @@ spec = {
     "tileset": {
         "name": "cafe_dishes_tiles",
         "image": "../images/tiles/cafe_dishes_tiles.png",
-        "imagewidth": 224,
-        "imageheight": 96,
-        "columns": 7,
-        "tilecount": 21,
+        "imagewidth": TILESET["image_width"],
+        "imageheight": TILESET["image_height"],
+        "columns": TILESET["columns"],
+        "tilecount": TILESET["tilecount"],
         "margin": 0,
         "spacing": 0,
     },
@@ -180,12 +176,12 @@ tiled_map = {
         "firstgid": 1,
         "name": "cafe_dishes_tiles",
         "image": "../images/tiles/cafe_dishes_tiles.png",
-        "imagewidth": 224,
-        "imageheight": 96,
+        "imagewidth": TILESET["image_width"],
+        "imageheight": TILESET["image_height"],
         "tilewidth": TILE_SIZE,
         "tileheight": TILE_SIZE,
-        "columns": 7,
-        "tilecount": 21,
+        "columns": TILESET["columns"],
+        "tilecount": TILESET["tilecount"],
         "margin": 0,
         "spacing": 0,
     }],
@@ -212,8 +208,8 @@ for layer_name in ("Ground", "Decor", "Structures", "Overhead"):
             continue
         x = (index % WIDTH) * TILE_SIZE
         y = (index // WIDTH) * TILE_SIZE
-        col = (gid - 1) % 7
-        row = (gid - 1) // 7
+        col = (gid - 1) % TILESET["columns"]
+        row = (gid - 1) // TILESET["columns"]
         tile = sheet.crop((col * TILE_SIZE, row * TILE_SIZE,
                            (col + 1) * TILE_SIZE, (row + 1) * TILE_SIZE))
         preview.alpha_composite(tile, (x, y))

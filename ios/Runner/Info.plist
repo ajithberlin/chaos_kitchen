@@ -24,6 +24,12 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Chaos Kitchen uses the local network so friends on the same WiFi or phone hotspot can join a multiplayer kitchen.</string>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_chaoskitchen._tcp</string>
+	</array>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>

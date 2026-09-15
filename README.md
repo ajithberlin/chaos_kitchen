@@ -86,20 +86,22 @@ assets/images/tiles/kitchen_tiles.png|json      (32px cells; floor_a, floor_b,
       crate_bun, plate_stack, serving_window, trash_bin, fire)
 assets/images/tiles/kitchen_dishes_tiles.png|json (32px cells; dish rack,
       ramen/sushi/pizza crates, plating counter, cloche, sauce tray)
-assets/images/tiles/cafe_dishes_tiles.png|json       (32px café palette; café
-      floors, brick walls, counters, dish crates, rack, cloche, sauce tray,
-      and serving window)
+assets/images/tiles/cafe_dishes_tiles.png|json       (512x64 packed 32px café
+      atlas; espresso machine, latte bar, milkshake blender, matcha bar,
+      pastry case, dishes, plating, cloche, sauce tray, serving window)
 assets/images/items/items.png|json              (tomato_raw, tomato_chopped,
       patty_raw, patty_cooked, patty_burnt, bun, plate_empty, plate_burger,
       plate_salad, plate_full, plate_dirty, key_icon)
 assets/images/items/dishes_items.png|json       (ramen, sushi, pizza, curry,
       bento, dumplings)
+assets/images/items/cafe_drinks.png|json        (coffee, latte, milkshake,
+      matcha latte)
 assets/maps/dishes_kitchen.json                  (16x10 Tiled map export)
 assets/maps/cafe_service.json                    (16x10 Tiled map export)
 assets/images/characters/cat.png|json, dog.png|json, raccoon.png|json,
       chicken.png|json  (48x48, 6 rows x 4 frames; no stored right rows)
 assets/images/effects/knife_cutting.png|json, wash_bubbles.png|json,
-      sprint_wind.png|json  (48x48, 4 frames each)
+      sprint_wind.png|json, dirt_sprint.png|json  (48x48, 4 frames each)
 assets/images/ui/icons.png|json                 (coin, star, timer, flame, heart)
 ```
 

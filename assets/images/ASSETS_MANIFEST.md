@@ -31,12 +31,14 @@ This preserves every original kitchen tile and adds `dish_rack`,
 `dish_crate_ramen`, `dish_crate_sushi`, `dish_crate_pizza`,
 `plating_counter`, `serving_cloche`, and `sauce_tray` on row 2.
 
-## tiles/cafe_dishes_tiles.png — 224x96 (7 cols x 3 rows), cell 32x32
+## tiles/cafe_dishes_tiles.png — 512x64 (16 cols x 2 rows), cell 32x32
 JSON: `tiles/cafe_dishes_tiles.json`
 
-The café theme keeps the same semantic names and tile positions while using a
-cream/mint floor, terracotta brick, wood counters, and illustrated dish
-stations. Level `1-6` selects it without changing the original kitchen levels.
+The café theme uses a cream/mint terrazzo floor, espresso brick, wood counters,
+and a self-contained drink bar: espresso machine, latte bar, milkshake blender,
+matcha bar, pastry case, cup stack, dish rack, plated pass, and serving window.
+The atlas is power-of-two and packed by the tile-object-extractor pipeline.
+Level `1-6` selects it without changing the original kitchen levels.
 
 ## items/items.png — 192x64 (6 cols x 2 rows), cell 32x32
 JSON: `items/items.json`
@@ -52,6 +54,13 @@ This preserves the original ingredient/plate cells and adds `dish_ramen`,
 `dish_sushi`, `dish_pizza`, `dish_curry`, `dish_bento`, and
 `dish_dumplings` on row 2.
 
+## items/cafe_drinks.png — 128x32 (4 cols x 1 row), cell 32x32
+JSON: `items/cafe_drinks.json`
+
+Four transparent, game-ready drink sprites: espresso coffee, heart latte,
+strawberry milkshake, and matcha latte. These are used for held items, plated
+orders, thrown items, and HUD order cards.
+
 ## characters/cat.png, dog.png, raccoon.png & chicken.png — 192x288 (4 cols x 6 rows), cell 48x48
 JSON sidecars use the character contract with rows:
 `idle_down, idle_left, idle_up, walk_down, walk_left, walk_up`.
@@ -60,10 +69,11 @@ JSON sidecars use the character contract with rows:
 - Feet are bottom-aligned and every sheet is RGBA with transparent background.
 - Right-facing playback mirrors the left row in code; no duplicate right row is stored.
 
-## effects/knife_cutting.png, wash_bubbles.png & sprint_wind.png — 192x48 (4 cols x 1 row), cell 48x48
+## effects/knife_cutting.png, wash_bubbles.png, sprint_wind.png & dirt_sprint.png — 192x48 (4 cols x 1 row), cell 48x48
 Each standalone effect has four looping frames and its own JSON sidecar. Effects
 are not character-based: the knife overlays active cutting boards, bubbles
-overlay active sinks, and wind appears under players while sprinting.
+overlay active sinks, wind renders behind sprinting players, and dirt sits at
+their feet while sprinting.
 
 ## ui/icons.png — 160x32 (5 cols x 1 row), cell 32x32
 JSON: `ui/icons.json`

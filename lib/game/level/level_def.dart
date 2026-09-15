@@ -66,6 +66,7 @@ class LevelDef {
 ///   'L' plate stack 'W' serving window 'X' trash bin
 ///   'R' ramen crate  'Y' sushi crate  'Q' pizza crate  'D' dish rack
 ///   'p' plating counter  'c' serving cloche  'a' sauce tray
+///   'E' coffee machine  'F' latte bar  'M' milkshake blender  'H' matcha bar
 ///   '1' P1 spawn    '2' P2 spawn
 class Levels {
   static const _mapA = [
@@ -122,14 +123,14 @@ class Levels {
 
   static const _mapCafe = [
     '################',
-    '#R..C....D...W.#',
+    '#R..E...D...W..#',
     '#....C..CC..p..#',
-    '#.Y..C.........#',
+    '#Y..F..........#',
     '#....C..CC..c..#',
     '#.1.........2..#',
     '#....C..CC..a..#',
-    '#....C........Q#',
-    '#X..S....K.....#',
+    '#....M........Q#',
+    '#X..S....K..H..#',
     '################',
   ];
 
@@ -192,7 +193,15 @@ class Levels {
       id: '1-6',
       name: 'Café Service',
       map: _mapCafe,
-      orderPool: ['ramen', 'sushi', 'pizza'],
+      orderPool: [
+        'coffee',
+        'latte',
+        'milkshake',
+        'matcha_latte',
+        'ramen',
+        'sushi',
+        'pizza',
+      ],
       duration: 170,
       starThresholds: [180, 340, 520],
       orderIntervalStart: 11,

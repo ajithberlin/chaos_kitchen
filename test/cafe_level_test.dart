@@ -56,7 +56,34 @@ void main() {
       loaded.stations.where((s) => s.type == TileType.sauceTray),
       hasLength(1),
     );
-    expect(level.orderPool, ['ramen', 'sushi', 'pizza']);
+    expect(
+      loaded.stations.where((s) => s.type == TileType.coffeeMachine),
+      hasLength(1),
+    );
+    expect(
+      loaded.stations.where((s) => s.type == TileType.latteStation),
+      hasLength(1),
+    );
+    expect(
+      loaded.stations.where((s) => s.type == TileType.milkshakeBlender),
+      hasLength(1),
+    );
+    expect(
+      loaded.stations.where((s) => s.type == TileType.matchaStation),
+      hasLength(1),
+    );
+    expect(
+      level.orderPool,
+      containsAll(<String>[
+        'coffee',
+        'latte',
+        'milkshake',
+        'matcha_latte',
+        'ramen',
+        'sushi',
+        'pizza',
+      ]),
+    );
   });
 
   test('café dish tileset has a complete 32px semantic contract', () {
@@ -73,6 +100,12 @@ void main() {
           'floor_b',
           'wall',
           'counter',
+          'coffee_machine',
+          'latte_station',
+          'milkshake_blender',
+          'matcha_station',
+          'cup_stack',
+          'pastry_case',
           'dish_rack',
           'dish_crate_ramen',
           'dish_crate_sushi',
