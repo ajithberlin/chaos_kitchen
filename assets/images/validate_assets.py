@@ -4,9 +4,12 @@ from PIL import Image, ImageDraw
 BASE=os.path.join(os.path.dirname(__file__))
 os.makedirs(os.path.join(BASE,"previews"), exist_ok=True)
 SHEETS={"tiles/kitchen_tiles.png":(32,32),"tiles/kitchen_dishes_tiles.png":(32,32),
+        "tiles/cafe_dishes_tiles.png":(32,32),
         "items/items.png":(32,32),"items/dishes_items.png":(32,32),
         "characters/cat.png":(48,48),"characters/dog.png":(48,48),
         "characters/raccoon.png":(48,48),"characters/chicken.png":(48,48),
+        "effects/knife_cutting.png":(48,48),"effects/wash_bubbles.png":(48,48),
+        "effects/sprint_wind.png":(48,48),
         "ui/icons.png":(32,32)}
 def checker(w,h,s=16):
     bg=Image.new("RGBA",(w,h)); dr=ImageDraw.Draw(bg)

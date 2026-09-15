@@ -30,6 +30,7 @@ void main() {
     expect(find.bySemanticsLabel('Move left'), findsOneWidget);
     expect(find.bySemanticsLabel('Move right'), findsOneWidget);
     expect(find.bySemanticsLabel('Interact'), findsOneWidget);
+    expect(find.bySemanticsLabel('Sprint'), findsOneWidget);
     expect(find.bySemanticsLabel('Throw'), findsOneWidget);
   });
 

@@ -44,8 +44,8 @@ class IndexedSpriteSheet {
 ///
 /// JSON contract (e.g. cat.json):
 ///   {"cell":[48,48],
-///    "rows":["idle_down","idle_left","idle_right","idle_up",
-///            "walk_down","walk_left","walk_right","walk_up"],
+///    "rows":["idle_down","idle_left","idle_up",
+///            "walk_down","walk_left","walk_up"],
 ///    "frames_per_row":4}
 class CharacterSheet {
   CharacterSheet({required this.image, required this.animations});
@@ -54,21 +54,38 @@ class CharacterSheet {
   final Map<String, SpriteAnimation> animations;
 }
 
+/// One shared world-space effect strip, independent from a character sheet.
+class EffectSheet {
+  EffectSheet({required this.image, required this.animation});
+
+  final Image? image;
+  final SpriteAnimation? animation;
+}
+
 /// Central, fault-tolerant loader for every art asset in the game.
 class AssetManifest {
   AssetManifest({
     required this.tiles,
+    required this.cafeTiles,
     required this.items,
     required this.icons,
     required this.characters,
+    required this.effects,
   });
 
   final IndexedSpriteSheet tiles;
+  final IndexedSpriteSheet cafeTiles;
   final IndexedSpriteSheet items;
   final IndexedSpriteSheet icons;
 
   /// Character id -> animal sheet, e.g. 'cat', 'dog', or 'raccoon'.
   final Map<String, CharacterSheet> characters;
+
+  /// Shared effect id -> standalone animation strip.
+  final Map<String, EffectSheet> effects;
+
+  IndexedSpriteSheet tilesFor(String theme) =>
+      theme == 'cafe' ? cafeTiles : tiles;
 
   // ---- Hardcoded fallback orders (match the asset contract) ----
   static const List<String> tileOrder = [
@@ -90,6 +107,9 @@ class AssetManifest {
     'dish_crate_ramen',
     'dish_crate_sushi',
     'dish_crate_pizza',
+    'plating_counter',
+    'serving_cloche',
+    'sauce_tray',
   ];
   static const List<String> itemOrder = [
     'tomato_raw',
@@ -107,6 +127,9 @@ class AssetManifest {
     'dish_ramen',
     'dish_sushi',
     'dish_pizza',
+    'dish_curry',
+    'dish_bento',
+    'dish_dumplings',
   ];
   static const List<String> iconOrder = [
     'coin',
@@ -118,15 +141,15 @@ class AssetManifest {
   static const List<String> characterRows = [
     'idle_down',
     'idle_left',
-    'idle_right',
     'idle_up',
     'walk_down',
     'walk_left',
-    'walk_right',
     'walk_up',
   ];
   static const int characterCell = 48;
   static const int characterFramesPerRow = 4;
+  static const int effectCell = 48;
+  static const int effectFramesPerRow = 4;
 
   static Future<Image?> _tryLoadImage(String path) async {
     try {
@@ -226,6 +249,40 @@ class AssetManifest {
     return CharacterSheet(image: image, animations: animations);
   }
 
+  static Future<EffectSheet> _loadEffect(
+      String imagePath, String jsonPath, String fallbackName) async {
+    final image = await _tryLoadImage(imagePath);
+    final json = await _tryLoadJson(jsonPath);
+
+    var cell = effectCell;
+    var name = fallbackName;
+    var frames = effectFramesPerRow;
+    if (json != null) {
+      final cellArr = json['cell'];
+      if (cellArr is List && cellArr.isNotEmpty) {
+        cell = (cellArr[0] as num).toInt();
+      }
+      final rowArr = json['rows'];
+      if (rowArr is List && rowArr.isNotEmpty) {
+        name = rowArr.first.toString();
+      }
+      final f = json['frames_per_row'];
+      if (f is int && f > 0) frames = f;
+    }
+
+    final animation = image == null
+        ? null
+        : SpriteAnimation.fromFrameData(
+            image,
+            SpriteAnimationData.sequenced(
+              amount: frames,
+              stepTime: name == 'sprint_wind' ? 0.08 : 0.12,
+              textureSize: Vector2.all(cell.toDouble()),
+            ),
+          );
+    return EffectSheet(image: image, animation: animation);
+  }
+
   static Future<AssetManifest> load() async {
     final tiles = await _loadSheet(
       imagePath: 'tiles/kitchen_dishes_tiles.png',
@@ -237,6 +294,12 @@ class AssetManifest {
       imagePath: 'items/dishes_items.png',
       jsonPath: 'assets/images/items/dishes_items.json',
       fallbackOrder: itemOrder,
+      fallbackCell: 32,
+    );
+    final cafeTiles = await _loadSheet(
+      imagePath: 'tiles/cafe_dishes_tiles.png',
+      jsonPath: 'assets/images/tiles/cafe_dishes_tiles.json',
+      fallbackOrder: tileOrder,
       fallbackCell: 32,
     );
     final icons = await _loadSheet(
@@ -261,8 +324,24 @@ class AssetManifest {
       'characters/chicken.png',
       'assets/images/characters/chicken.json',
     );
+    final knifeCutting = await _loadEffect(
+      'effects/knife_cutting.png',
+      'assets/images/effects/knife_cutting.json',
+      'knife_cutting',
+    );
+    final washBubbles = await _loadEffect(
+      'effects/wash_bubbles.png',
+      'assets/images/effects/wash_bubbles.json',
+      'wash_bubbles',
+    );
+    final sprintWind = await _loadEffect(
+      'effects/sprint_wind.png',
+      'assets/images/effects/sprint_wind.json',
+      'sprint_wind',
+    );
     return AssetManifest(
       tiles: tiles,
+      cafeTiles: cafeTiles,
       items: items,
       icons: icons,
       characters: {
@@ -270,6 +349,11 @@ class AssetManifest {
         'dog': dog,
         'raccoon': raccoon,
         'chicken': chicken,
+      },
+      effects: {
+        'knife_cutting': knifeCutting,
+        'wash_bubbles': washBubbles,
+        'sprint_wind': sprintWind,
       },
     );
   }

@@ -17,6 +17,7 @@ class ControlScheme {
     required this.right,
     required this.interact,
     required this.throwKey,
+    required this.sprintKey,
   });
 
   final LogicalKeyboardKey up;
@@ -25,6 +26,7 @@ class ControlScheme {
   final LogicalKeyboardKey right;
   final LogicalKeyboardKey interact;
   final LogicalKeyboardKey throwKey;
+  final LogicalKeyboardKey sprintKey;
 
   static const p1 = ControlScheme(
     up: LogicalKeyboardKey.keyW,
@@ -33,6 +35,7 @@ class ControlScheme {
     right: LogicalKeyboardKey.keyD,
     interact: LogicalKeyboardKey.space,
     throwKey: LogicalKeyboardKey.shiftLeft,
+    sprintKey: LogicalKeyboardKey.altLeft,
   );
 
   static const p2 = ControlScheme(
@@ -42,6 +45,7 @@ class ControlScheme {
     right: LogicalKeyboardKey.arrowRight,
     interact: LogicalKeyboardKey.controlRight,
     throwKey: LogicalKeyboardKey.shiftRight,
+    sprintKey: LogicalKeyboardKey.altRight,
   );
 }
 
@@ -83,11 +87,13 @@ class Player extends SpriteAnimationComponent
   final String characterId;
 
   static const double speed = 115; // px / s
+  static const double sprintSpeed = 180; // px / s
   static const double hitRadius = 11; // half-extent of the collision box
 
   Item? held;
   Vector2 facing = Vector2(0, 1); // last non-zero move direction (unit)
   bool moving = false;
+  bool sprinting = false;
 
   String _animName = 'idle_down';
 

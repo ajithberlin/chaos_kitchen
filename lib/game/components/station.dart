@@ -23,7 +23,9 @@ class Station {
       type == TileType.counter ||
       type == TileType.cuttingBoard ||
       type == TileType.stove ||
-      type == TileType.sink;
+      type == TileType.sink ||
+      type == TileType.platingCounter ||
+      type == TileType.sauceTray;
 }
 
 /// Small value type for items lying on the floor (after a throw).

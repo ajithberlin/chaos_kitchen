@@ -1,0 +1,150 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flame/game.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:chaos_kitchen/game/chaos_kitchen_game.dart';
+import 'package:chaos_kitchen/game/components/animation_effect.dart';
+import 'package:chaos_kitchen/game/components/item.dart';
+import 'package:chaos_kitchen/game/components/player.dart';
+import 'package:chaos_kitchen/game/level/level_def.dart';
+
+const _animalIds = ['cat', 'dog', 'raccoon', 'chicken'];
+const _effectIds = ['knife_cutting', 'wash_bubbles', 'sprint_wind'];
+
+Future<ChaosKitchenGame> _loadGame(WidgetTester tester) async {
+  final game = ChaosKitchenGame(
+    level: Levels.world1.first,
+    playerCount: 1,
+    onFinished: (_) {},
+  );
+  await tester.runAsync(() async {
+    await tester.pumpWidget(GameWidget<ChaosKitchenGame>(game: game));
+    await tester.pump();
+    await game.toBeLoaded();
+    await game.ready();
+  });
+  await tester.tap(find.byType(GameWidget<ChaosKitchenGame>));
+  return game;
+}
+
+void main() {
+  test('animal sheets include walk rows without stored right rows', () {
+    for (final id in _animalIds) {
+      final json = jsonDecode(
+        File('assets/images/characters/$id.json').readAsStringSync(),
+      ) as Map<String, dynamic>;
+      expect(json['cell'], [48, 48]);
+      expect(json['frames_per_row'], 4);
+      expect(json['rows'], [
+        'idle_down',
+        'idle_left',
+        'idle_up',
+        'walk_down',
+        'walk_left',
+        'walk_up',
+      ]);
+    }
+  });
+
+  test('shared effects have standalone four-frame contracts', () {
+    for (final id in _effectIds) {
+      final json = jsonDecode(
+        File('assets/images/effects/$id.json').readAsStringSync(),
+      ) as Map<String, dynamic>;
+      expect(json['cell'], [48, 48]);
+      expect(json['frames_per_row'], 4);
+      expect(json['rows'], [id]);
+    }
+  });
+
+  test('sprint uses separate modifier keys', () {
+    expect(ControlScheme.p1.sprintKey, LogicalKeyboardKey.altLeft);
+    expect(ControlScheme.p2.sprintKey, LogicalKeyboardKey.altRight);
+  });
+
+  testWidgets('manifest loads shared effect animations', (tester) async {
+    final game = await _loadGame(tester);
+
+    expect(game.manifest.effects.keys, containsAll(_effectIds));
+    for (final id in _effectIds) {
+      final animation = game.manifest.effects[id]!.animation;
+      expect(animation, isNotNull);
+      expect(animation!.frames, hasLength(4));
+    }
+  });
+
+  testWidgets('cutting and washing use independent station effects',
+      (tester) async {
+    final game = await _loadGame(tester);
+    final player = game.players.single;
+    final board = game.levelData.stationAt(2, 3)!;
+    final sink = game.levelData.stationAt(13, 8)!;
+
+    player.position = game.grid.tileCenter(1, 3) +
+        Vector2(ChaosKitchenGame.worldOffsetX, ChaosKitchenGame.worldOffsetY);
+    player.facing = Vector2(1, 0);
+    board.item = Item.ingredient(ItemKind.tomatoRaw);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.space);
+    game.update(0.016);
+    game.update(0.016);
+    game.update(0.016);
+    expect(
+      game.children.whereType<GameAnimationEffect>().map((effect) => effect.effectId),
+      contains('knife_cutting'),
+    );
+
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.space);
+    game.update(0.016);
+    player.position = game.grid.tileCenter(12, 8) +
+        Vector2(ChaosKitchenGame.worldOffsetX, ChaosKitchenGame.worldOffsetY);
+    player.facing = Vector2(1, 0);
+    player.held = Item.plate()..dirty = true;
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.space);
+    game.update(0.016);
+    game.update(0.016);
+    game.update(0.016);
+    expect(
+      game.children.whereType<GameAnimationEffect>().map((effect) => effect.effectId),
+      contains('wash_bubbles'),
+    );
+    expect(sink.item, isNotNull);
+  });
+
+  testWidgets('sprinting moves faster and shows wind without dirt',
+      (tester) async {
+    final game = await _loadGame(tester);
+    final player = game.players.single;
+    player.position = game.grid.tileCenter(2, 5) +
+        Vector2(ChaosKitchenGame.worldOffsetX, ChaosKitchenGame.worldOffsetY);
+    final startX = player.position.x;
+
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.keyD);
+    game.update(0.1);
+
+    expect(player.sprinting, isTrue);
+    expect(player.position.x - startX, closeTo(Player.sprintSpeed * 0.1, 0.01));
+    game.update(0.016);
+    expect(
+      game.children.whereType<GameAnimationEffect>().map((effect) => effect.effectId),
+      contains('sprint_wind'),
+    );
+    expect(
+      game.children.whereType<GameAnimationEffect>().map((effect) => effect.effectId),
+      isNot(contains('dirt_sprint')),
+    );
+
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.keyD);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
+    game.update(0.016);
+    game.update(0.016);
+    expect(player.sprinting, isFalse);
+    expect(
+      game.children.whereType<GameAnimationEffect>().map((effect) => effect.effectId),
+      isNot(contains('sprint_wind')),
+    );
+  });
+}

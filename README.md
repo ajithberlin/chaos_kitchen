@@ -34,7 +34,8 @@ plate (1 s), or next to a fire to extinguish it (1 s).
 - **Ingredient states** (4.4): RAW -> CHOPPED (board), RAW -> COOKING ->
   COOKED (done window 8–14 s) -> BURNT (18 s) on the stove, with a progress
   ring; PLATED on plates.
-- **Orders** (4.3): weighted random recipes (salad / burger / deluxe),
+- **Orders** (4.3): weighted random recipes (salad / burger / deluxe / ramen /
+  sushi / pizza),
   spawn interval ramps up over the level, timeouts cost points; HUD order
   cards show remaining-time bars.
 - **Serving grades** (4.5): PERFECT (exact match), PARTIAL (valid subset),
@@ -45,7 +46,8 @@ plate (1 s), or next to a fire to extinguish it (1 s).
   boss level doubles the order rate after 2:30.
 - **Throwing** (4.9): toss the held item 2 tiles; it lands on an empty
   counter or on the floor (walk over it to pick it up).
-- **Levels**: World 1 with 1-1 .. 1-Boss, ASCII-map defined layouts,
+- **Levels**: World 1 with 1-1 .. 1-Boss, including the Dishes Kitchen level,
+  ASCII-map defined layouts,
   per-level order pools, durations and 1/2/3-star thresholds (5.3).
 - **Flow**: Title (1P/2P) -> Level select -> Game -> Results (stars, score,
   retry / next level), via Flutter `Navigator` + `GameWidget` overlays.
@@ -77,11 +79,22 @@ plate (1 s), or next to a fire to extinguish it (1 s).
 assets/images/tiles/kitchen_tiles.png|json      (32px cells; floor_a, floor_b,
       wall, counter, cutting_board, stove, sink, crate_tomato, crate_patty,
       crate_bun, plate_stack, serving_window, trash_bin, fire)
+assets/images/tiles/kitchen_dishes_tiles.png|json (32px cells; dish rack,
+      ramen/sushi/pizza crates, plating counter, cloche, sauce tray)
+assets/images/tiles/cafe_dishes_tiles.png|json       (32px café palette; café
+      floors, brick walls, counters, dish crates, rack, cloche, sauce tray,
+      and serving window)
 assets/images/items/items.png|json              (tomato_raw, tomato_chopped,
       patty_raw, patty_cooked, patty_burnt, bun, plate_empty, plate_burger,
       plate_salad, plate_full, plate_dirty, key_icon)
+assets/images/items/dishes_items.png|json       (ramen, sushi, pizza, curry,
+      bento, dumplings)
+assets/maps/dishes_kitchen.json                  (16x10 Tiled map export)
+assets/maps/cafe_service.json                    (16x10 Tiled map export)
 assets/images/characters/cat.png|json, dog.png|json, raccoon.png|json,
-      chicken.png|json  (48x48, 3 idle rows x 4 frames)
+      chicken.png|json  (48x48, 6 rows x 4 frames; no stored right rows)
+assets/images/effects/knife_cutting.png|json, wash_bubbles.png|json,
+      sprint_wind.png|json  (48x48, 4 frames each)
 assets/images/ui/icons.png|json                 (coin, star, timer, flame, heart)
 ```
 
@@ -97,7 +110,7 @@ lib/
     level/level_def.dart         # World 1 level definitions (ASCII maps)
     level/level_loader.dart      # ASCII -> Grid + stations
     level/grid.dart              # tile grid, walkability, flammability
-    components/player.dart       # animal sprite + control schemes
+    components/player.dart       # animal sprite + control/sprint schemes
     components/station.dart      # station state (item, progress)
     components/item.dart         # ingredient/plate model
     components/order.dart        # order + serve grades

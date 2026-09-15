@@ -27,4 +27,5 @@ flutter:
     - assets/images/tiles/
     - assets/images/items/
     - assets/images/characters/
+    - assets/images/effects/
     - assets/images/ui/

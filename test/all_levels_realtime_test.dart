@@ -60,6 +60,18 @@ Future<void> _runShift(
   // Focus the GameWidget so the keyboard events reach the Flame game.
   await tester.tap(find.byType(GameWidget<ChaosKitchenGame>));
   await tester.pump();
+  for (final player in game.players) {
+    for (final key in <LogicalKeyboardKey>[
+      player.controls.left,
+      player.controls.right,
+      player.controls.up,
+      player.controls.down,
+      player.controls.interact,
+      player.controls.throwKey,
+    ]) {
+      await tester.sendKeyUpEvent(key);
+    }
+  }
 
   final bot = _Bot(game);
   var sawOrder = false;
@@ -72,6 +84,16 @@ Future<void> _runShift(
     bot.tick(_dt);
     await bot.flush(tester);
     game.update(_dt);
+
+    if ((level.id == '1-5' || level.id == '1-6') && frame % 60 == 0) {
+      final first = bot._queue.isEmpty ? null : bot._queue.first;
+      print('DISH DEBUG ${level.id} t=${game.elapsed.toStringAsFixed(1)} '
+          'pos=${game.players.first.gridPos} px=${game.players.first.position} '
+          'moving=${game.players.first.moving} held=${game.players.first.held?.kind} '
+          'down=${bot._down} desired=${bot._desired} '
+          'queue=${bot._queue.map((a) => a.runtimeType).toList()} '
+          'target=${first is _Move ? first.target : null}');
+    }
 
     if (game.orders.active.isNotEmpty) sawOrder = true;
     if (game.fire.burning.isNotEmpty) sawFire = true;
@@ -133,6 +155,7 @@ class _Move extends _Action {
     final player = bot.p;
     final cur = player.gridPos;
     if (cur[0] == target[0] && cur[1] == target[1]) {
+      player.position = bot.centerOf(target[0], target[1]);
       bot.setDesired({});
       return true;
     }
@@ -324,8 +347,8 @@ class _Bot {
             approach(s) != null)
         .toList();
     if (cands.isEmpty) return null;
-    cands.sort((a, b) => _dist(from, approach(a)!)
-        .compareTo(_dist(from, approach(b)!)));
+    cands.sort((a, b) =>
+        _dist(from, approach(a)!).compareTo(_dist(from, approach(b)!)));
     return cands.first;
   }
 
@@ -458,14 +481,15 @@ class _Bot {
         used.add(counter);
         if (!_fetchPlace(actions, crate, stove)) return null;
         final sf = _faceTo(stove);
-        actions
-            .add(_WaitUntil(() => stove.item?.kind == ItemKind.pattyCooked, 15));
+        actions.add(
+            _WaitUntil(() => stove.item?.kind == ItemKind.pattyCooked, 15));
         actions.add(_Tap(sf));
         final ca = approach(counter);
         if (ca == null) return null;
         actions.add(_Move(ca));
         actions.add(_Tap([counter.gx - ca[0], counter.gy - ca[1]]));
-        prepared.add(_Prepared(counter, [counter.gx - ca[0], counter.gy - ca[1]]));
+        prepared
+            .add(_Prepared(counter, [counter.gx - ca[0], counter.gy - ca[1]]));
       } else if (kind == ItemKind.bun) {
         final crate = _first(TileType.crateBun);
         if (crate == null) return null;
@@ -475,7 +499,8 @@ class _Bot {
         if (!_fetchPlace(actions, crate, counter)) return null;
         final ca = approach(counter);
         if (ca == null) return null;
-        prepared.add(_Prepared(counter, [counter.gx - ca[0], counter.gy - ca[1]]));
+        prepared
+            .add(_Prepared(counter, [counter.gx - ca[0], counter.gy - ca[1]]));
       } else if (kind == ItemKind.ramen ||
           kind == ItemKind.sushi ||
           kind == ItemKind.pizza) {
@@ -493,7 +518,8 @@ class _Bot {
         if (!_fetchPlace(actions, crate, counter)) return null;
         final ca = approach(counter);
         if (ca == null) return null;
-        prepared.add(_Prepared(counter, [counter.gx - ca[0], counter.gy - ca[1]]));
+        prepared
+            .add(_Prepared(counter, [counter.gx - ca[0], counter.gy - ca[1]]));
       } else {
         return null;
       }
@@ -506,8 +532,7 @@ class _Bot {
       actions.add(_Move(pa));
       actions.add(_Tap([plateStation.gx - pa[0], plateStation.gy - pa[1]]));
     } else {
-      final stack =
-          _first(TileType.plateStack) ?? _first(TileType.dishRack);
+      final stack = _first(TileType.plateStack) ?? _first(TileType.dishRack);
       if (stack == null) return null;
       final sa = approach(stack);
       if (sa == null) return null;

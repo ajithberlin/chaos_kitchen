@@ -218,6 +218,14 @@ class _TouchControlsState extends State<TouchControls> {
                 ),
                 const SizedBox(width: 10),
                 _actionButton(
+                  key: controls.sprintKey,
+                  label: 'DASH',
+                  semanticLabel: 'Sprint',
+                  icon: Icons.speed,
+                  width: 72,
+                ),
+                const SizedBox(width: 10),
+                _actionButton(
                   key: controls.throwKey,
                   label: 'THROW',
                   semanticLabel: 'Throw',

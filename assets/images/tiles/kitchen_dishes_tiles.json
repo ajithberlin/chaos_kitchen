@@ -18,6 +18,9 @@
     "dish_rack": [0, 2],
     "dish_crate_ramen": [1, 2],
     "dish_crate_sushi": [2, 2],
-    "dish_crate_pizza": [3, 2]
+    "dish_crate_pizza": [3, 2],
+    "plating_counter": [4, 2],
+    "serving_cloche": [5, 2],
+    "sauce_tray": [6, 2]
   }
 }

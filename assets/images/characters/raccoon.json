@@ -1,5 +1,5 @@
 {
   "cell": [48, 48],
-  "rows": ["idle_down", "idle_left", "idle_up"],
+  "rows": ["idle_down", "idle_left", "idle_up", "walk_down", "walk_left", "walk_up"],
   "frames_per_row": 4
 }

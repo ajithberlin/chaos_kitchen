@@ -34,8 +34,8 @@ class TitleScreen extends StatelessWidget {
             _menuButton(context, '2 PLAYERS', 2),
             const SizedBox(height: 48),
             const Text(
-              'P1: WASD move · Space interact/hold · Left Shift throw\n'
-              'P2: Arrows move · Right Ctrl interact/hold · Right Shift throw',
+              'P1: WASD move · Left Alt sprint · Space interact · Left Shift throw\n'
+              'P2: Arrows move · Right Alt sprint · Right Ctrl interact · Right Shift throw',
               textAlign: TextAlign.center,
               style: TextStyle(color: Colors.white38, fontSize: 13),
             ),

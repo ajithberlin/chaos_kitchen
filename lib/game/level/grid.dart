@@ -19,6 +19,9 @@ enum TileType {
   dishCrateSushi,
   dishCratePizza,
   dishRack,
+  platingCounter,
+  servingCloche,
+  sauceTray,
 }
 
 /// Uniform grid. Logic coordinates are tile indices; rendering multiplies by
@@ -34,7 +37,8 @@ class Grid {
 
   bool inside(int x, int y) => x >= 0 && y >= 0 && x < cols && y < rows;
 
-  TileType at(int x, int y) => inside(x, y) ? tiles[y * cols + x] : TileType.wall;
+  TileType at(int x, int y) =>
+      inside(x, y) ? tiles[y * cols + x] : TileType.wall;
 
   bool walkable(int x, int y) {
     final t = at(x, y);
@@ -51,7 +55,9 @@ class Grid {
         t == TileType.crateBun ||
         t == TileType.dishCrateRamen ||
         t == TileType.dishCrateSushi ||
-        t == TileType.dishCratePizza;
+        t == TileType.dishCratePizza ||
+        t == TileType.platingCounter ||
+        t == TileType.sauceTray;
   }
 
   int index(int x, int y) => y * cols + x;

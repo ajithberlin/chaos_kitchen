@@ -10,6 +10,7 @@ class LevelDef {
     required this.starThresholds,
     required this.orderIntervalStart,
     required this.orderIntervalEnd,
+    this.tileset = 'kitchen',
     this.fireEnabled = false,
     this.fireStartTime = 0,
     this.isBoss = false,
@@ -18,6 +19,9 @@ class LevelDef {
 
   final String id; // e.g. '1-1'
   final String name;
+
+  /// Logical tileset family used by the level's art bundle.
+  final String tileset;
 
   /// ASCII map; every row must be the same length. See LevelLoader for chars.
   final List<String> map;
@@ -53,7 +57,7 @@ class LevelDef {
   }
 }
 
-/// World 1: levels 1-1 .. 1-4 and 1-Boss.
+/// World 1: levels 1-1 .. 1-6 and 1-Boss.
 ///
 /// Map legend:
 ///   '#' wall        '.' floor_a     ',' floor_b
@@ -61,6 +65,7 @@ class LevelDef {
 ///   'T' tomato crate 'P' patty crate  'U' bun crate
 ///   'L' plate stack 'W' serving window 'X' trash bin
 ///   'R' ramen crate  'Y' sushi crate  'Q' pizza crate  'D' dish rack
+///   'p' plating counter  'c' serving cloche  'a' sauce tray
 ///   '1' P1 spawn    '2' P2 spawn
 class Levels {
   static const _mapA = [
@@ -112,6 +117,19 @@ class Levels {
     '#.....C..CC....#',
     '#.....C........#',
     '#X....Q........#',
+    '################',
+  ];
+
+  static const _mapCafe = [
+    '################',
+    '#R..C....D...W.#',
+    '#....C..CC..p..#',
+    '#.Y..C.........#',
+    '#....C..CC..c..#',
+    '#.1.........2..#',
+    '#....C..CC..a..#',
+    '#....C........Q#',
+    '#X..S....K.....#',
     '################',
   ];
 
@@ -169,6 +187,17 @@ class Levels {
       starThresholds: [180, 340, 520],
       orderIntervalStart: 11,
       orderIntervalEnd: 7,
+    ),
+    LevelDef(
+      id: '1-6',
+      name: 'Café Service',
+      map: _mapCafe,
+      orderPool: ['ramen', 'sushi', 'pizza'],
+      duration: 170,
+      starThresholds: [180, 340, 520],
+      orderIntervalStart: 11,
+      orderIntervalEnd: 7,
+      tileset: 'cafe',
     ),
     LevelDef(
       id: '1-Boss',

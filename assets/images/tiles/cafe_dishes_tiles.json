@@ -1,0 +1,89 @@
+{
+  "tile_size": 32,
+  "tiles": {
+    "floor_a": [
+      0,
+      0
+    ],
+    "floor_b": [
+      1,
+      0
+    ],
+    "wall": [
+      2,
+      0
+    ],
+    "counter": [
+      3,
+      0
+    ],
+    "cutting_board": [
+      4,
+      0
+    ],
+    "stove": [
+      5,
+      0
+    ],
+    "sink": [
+      6,
+      0
+    ],
+    "crate_tomato": [
+      0,
+      1
+    ],
+    "crate_patty": [
+      1,
+      1
+    ],
+    "crate_bun": [
+      2,
+      1
+    ],
+    "plate_stack": [
+      3,
+      1
+    ],
+    "serving_window": [
+      4,
+      1
+    ],
+    "trash_bin": [
+      5,
+      1
+    ],
+    "fire": [
+      6,
+      1
+    ],
+    "dish_rack": [
+      0,
+      2
+    ],
+    "dish_crate_ramen": [
+      1,
+      2
+    ],
+    "dish_crate_sushi": [
+      2,
+      2
+    ],
+    "dish_crate_pizza": [
+      3,
+      2
+    ],
+    "plating_counter": [
+      4,
+      2
+    ],
+    "serving_cloche": [
+      5,
+      2
+    ],
+    "sauce_tray": [
+      6,
+      2
+    ]
+  }
+}

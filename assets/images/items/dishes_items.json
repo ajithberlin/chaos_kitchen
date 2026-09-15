@@ -15,6 +15,9 @@
     "plate_dirty": [5, 1],
     "dish_ramen": [0, 2],
     "dish_sushi": [1, 2],
-    "dish_pizza": [2, 2]
+    "dish_pizza": [2, 2],
+    "dish_curry": [3, 2],
+    "dish_bento": [4, 2],
+    "dish_dumplings": [5, 2]
   }
 }

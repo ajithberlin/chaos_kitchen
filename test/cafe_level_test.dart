@@ -1,0 +1,90 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:chaos_kitchen/game/level/grid.dart';
+import 'package:chaos_kitchen/game/level/level_def.dart';
+import 'package:chaos_kitchen/game/level/level_loader.dart';
+
+void main() {
+  test('Café Service is a playable dish-focused level', () {
+    final level = Levels.world1.firstWhere((l) => l.id == '1-6');
+    final loaded = LevelLoader.load(level);
+
+    expect(level.name, 'Café Service');
+    expect(level.tileset, 'cafe');
+    expect(loaded.grid.cols, 16);
+    expect(loaded.grid.rows, 10);
+    expect(
+      loaded.grid.walkable(loaded.p1Spawn[0], loaded.p1Spawn[1]),
+      isTrue,
+    );
+    expect(
+      loaded.grid.walkable(loaded.p2Spawn[0], loaded.p2Spawn[1]),
+      isTrue,
+    );
+    expect(
+      loaded.stations.where((s) => s.type == TileType.dishCrateRamen),
+      hasLength(1),
+    );
+    expect(
+      loaded.stations.where((s) => s.type == TileType.dishCrateSushi),
+      hasLength(1),
+    );
+    expect(
+      loaded.stations.where((s) => s.type == TileType.dishCratePizza),
+      hasLength(1),
+    );
+    expect(
+      loaded.stations.where((s) => s.type == TileType.dishRack),
+      hasLength(1),
+    );
+    expect(
+      loaded.stations.where((s) => s.type == TileType.servingWindow),
+      hasLength(1),
+    );
+    expect(
+      loaded.stations.where((s) => s.type == TileType.platingCounter),
+      hasLength(1),
+    );
+    expect(
+      loaded.stations.where((s) => s.type == TileType.servingCloche),
+      hasLength(1),
+    );
+    expect(
+      loaded.stations.where((s) => s.type == TileType.sauceTray),
+      hasLength(1),
+    );
+    expect(level.orderPool, ['ramen', 'sushi', 'pizza']);
+  });
+
+  test('café dish tileset has a complete 32px semantic contract', () {
+    final json = jsonDecode(File(
+      'assets/images/tiles/cafe_dishes_tiles.json',
+    ).readAsStringSync()) as Map<String, dynamic>;
+    final tiles = (json['tiles'] as Map).cast<String, dynamic>();
+
+    expect(json['tile_size'], 32);
+    expect(
+        tiles.keys,
+        containsAll(<String>[
+          'floor_a',
+          'floor_b',
+          'wall',
+          'counter',
+          'dish_rack',
+          'dish_crate_ramen',
+          'dish_crate_sushi',
+          'dish_crate_pizza',
+          'plating_counter',
+          'serving_cloche',
+          'sauce_tray',
+          'serving_window',
+        ]));
+    expect(
+      File('assets/images/tiles/cafe_dishes_tiles.png').existsSync(),
+      isTrue,
+    );
+  });
+}

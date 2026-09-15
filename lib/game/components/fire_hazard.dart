@@ -148,7 +148,7 @@ class FireRenderer extends PositionComponent
     super.render(canvas);
     final game = this.game;
     final grid = game.grid;
-    final sheet = game.manifest.tiles;
+    final sheet = game.manifest.tilesFor(game.level.tileset);
     const ts = Grid.tileSize;
 
     for (final idx in game.fire.burning) {

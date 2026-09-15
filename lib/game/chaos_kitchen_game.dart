@@ -11,6 +11,7 @@ import 'package:flutter/widgets.dart' show KeyEventResult;
 
 import '../ui/hud.dart';
 import 'assets_manifest.dart';
+import 'components/animation_effect.dart';
 import 'components/fire_hazard.dart';
 import 'components/item.dart';
 import 'components/order.dart';
@@ -58,6 +59,11 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
   final List<Station> stations = [];
   final List<Player> players = [];
   final List<FloorItem> floorItems = [];
+  final Map<int, GameAnimationEffect> _stationEffects =
+      <int, GameAnimationEffect>{};
+  final Map<int, String> _desiredStationEffects = <int, String>{};
+  final Map<int, GameAnimationEffect> _sprintEffects =
+      <int, GameAnimationEffect>{};
   late OrderSystem orders;
   late Scoring scoring;
   late FireHazard fire;
@@ -80,7 +86,8 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
 
   /// Press order of each key, used to disambiguate facing when the character is
   /// moving diagonally (most recently pressed direction wins).
-  final Map<LogicalKeyboardKey, int> _keyDownOrder = <LogicalKeyboardKey, int>{};
+  final Map<LogicalKeyboardKey, int> _keyDownOrder =
+      <LogicalKeyboardKey, int>{};
   int _keySeq = 0;
 
   double get timeLeft => (level.duration - elapsed).clamp(0.0, 1e9);
@@ -183,6 +190,7 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
     elapsed += dt;
     scoring.update(dt);
 
+    _desiredStationEffects.clear();
     for (final p in players) {
       _updatePlayerMovement(p, dt);
       final holdConsumed = _updateHoldInteraction(p, dt);
@@ -192,6 +200,7 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
       if (!holdConsumed && shouldInteract) _onInteract(p);
       if (_justPressed(p.controls.throwKey)) _onThrow(p);
     }
+    _syncStationEffects();
     _prevKeys = Set<LogicalKeyboardKey>.of(_keys);
     _keyDownEvents.clear();
 
@@ -251,7 +260,11 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
     if (_keys.contains(c.down)) dy += 1;
 
     p.moving = dx != 0 || dy != 0;
-    if (!p.moving) return;
+    p.sprinting = p.moving && _keys.contains(c.sprintKey);
+    if (!p.moving) {
+      _syncSprintEffect(p);
+      return;
+    }
 
     // Diagonal movement is allowed, but facing is snapped to a cardinal
     // direction so interaction / throwing never target an ambiguous tile.
@@ -261,12 +274,45 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
     dx /= len;
     dy /= len;
 
-    final step = Player.speed * dt;
+    final step = (p.sprinting ? Player.sprintSpeed : Player.speed) * dt;
     // X axis, then Y axis: blocked axes slide along the obstacle.
     final nx = p.position.x + dx * step;
     if (isBoxFree(nx, p.position.y)) p.position.x = nx;
     final ny = p.position.y + dy * step;
     if (isBoxFree(p.position.x, ny)) p.position.y = ny;
+    _syncSprintEffect(p);
+  }
+
+  void _syncSprintEffect(Player p) {
+    final current = _sprintEffects[p.playerIndex];
+    if (!p.sprinting) {
+      current?.removeFromParent();
+      _sprintEffects.remove(p.playerIndex);
+      return;
+    }
+
+    final animation = manifest.effects['sprint_wind']?.animation;
+    if (animation == null) return;
+    final angle = _sprintWindAngle(p.facingCardinal);
+    if (current == null) {
+      final effect = GameAnimationEffect(
+        effectId: 'sprint_wind',
+        animation: animation,
+        position: p.position.clone(),
+        effectPriority: 8,
+        angle: angle,
+      );
+      _sprintEffects[p.playerIndex] = effect;
+      add(effect);
+    } else {
+      current.position.setFrom(p.position);
+      current.angle = angle;
+    }
+  }
+
+  double _sprintWindAngle(Vector2 facing) {
+    if (facing.x != 0) return facing.x > 0 ? 0 : pi;
+    return facing.y > 0 ? -pi / 2 : pi / 2;
   }
 
   /// Cardinal facing for the current input. When two directions are held the
@@ -345,9 +391,12 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
         _useTrash(p);
         break;
       case TileType.servingWindow:
+      case TileType.servingCloche:
         _serve(p);
         break;
       case TileType.counter:
+      case TileType.platingCounter:
+      case TileType.sauceTray:
       case TileType.cuttingBoard:
       case TileType.stove:
       case TileType.sink:
@@ -497,6 +546,7 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
 
     if (st.type == TileType.cuttingBoard &&
         st.item!.kind == ItemKind.tomatoRaw) {
+      _markStationEffect(st, 'knife_cutting');
       st.progress += dt / 1.2;
       if (st.progress >= 1) {
         st.item = Item.ingredient(ItemKind.tomatoChopped);
@@ -504,6 +554,7 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
       }
       return true;
     } else if (st.type == TileType.sink && st.item!.isPlate && st.item!.dirty) {
+      _markStationEffect(st, 'wash_bubbles');
       st.progress += dt / 1.0;
       if (st.progress >= 1) {
         st.item!.dirty = false;
@@ -515,6 +566,43 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
       return _tryCombine(p, st);
     }
     return false;
+  }
+
+  void _markStationEffect(Station st, String effectId) {
+    _desiredStationEffects[grid.index(st.gx, st.gy)] = effectId;
+  }
+
+  void _syncStationEffects() {
+    final keys = <int>{
+      ..._stationEffects.keys,
+      ..._desiredStationEffects.keys,
+    };
+    for (final idx in keys) {
+      final desired = _desiredStationEffects[idx];
+      var current = _stationEffects[idx];
+      if (current != null && current.effectId != desired) {
+        current.removeFromParent();
+        _stationEffects.remove(idx);
+        current = null;
+      }
+      if (desired == null || current != null) continue;
+
+      final animation = manifest.effects[desired]?.animation;
+      if (animation == null) continue;
+      final st = stations.firstWhere(
+          (candidate) => grid.index(candidate.gx, candidate.gy) == idx);
+      final effect = GameAnimationEffect(
+        effectId: desired,
+        animation: animation,
+        position: Vector2(
+          worldOffsetX + st.gx * Grid.tileSize + Grid.tileSize / 2,
+          worldOffsetY + st.gy * Grid.tileSize + Grid.tileSize / 2,
+        ),
+        effectPriority: 1,
+      );
+      _stationEffects[idx] = effect;
+      add(effect);
+    }
   }
 
   // ---------------------------------------------------------------
@@ -648,6 +736,9 @@ class KitchenRenderer extends PositionComponent
     TileType.dishCrateSushi: 'dish_crate_sushi',
     TileType.dishCratePizza: 'dish_crate_pizza',
     TileType.dishRack: 'dish_rack',
+    TileType.platingCounter: 'plating_counter',
+    TileType.servingCloche: 'serving_cloche',
+    TileType.sauceTray: 'sauce_tray',
   };
 
   static const Map<TileType, Color> _tileFallback = {
@@ -668,6 +759,9 @@ class KitchenRenderer extends PositionComponent
     TileType.dishCrateSushi: Color(0xFFB87333),
     TileType.dishCratePizza: Color(0xFFB87333),
     TileType.dishRack: Color(0xFF90A4AE),
+    TileType.platingCounter: Color(0xFF9E6A45),
+    TileType.servingCloche: Color(0xFFE8C98D),
+    TileType.sauceTray: Color(0xFF8A5A3D),
   };
 
   @override
@@ -678,7 +772,7 @@ class KitchenRenderer extends PositionComponent
     super.render(canvas);
     final game = this.game;
     final grid = game.grid;
-    final sheet = game.manifest.tiles;
+    final sheet = game.manifest.tilesFor(game.level.tileset);
     const ts = Grid.tileSize;
 
     // HUD strip background (Flutter overlay draws on top of this too).
