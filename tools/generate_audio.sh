@@ -25,7 +25,7 @@ ASSETS=(
   "serve_perfect|1.0|false|Warm soft success chime with a subtle shimmer, order served well, modern cozy game, pleasant and understated, not a fanfare"
   "serve_wrong|0.7|false|Soft low muted dull thud with a gentle descending note, wrong dish, modern minimal game feedback, kind and subdued"
   "trash|0.5|false|Soft airy whoosh into a bin, minimal game sound, light and subtle, very short"
-  "throw|0.4|false|Soft airy whoosh of a light object tossed, minimal modern game sound, gentle, very short"
+  "throw|0.5|false|Soft airy whoosh of a light object tossed, minimal modern game sound, gentle, very short"
   "extinguish|0.9|false|Gentle hiss of steam puffing out, fire extinguished, calm minimal game sound, soft and satisfying"
   "fire_ignite|1.0|false|Soft whoosh of a small pan flare-up, cozy kitchen game, warm and controlled, not scary"
   "order_spawn|0.6|false|Soft warm notification tick with a tiny bell, new order arriving, modern minimal restaurant game, gentle and inviting"
