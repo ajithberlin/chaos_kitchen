@@ -5,7 +5,8 @@ import 'package:flame/components.dart';
 import 'package:flame/game.dart';
 import 'package:flame/input.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart' show KeyEvent, LogicalKeyboardKey;
+import 'package:flutter/services.dart'
+    show KeyDownEvent, KeyEvent, LogicalKeyboardKey;
 import 'package:flutter/widgets.dart' show KeyEventResult;
 
 import '../ui/hud.dart';
@@ -70,8 +71,12 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
   String _message = '';
   double _messageUntil = 0;
 
+  Set<LogicalKeyboardKey> _keyboardKeys = <LogicalKeyboardKey>{};
+  final Set<LogicalKeyboardKey> _touchKeys = <LogicalKeyboardKey>{};
   Set<LogicalKeyboardKey> _keys = <LogicalKeyboardKey>{};
   Set<LogicalKeyboardKey> _prevKeys = <LogicalKeyboardKey>{};
+  final Set<LogicalKeyboardKey> _keyDownEvents = <LogicalKeyboardKey>{};
+  final Map<int, int> _interactionTargets = <int, int>{};
 
   double get timeLeft => (level.duration - elapsed).clamp(0.0, 1e9);
 
@@ -125,12 +130,37 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
     KeyEvent event,
     Set<LogicalKeyboardKey> keysPressed,
   ) {
-    _keys = Set<LogicalKeyboardKey>.of(keysPressed);
+    _keyboardKeys = Set<LogicalKeyboardKey>.of(keysPressed);
+    _syncInputKeys();
+    if (event is KeyDownEvent) {
+      _keyDownEvents.add(event.logicalKey);
+    }
     return KeyEventResult.handled;
   }
 
+  /// Updates a virtual key from the mobile touch controls.
+  void setTouchKey(LogicalKeyboardKey key, bool pressed) {
+    if (pressed) {
+      if (_touchKeys.add(key)) _keyDownEvents.add(key);
+    } else {
+      _touchKeys.remove(key);
+    }
+    _syncInputKeys();
+  }
+
+  /// Releases any virtual keys when the touch overlay is disposed.
+  void clearTouchKeys() {
+    _touchKeys.clear();
+    _syncInputKeys();
+  }
+
+  void _syncInputKeys() {
+    _keys = <LogicalKeyboardKey>{..._keyboardKeys, ..._touchKeys};
+  }
+
   bool _justPressed(LogicalKeyboardKey k) =>
-      _keys.contains(k) && !_prevKeys.contains(k);
+      _keyDownEvents.contains(k) ||
+      (_keys.contains(k) && !_prevKeys.contains(k));
 
   // ---------------------------------------------------------------
   // Update loop
@@ -146,16 +176,15 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
 
     for (final p in players) {
       _updatePlayerMovement(p, dt);
-      _updateHoldInteraction(p, dt);
+      final holdConsumed = _updateHoldInteraction(p, dt);
       _pickupFloorItem(p);
-    }
 
-    // Edge-triggered actions.
-    for (final p in players) {
-      if (_justPressed(p.controls.interact)) _onInteract(p);
+      final shouldInteract = _shouldInteract(p);
+      if (!holdConsumed && shouldInteract) _onInteract(p);
       if (_justPressed(p.controls.throwKey)) _onThrow(p);
     }
     _prevKeys = Set<LogicalKeyboardKey>.of(_keys);
+    _keyDownEvents.clear();
 
     _updateStoves(dt);
 
@@ -174,6 +203,28 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
   void showMessage(String msg, [double seconds = 2.0]) {
     _message = msg;
     _messageUntil = elapsed + seconds;
+  }
+
+  bool _shouldInteract(Player p) {
+    final key = p.controls.interact;
+    final justPressed = _justPressed(key);
+    if (!_keys.contains(key) && !justPressed) {
+      _interactionTargets.remove(p.playerIndex);
+      return false;
+    }
+
+    final tile = p.facingTile;
+    if (levelData.stationAt(tile[0], tile[1]) == null) {
+      _interactionTargets.remove(p.playerIndex);
+      return false;
+    }
+
+    final target = grid.index(tile[0], tile[1]);
+    if (justPressed || _interactionTargets[p.playerIndex] != target) {
+      _interactionTargets[p.playerIndex] = target;
+      return true;
+    }
+    return false;
   }
 
   // ---------------------------------------------------------------
@@ -345,28 +396,39 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
 
     // Combine with a plate (either direction).
     if (heldItem != null && onStation != null) {
-      final plate =
-          heldItem.isPlate ? heldItem : (onStation.isPlate ? onStation : null);
-      final food = heldItem.isPlate ? onStation : heldItem;
-      if (plate != null &&
-          !plate.dirty &&
-          !food.isPlate &&
-          plate.plateContents.length < 3 &&
-          isPlatable(food.kind!)) {
-        plate.plateContents.add(food.kind!);
-        if (food == onStation) {
-          st.item = null;
-          st.progress = 0;
-        } else {
-          p.held = null;
-        }
-      }
+      _tryCombine(p, st);
     }
   }
 
+  bool _tryCombine(Player p, Station st) {
+    final heldItem = p.held;
+    final onStation = st.item;
+    if (heldItem == null || onStation == null) return false;
+
+    final plate =
+        heldItem.isPlate ? heldItem : (onStation.isPlate ? onStation : null);
+    final food = heldItem.isPlate ? onStation : heldItem;
+    if (plate == null ||
+        plate.dirty ||
+        food.isPlate ||
+        plate.plateContents.length >= 3 ||
+        !isPlatable(food.kind!)) {
+      return false;
+    }
+
+    plate.plateContents.add(food.kind!);
+    if (food == onStation) {
+      st.item = null;
+      st.progress = 0;
+    } else {
+      p.held = null;
+    }
+    return true;
+  }
+
   /// Held-key interactions: chopping (1.2 s), washing (1 s), fire (1 s).
-  void _updateHoldInteraction(Player p, double dt) {
-    if (!_keys.contains(p.controls.interact)) return;
+  bool _updateHoldInteraction(Player p, double dt) {
+    if (!_keys.contains(p.controls.interact)) return false;
     final t = p.facingTile;
 
     // Fire extinguishing.
@@ -375,11 +437,11 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
       if (fire.extinguishAt(idx, dt)) {
         showMessage('Fire out!');
       }
-      return;
+      return true;
     }
 
     final st = levelData.stationAt(t[0], t[1]);
-    if (st == null || st.item == null) return;
+    if (st == null || st.item == null) return false;
 
     if (st.type == TileType.cuttingBoard &&
         st.item!.kind == ItemKind.tomatoRaw) {
@@ -388,6 +450,7 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
         st.item = Item.ingredient(ItemKind.tomatoChopped);
         st.progress = 0;
       }
+      return true;
     } else if (st.type == TileType.sink && st.item!.isPlate && st.item!.dirty) {
       st.progress += dt / 1.0;
       if (st.progress >= 1) {
@@ -395,7 +458,11 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
         st.progress = 0;
         showMessage('Plate washed');
       }
+      return true;
+    } else if (!_justPressed(p.controls.interact)) {
+      return _tryCombine(p, st);
     }
+    return false;
   }
 
   // ---------------------------------------------------------------

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flame/game.dart';
 import 'package:flutter/material.dart';
 
@@ -6,6 +7,7 @@ import '../game/level/level_def.dart';
 import 'hud.dart';
 import 'level_select.dart';
 import 'results_screen.dart';
+import 'touch_controls.dart';
 
 /// Hosts the Flame [GameWidget] for one level attempt and routes to the
 /// results screen when the game reports completion.
@@ -59,18 +61,30 @@ class _GameScreenState extends State<GameScreen> {
   Widget build(BuildContext context) {
     const w = 16 * 32.0; // grid width
     const h = 64.0 + 10 * 32.0; // HUD strip + grid height
+    final showTouchControls = MediaQuery.sizeOf(context).shortestSide < 600 ||
+        defaultTargetPlatform == TargetPlatform.android ||
+        defaultTargetPlatform == TargetPlatform.iOS;
+
     return Scaffold(
       backgroundColor: Colors.black,
       body: Center(
-        child: SizedBox(
-          width: w,
-          height: h,
-          child: GameWidget<ChaosKitchenGame>(
-            game: game,
-            overlayBuilderMap: {
-              'hud': (context, g) => KitchenHud(state: g.hud),
-            },
-            initialActiveOverlays: const ['hud'],
+        child: FittedBox(
+          fit: BoxFit.contain,
+          child: SizedBox(
+            width: w,
+            height: h,
+            child: Stack(
+              children: [
+                GameWidget<ChaosKitchenGame>(
+                  game: game,
+                  overlayBuilderMap: {
+                    'hud': (context, g) => KitchenHud(state: g.hud),
+                  },
+                  initialActiveOverlays: const ['hud'],
+                ),
+                if (showTouchControls) TouchControls(game: game),
+              ],
+            ),
           ),
         ),
       ),
