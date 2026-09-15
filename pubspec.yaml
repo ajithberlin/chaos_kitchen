@@ -1,0 +1,30 @@
+name: chaos_kitchen
+description: "Chaos Kitchen - an Overcooked-style 2D kitchen time-management game built with Flame."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # Flame 1.18.x: stable, long-lived API surface
+  # (FlameGame, KeyboardEvents, PositionComponent,
+  #  SpriteComponent, SpriteAnimationComponent, Sprite.load,
+  #  SpriteAnimation.fromFrameData). No bonfire, no camera v2 APIs.
+  flame: ^1.18.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+
+flutter:
+  uses-material-design: true
+  # Directory-based asset declarations (per asset contract).
+  assets:
+    - assets/images/tiles/
+    - assets/images/items/
+    - assets/images/characters/
+    - assets/images/ui/
