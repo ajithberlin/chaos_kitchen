@@ -19,6 +19,30 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^3.0.0
+  flutter_launcher_icons: ^0.14.4
+
+flutter_launcher_icons:
+  image_path: assets/logo/chaos-kitchen-logo.png
+  android: true
+  min_sdk_android: 21
+  adaptive_icon_background: "#F47A2A"
+  adaptive_icon_foreground: assets/logo/chaos-kitchen-logo.png
+  ios: true
+  image_path_ios: assets/logo/chaos-kitchen-logo-opaque.png
+  remove_alpha_ios: true
+  background_color_ios: "#F47A2A"
+  web:
+    generate: true
+    image_path: assets/logo/chaos-kitchen-logo.png
+    background_color: "#F47A2A"
+    theme_color: "#F47A2A"
+  windows:
+    generate: true
+    image_path: assets/logo/chaos-kitchen-logo.png
+    icon_size: 256
+  macos:
+    generate: true
+    image_path: assets/logo/chaos-kitchen-logo.png
 
 flutter:
   uses-material-design: true

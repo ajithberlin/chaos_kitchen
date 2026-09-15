@@ -376,9 +376,8 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
     dy /= len;
 
     final analog = joystickDriven ? _joystick.length.clamp(0.0, 1.0) : 1.0;
-    final step = (p.sprinting ? Player.sprintSpeed : Player.speed) *
-        analog *
-        dt;
+    final step =
+        (p.sprinting ? Player.sprintSpeed : Player.speed) * analog * dt;
     // X axis, then Y axis: blocked axes slide along the obstacle.
     final nx = p.position.x + dx * step;
     if (isBoxFree(nx, p.position.y)) p.position.x = nx;
@@ -427,9 +426,7 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
     final c = p.controls;
     if (dx != 0 && dy != 0) {
       if (joystickDriven) {
-        return dx.abs() >= dy.abs()
-            ? Vector2(dx.sign, 0)
-            : Vector2(0, dy.sign);
+        return dx.abs() >= dy.abs() ? Vector2(dx.sign, 0) : Vector2(0, dy.sign);
       }
       final horizontal = dx < 0 ? c.left : c.right;
       final vertical = dy < 0 ? c.up : c.down;
@@ -708,6 +705,7 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
           worldOffsetX + st.gx * Grid.tileSize + Grid.tileSize / 2,
           worldOffsetY + st.gy * Grid.tileSize + Grid.tileSize / 2,
         ),
+        mirrorX: desired == 'knife_cutting',
         effectPriority: 1,
       );
       _stationEffects[idx] = effect;
