@@ -95,7 +95,7 @@ LEGEND = {
     "L": "plate_stack",
     "W": "serving_window",
     "X": "trash_bin",
-    "F": "fire",
+    "I": "fire",
     "D": "dish_rack",
     "R": "dish_crate_ramen",
     "Y": "dish_crate_sushi",

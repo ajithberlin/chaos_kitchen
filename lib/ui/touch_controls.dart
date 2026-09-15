@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 
 import '../game/chaos_kitchen_game.dart';
 import '../game/components/player.dart';
+import 'pixel_ui.dart';
 import 'virtual_joystick.dart';
 
 /// Mobile controls for Player 1: an analog joystick on the left and a small,
@@ -69,36 +70,58 @@ class _TouchControlsState extends State<TouchControls> {
         onPointerDown: (event) => _press(event.pointer, key),
         onPointerUp: (event) => _release(event.pointer),
         onPointerCancel: (event) => _release(event.pointer),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 70),
-          width: size,
-          height: size,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: active ? const Color(0x99FFB300) : const Color(0x2EFFFFFF),
-            border: Border.all(
-              color: active ? const Color(0xCCFFFFFF) : const Color(0x55FFFFFF),
-              width: 1.5,
-            ),
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                icon,
-                size: size * 0.42,
-                color: active ? Colors.black : Colors.white70,
-              ),
-              Text(
-                label,
-                style: TextStyle(
-                  color: active ? Colors.black : Colors.white54,
-                  fontSize: 8,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 0.4,
+        child: AnimatedScale(
+          scale: active ? 0.92 : 1,
+          duration: const Duration(milliseconds: 80),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 80),
+            width: size,
+            height: size,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: active
+                      ? KitchenPalette.ember.withValues(alpha: 0.5)
+                      : Colors.black.withValues(alpha: 0.45),
+                  blurRadius: active ? 16 : 5,
+                  spreadRadius: active ? 2 : 0,
                 ),
-              ),
-            ],
+              ],
+            ),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                PixelFrame(
+                  fill: active ? KitchenPalette.butter : KitchenPalette.inkSoft,
+                  border: active ? KitchenPalette.cream : KitchenPalette.ember,
+                  radius: size / 2,
+                ),
+                PixelSticker(
+                    source: PixelStickers.action, size: Size.square(size)),
+                Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      icon,
+                      size: size * 0.42,
+                      color: active ? KitchenPalette.ink : KitchenPalette.cream,
+                    ),
+                    Text(
+                      label,
+                      style: TextStyle(
+                        color:
+                            active ? KitchenPalette.ink : KitchenPalette.cream,
+                        fontFamily: 'monospace',
+                        fontSize: 8,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: 0.4,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),

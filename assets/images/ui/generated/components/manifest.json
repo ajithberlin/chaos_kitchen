@@ -1,0 +1,137 @@
+{
+  "image": "chaos_kitchen_ui_stickers.png",
+  "components": [
+    {
+      "name": "btn_primary",
+      "file": "btn_primary.png",
+      "bbox": [
+        893,
+        49,
+        939,
+        86
+      ],
+      "w": 46,
+      "h": 37
+    },
+    {
+      "name": "btn_secondary",
+      "file": "btn_secondary.png",
+      "bbox": [
+        933,
+        45,
+        955,
+        70
+      ],
+      "w": 22,
+      "h": 25
+    },
+    {
+      "name": "btn_action",
+      "file": "btn_action.png",
+      "bbox": [
+        11,
+        156,
+        941,
+        444
+      ],
+      "w": 930,
+      "h": 288
+    },
+    {
+      "name": "order_ticket",
+      "file": "order_ticket.png",
+      "bbox": [
+        938,
+        146,
+        1244,
+        442
+      ],
+      "w": 306,
+      "h": 296
+    },
+    {
+      "name": "info_chip",
+      "file": "info_chip.png",
+      "bbox": [
+        13,
+        490,
+        603,
+        747
+      ],
+      "w": 590,
+      "h": 257
+    },
+    {
+      "name": "star_badge",
+      "file": "star_badge.png",
+      "bbox": [
+        602,
+        493,
+        1241,
+        754
+      ],
+      "w": 639,
+      "h": 261
+    },
+    {
+      "name": "level_pin",
+      "file": "level_pin.png",
+      "bbox": [
+        201,
+        763,
+        470,
+        1149
+      ],
+      "w": 269,
+      "h": 386
+    },
+    {
+      "name": "fire_badge",
+      "file": "fire_badge.png",
+      "bbox": [
+        588,
+        799,
+        955,
+        1138
+      ],
+      "w": 367,
+      "h": 339
+    },
+    {
+      "name": "component_08",
+      "file": "component_08.png",
+      "bbox": [
+        1112,
+        900,
+        1140,
+        927
+      ],
+      "w": 28,
+      "h": 27
+    },
+    {
+      "name": "component_09",
+      "file": "component_09.png",
+      "bbox": [
+        1070,
+        1092,
+        1111,
+        1129
+      ],
+      "w": 41,
+      "h": 37
+    },
+    {
+      "name": "component_10",
+      "file": "component_10.png",
+      "bbox": [
+        894,
+        1183,
+        920,
+        1206
+      ],
+      "w": 26,
+      "h": 23
+    }
+  ]
+}

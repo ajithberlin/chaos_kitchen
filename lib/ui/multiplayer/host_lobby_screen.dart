@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../game/level/level_def.dart';
 import '../../net/discovery.dart';
@@ -10,17 +11,19 @@ import '../../net/protocol.dart';
 import '../networked_game_screen.dart';
 import 'lobby_widgets.dart';
 
-/// Host flow: name the room, open it on the hotspot, wait for up to five
-/// guests, then start the match.
+/// Host flow, kept to one screen: the room opens automatically, shows a QR
+/// code friends can scan, fills up to six seats, then starts the match.
 class HostLobbyScreen extends StatefulWidget {
-  const HostLobbyScreen({super.key});
+  const HostLobbyScreen({super.key, this.port = kGamePort});
+
+  /// TCP port for the room; overridable so tests can use an ephemeral port.
+  final int port;
 
   @override
   State<HostLobbyScreen> createState() => _HostLobbyScreenState();
 }
 
 class _HostLobbyScreenState extends State<HostLobbyScreen> {
-  final TextEditingController _nameController = TextEditingController(text: 'HOST');
   late final String _roomName;
   HostSession? _session;
   List<String> _addresses = const <String>[];
@@ -32,12 +35,12 @@ class _HostLobbyScreenState extends State<HostLobbyScreen> {
   void initState() {
     super.initState();
     _roomName = 'CHAOS ROOM ${100 + Random().nextInt(900)}';
+    _openRoom();
   }
 
   @override
   void dispose() {
     _session?.dispose();
-    _nameController.dispose();
     super.dispose();
   }
 
@@ -47,11 +50,11 @@ class _HostLobbyScreenState extends State<HostLobbyScreen> {
       _opening = true;
       _error = null;
     });
-    final name = _nameController.text.trim();
     final session = HostSession(
       roomName: _roomName,
-      hostName: name.isEmpty ? 'HOST' : name,
+      hostName: 'HOST',
       hostCharacter: characterForSlot(0),
+      port: widget.port,
     );
     try {
       await session.start();
@@ -60,8 +63,7 @@ class _HostLobbyScreenState extends State<HostLobbyScreen> {
       if (!mounted) return;
       setState(() {
         _opening = false;
-        _error = 'Could not open the room on port $kGamePort. '
-            'Is another room already open?';
+        _error = 'Could not open the room. Is another room already open?';
       });
       return;
     }
@@ -95,69 +97,101 @@ class _HostLobbyScreenState extends State<HostLobbyScreen> {
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         foregroundColor: Colors.white,
-        title: Text(_session == null ? 'HOST ROOM' : _roomName),
+        title: Text(_session == null ? 'HOST GAME' : _roomName),
       ),
-      body: _session == null ? _setup() : _lobby(_session!),
+      body: _body(),
     );
   }
 
-  Widget _setup() {
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 420),
+  Widget _body() {
+    if (_error != null) {
+      return Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.error_outline,
+                  color: Colors.redAccent, size: 48),
+              const SizedBox(height: 12),
+              Text(_error!,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: Colors.white70)),
+              const SizedBox(height: 20),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.orangeAccent,
+                  foregroundColor: Colors.black,
+                ),
+                onPressed: _openRoom,
+                child: const Text('TRY AGAIN'),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+    if (_session == null) {
+      return const Center(
+        child: CircularProgressIndicator(color: Colors.orangeAccent),
+      );
+    }
+    return ValueListenableBuilder<LobbyState>(
+      valueListenable: _session!.lobby,
+      builder: (context, state, _) => _lobby(_session!, state),
+    );
+  }
+
+  Widget _lobby(HostSession session, LobbyState state) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(20),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 640),
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Icon(Icons.wifi_tethering,
-                  color: Colors.orangeAccent, size: 56),
-              const SizedBox(height: 12),
-              Text(
-                _roomName,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                    color: Colors.orangeAccent,
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 2),
-              ),
-              const SizedBox(height: 24),
-              TextField(
-                controller: _nameController,
-                maxLength: 12,
-                style: const TextStyle(color: Colors.white),
-                decoration: const InputDecoration(
-                  labelText: 'Your name',
-                  counterText: '',
-                  enabledBorder: OutlineInputBorder(
-                      borderSide: BorderSide(color: Colors.white24)),
-                  focusedBorder: OutlineInputBorder(
-                      borderSide: BorderSide(color: Colors.orangeAccent)),
-                ),
+              _qrCard(),
+              const SizedBox(height: 20),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  LobbyStat(
+                      label: 'PLAYERS', value: '${state.count}/$kMaxPlayers'),
+                  const LobbyStat(label: 'MODE', value: 'WIFI / HOTSPOT'),
+                  LobbyStat(
+                      label: 'STATUS',
+                      value: state.count > 1 ? 'WAITING' : 'ALONE'),
+                ],
               ),
               const SizedBox(height: 20),
+              PlayerSlotGrid(
+                players: state.players,
+                localPlayerId: session.localPlayerId,
+              ),
+              const SizedBox(height: 24),
+              _levelPicker(),
+              const SizedBox(height: 16),
               SizedBox(
-                height: 52,
+                height: 56,
                 child: ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.orangeAccent,
-                    foregroundColor: Colors.black,
+                    backgroundColor: state.canStart && !state.started
+                        ? Colors.orangeAccent
+                        : Colors.white12,
+                    foregroundColor: state.canStart && !state.started
+                        ? Colors.black
+                        : Colors.white38,
                   ),
-                  onPressed: _opening ? null : _openRoom,
-                  icon: const Icon(Icons.play_arrow),
-                  label: Text(_opening ? 'OPENING...' : 'OPEN ROOM',
-                      style: const TextStyle(
-                          fontSize: 16, fontWeight: FontWeight.bold)),
+                  onPressed: state.canStart && !state.started
+                      ? () => _start(state)
+                      : null,
+                  icon: const Icon(Icons.rocket_launch),
+                  label: const Text('START MATCH',
+                      style: TextStyle(
+                          fontSize: 17, fontWeight: FontWeight.bold)),
                 ),
               ),
-              if (_error != null) ...[
-                const SizedBox(height: 16),
-                Text(_error!,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(color: Colors.redAccent, fontSize: 13)),
-              ],
             ],
           ),
         ),
@@ -165,68 +199,67 @@ class _HostLobbyScreenState extends State<HostLobbyScreen> {
     );
   }
 
-  Widget _lobby(HostSession session) {
-    return ValueListenableBuilder<LobbyState>(
-      valueListenable: session.lobby,
-      builder: (context, state, _) {
-        return SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 640),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  HotspotHintCard(addresses: _addresses, port: kGamePort),
-                  const SizedBox(height: 20),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [
-                      LobbyStat(label: 'PLAYERS', value: '${state.count}/$kMaxPlayers'),
-                      const LobbyStat(label: 'MODE', value: 'HOTSPOT / LAN'),
-                      LobbyStat(label: 'STATUS', value: state.count > 1 ? 'WAITING' : 'ALONE'),
-                    ],
-                  ),
-                  const SizedBox(height: 20),
-                  PlayerSlotGrid(
-                    players: state.players,
-                    localPlayerId: session.localPlayerId,
-                  ),
-                  const SizedBox(height: 24),
-                  _levelPicker(),
-                  const SizedBox(height: 16),
-                  SizedBox(
-                    height: 52,
-                    child: ElevatedButton.icon(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: state.canStart && !state.started
-                            ? Colors.orangeAccent
-                            : Colors.white12,
-                        foregroundColor: state.canStart && !state.started
-                            ? Colors.black
-                            : Colors.white38,
-                      ),
-                      onPressed: state.canStart && !state.started
-                          ? () => _start(state)
-                          : null,
-                      icon: const Icon(Icons.rocket_launch),
-                      label: const Text('START MATCH',
-                          style: TextStyle(
-                              fontSize: 16, fontWeight: FontWeight.bold)),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  const Text(
-                    'Guests must be READY before you can start.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: Colors.white38, fontSize: 12),
-                  ),
-                ],
+  Widget _qrCard() {
+    final hasAddress = _addresses.isNotEmpty;
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: const Color(0xFF20203A),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.orangeAccent.withValues(alpha: 0.4)),
+      ),
+      child: Column(
+        children: [
+          const Text('SCAN TO JOIN',
+              style: TextStyle(
+                  color: Colors.orangeAccent,
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 3)),
+          const SizedBox(height: 4),
+          const Text('Friends point their camera here',
+              style: TextStyle(color: Colors.white54, fontSize: 12)),
+          const SizedBox(height: 16),
+          if (hasAddress)
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: QrImageView(
+                data: encodeJoinTarget(_addresses.first, kGamePort),
+                size: 180,
+                backgroundColor: Colors.white,
+              ),
+            )
+          else
+            const SizedBox(
+              height: 180,
+              child: Center(
+                child: Text(
+                  'No WiFi address yet.\nTurn on WiFi or a hotspot.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: Colors.white54),
+                ),
               ),
             ),
+          const SizedBox(height: 16),
+          if (hasAddress)
+            SelectableText(
+              'Or type: ${_addresses.map((a) => '$a:$kGamePort').join('  ·  ')}',
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: Colors.white70, fontSize: 13),
+            ),
+          const SizedBox(height: 8),
+          const Text(
+            'On a hotspot with no internet? Everyone joins the host\'s hotspot '
+            'and scans this code.',
+            textAlign: TextAlign.center,
+            style: TextStyle(color: Colors.white38, fontSize: 11, height: 1.4),
           ),
-        );
-      },
+        ],
+      ),
     );
   }
 

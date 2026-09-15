@@ -28,9 +28,13 @@ class RoomScanner {
   final ValueNotifier<List<RoomInfo>> rooms =
       ValueNotifier<List<RoomInfo>>(const <RoomInfo>[]);
 
+  bool _disposed = false;
+
   Future<void> start() async {}
 
   Future<void> dispose() async {
+    if (_disposed) return;
+    _disposed = true;
     rooms.dispose();
   }
 }

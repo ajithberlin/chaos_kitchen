@@ -20,10 +20,27 @@ Future<List<String>> localIPv4Addresses() async {
         out.add(addr.address);
       }
     }
+    // Prefer the address a guest is most likely able to reach: the phone
+    // hotspot (192.168.43.x) first, then ordinary private LAN ranges.
+    out.sort((a, b) => _addressScore(b).compareTo(_addressScore(a)));
     return out;
   } catch (_) {
     return const <String>[];
   }
+}
+
+int _addressScore(String address) {
+  final parts = address.split('.').map(int.tryParse).toList();
+  if (parts.length != 4 || parts.any((p) => p == null)) return 0;
+  final a = parts[0]!;
+  final b = parts[1]!;
+  if (a == 192 && b == 168) {
+    return address.startsWith('192.168.43.') ? 100 : 90;
+  }
+  if (a == 10) return 80;
+  if (a == 172 && b >= 16 && b <= 31) return 70;
+  if (a == 169 && b == 254) return 10; // link-local, rarely useful
+  return 50;
 }
 
 /// Best-effort broadcast targets: the global broadcast address plus the
@@ -69,9 +86,10 @@ class RoomBeacon {
 
   RawDatagramSocket? _socket;
   Timer? _timer;
+  bool _disposed = false;
 
   Future<void> start() async {
-    if (_socket != null) return;
+    if (_socket != null || _disposed) return;
     try {
       final socket = await RawDatagramSocket.bind(InternetAddress.anyIPv4, 0);
       socket.broadcastEnabled = true;
@@ -105,6 +123,8 @@ class RoomBeacon {
   }
 
   Future<void> dispose() async {
+    if (_disposed) return;
+    _disposed = true;
     _timer?.cancel();
     _timer = null;
     _socket?.close();
@@ -120,10 +140,11 @@ class RoomScanner {
 
   RawDatagramSocket? _socket;
   Timer? _pruneTimer;
+  bool _disposed = false;
   final Map<String, _StampedRoom> _seen = <String, _StampedRoom>{};
 
   Future<void> start() async {
-    if (_socket != null) return;
+    if (_socket != null || _disposed) return;
     try {
       final socket = await RawDatagramSocket.bind(
         InternetAddress.anyIPv4,
@@ -167,6 +188,8 @@ class RoomScanner {
   }
 
   Future<void> dispose() async {
+    if (_disposed) return;
+    _disposed = true;
     _pruneTimer?.cancel();
     _pruneTimer = null;
     _socket?.close();

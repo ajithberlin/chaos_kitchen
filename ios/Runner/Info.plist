@@ -26,6 +26,8 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Chaos Kitchen uses the local network so friends on the same WiFi or phone hotspot can join a multiplayer kitchen.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Chaos Kitchen uses the camera to scan a friend's join QR code for multiplayer.</string>
 	<key>NSBonjourServices</key>
 	<array>
 		<string>_chaoskitchen._tcp</string>

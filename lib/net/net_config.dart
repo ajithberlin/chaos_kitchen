@@ -38,3 +38,50 @@ const List<String> kCharacterIds = <String>[
 /// The character a given lobby slot uses.
 String characterForSlot(int slot) =>
     kCharacterIds[slot % kCharacterIds.length];
+
+/// Deep-link scheme embedded in the host's join QR code.
+const String kJoinUriScheme = 'chaoskitchen';
+
+/// Where a guest should connect.
+class JoinTarget {
+  const JoinTarget(this.address, this.port);
+
+  final String address;
+  final int port;
+
+  @override
+  String toString() => '$address:$port';
+}
+
+/// Payload encoded in the host QR code, e.g. `chaoskitchen://192.168.43.1:40404`.
+String encodeJoinTarget(String address, int port) =>
+    '$kJoinUriScheme://$address:$port';
+
+/// Parses a scanned QR payload. Accepts `chaoskitchen://ip:port`, `ip:port`
+/// and a bare `ip` (falling back to [kGamePort]). Returns null if unusable.
+JoinTarget? decodeJoinTarget(String raw) {
+  var value = raw.trim();
+  if (value.isEmpty) return null;
+
+  final schemeIndex = value.indexOf('://');
+  if (schemeIndex >= 0) {
+    value = value.substring(schemeIndex + 3);
+  }
+  value = value.split('/').first.split('?').first.trim();
+  if (value.isEmpty) return null;
+
+  final colon = value.lastIndexOf(':');
+  if (colon > 0) {
+    final host = value.substring(0, colon).trim();
+    final port = int.tryParse(value.substring(colon + 1).trim());
+    if (host.isNotEmpty && port != null && port > 0 && port <= 65535) {
+      return JoinTarget(host, port);
+    }
+    return null;
+  }
+
+  if (RegExp(r'^[0-9A-Za-z_.\-]+$').hasMatch(value)) {
+    return JoinTarget(value, kGamePort);
+  }
+  return null;
+}

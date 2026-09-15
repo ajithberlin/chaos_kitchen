@@ -47,8 +47,8 @@ class MultiplayerMenuScreen extends StatelessWidget {
                 _choice(
                   context,
                   icon: Icons.wifi_tethering,
-                  title: 'HOST ROOM',
-                  subtitle: 'Open a hotspot and start a room',
+                  title: 'HOST GAME',
+                  subtitle: 'Open a room and show a QR code',
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => const HostLobbyScreen(),
@@ -58,9 +58,9 @@ class MultiplayerMenuScreen extends StatelessWidget {
                 const SizedBox(height: 16),
                 _choice(
                   context,
-                  icon: Icons.login,
-                  title: 'JOIN ROOM',
-                  subtitle: 'Find a room on this WiFi / hotspot',
+                  icon: Icons.qr_code_scanner,
+                  title: 'JOIN GAME',
+                  subtitle: 'Scan the host\'s QR or pick a nearby room',
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => const JoinLobbyScreen(),
@@ -76,9 +76,10 @@ class MultiplayerMenuScreen extends StatelessWidget {
                     border: Border.all(color: Colors.white12),
                   ),
                   child: const Text(
-                    'Tip: the host turns on the phone hotspot. Everyone else '
-                    'connects to that hotspot, then taps JOIN ROOM — the room '
-                    'shows up automatically. No internet required.',
+                    'How it works: the host taps HOST GAME. Everyone else '
+                    'connects to the same WiFi — or to the host\'s phone '
+                    'hotspot if there\'s no WiFi — then taps JOIN GAME and '
+                    'scans the host\'s QR code. Up to 6 cooks per room.',
                     style: TextStyle(
                         color: Colors.white54, fontSize: 12, height: 1.5),
                   ),

@@ -1,0 +1,77 @@
+{
+  "image": "chaos_kitchen_ui_stickers.png",
+  "components": [
+    {
+      "name": "btn_primary",
+      "file": "btn_primary.png",
+      "bbox": [
+        9,
+        154,
+        943,
+        446
+      ],
+      "w": 934,
+      "h": 292
+    },
+    {
+      "name": "btn_secondary",
+      "file": "btn_secondary.png",
+      "bbox": [
+        936,
+        144,
+        1246,
+        444
+      ],
+      "w": 310,
+      "h": 300
+    },
+    {
+      "name": "btn_action",
+      "file": "btn_action.png",
+      "bbox": [
+        11,
+        488,
+        605,
+        749
+      ],
+      "w": 594,
+      "h": 261
+    },
+    {
+      "name": "order_ticket",
+      "file": "order_ticket.png",
+      "bbox": [
+        600,
+        491,
+        1243,
+        756
+      ],
+      "w": 643,
+      "h": 265
+    },
+    {
+      "name": "info_chip",
+      "file": "info_chip.png",
+      "bbox": [
+        199,
+        761,
+        472,
+        1151
+      ],
+      "w": 273,
+      "h": 390
+    },
+    {
+      "name": "star_badge",
+      "file": "star_badge.png",
+      "bbox": [
+        586,
+        797,
+        957,
+        1140
+      ],
+      "w": 371,
+      "h": 343
+    }
+  ]
+}

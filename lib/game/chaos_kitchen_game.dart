@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 import 'dart:ui';
 
@@ -25,6 +26,7 @@ import 'level/grid.dart';
 import 'level/level_def.dart';
 import 'level/level_loader.dart';
 import 'recipes.dart';
+import 'systems/audio_manager.dart';
 import 'systems/order_system.dart';
 import 'systems/scoring.dart';
 
@@ -154,6 +156,8 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
 
     world.add(_cameraTarget);
     _setupCamera();
+
+    unawaited(AudioManager.instance.playBgm(AudioManager.bgmLevel));
   }
 
   void _buildStationIndex() {
@@ -583,6 +587,8 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
 
   void _finish() {
     finished = true;
+    unawaited(AudioManager.instance.stopBgm());
+    AudioManager.instance.playSfx(AudioManager.sfxWin, volume: 1.0);
     final stars = level.starsFor(scoring.score);
     network?.reportFinished(score: scoring.score, stars: stars);
     onFinished(GameResult(level: level, score: scoring.score, stars: stars));
@@ -743,41 +749,34 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
     final st = levelData.stationAt(t[0], t[1]);
     if (st == null) return;
 
+    final crateKind = switch (st.type) {
+      TileType.crateTomato => ItemKind.tomatoRaw,
+      TileType.cratePatty => ItemKind.pattyRaw,
+      TileType.crateBun => ItemKind.bun,
+      TileType.dishCrateRamen => ItemKind.ramen,
+      TileType.dishCrateSushi => ItemKind.sushi,
+      TileType.dishCratePizza => ItemKind.pizza,
+      TileType.coffeeMachine => ItemKind.coffee,
+      TileType.latteStation => ItemKind.latte,
+      TileType.milkshakeBlender => ItemKind.milkshake,
+      TileType.matchaStation => ItemKind.matchaLatte,
+      _ => null,
+    };
+    if (crateKind != null) {
+      if (p.held == null) {
+        p.held = Item.ingredient(crateKind);
+        AudioManager.instance.playSfx(AudioManager.sfxPickup);
+      }
+      return;
+    }
+    if (st.type == TileType.plateStack || st.type == TileType.dishRack) {
+      if (p.held == null) {
+        p.held = Item.plate();
+        AudioManager.instance.playSfx(AudioManager.sfxPickup);
+      }
+      return;
+    }
     switch (st.type) {
-      case TileType.crateTomato:
-        p.held ??= Item.ingredient(ItemKind.tomatoRaw);
-        break;
-      case TileType.cratePatty:
-        p.held ??= Item.ingredient(ItemKind.pattyRaw);
-        break;
-      case TileType.crateBun:
-        p.held ??= Item.ingredient(ItemKind.bun);
-        break;
-      case TileType.dishCrateRamen:
-        p.held ??= Item.ingredient(ItemKind.ramen);
-        break;
-      case TileType.dishCrateSushi:
-        p.held ??= Item.ingredient(ItemKind.sushi);
-        break;
-      case TileType.dishCratePizza:
-        p.held ??= Item.ingredient(ItemKind.pizza);
-        break;
-      case TileType.coffeeMachine:
-        p.held ??= Item.ingredient(ItemKind.coffee);
-        break;
-      case TileType.latteStation:
-        p.held ??= Item.ingredient(ItemKind.latte);
-        break;
-      case TileType.milkshakeBlender:
-        p.held ??= Item.ingredient(ItemKind.milkshake);
-        break;
-      case TileType.matchaStation:
-        p.held ??= Item.ingredient(ItemKind.matchaLatte);
-        break;
-      case TileType.plateStack:
-      case TileType.dishRack:
-        p.held ??= Item.plate();
-        break;
       case TileType.trashBin:
         _useTrash(p);
         break;
@@ -801,6 +800,7 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
   void _useTrash(Player p) {
     final h = p.held;
     if (h == null) return;
+    AudioManager.instance.playSfx(AudioManager.sfxTrash);
     if (h.isPlate) {
       h.plateContents.clear();
       h.dirty = false; // scraped clean
@@ -833,12 +833,15 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
     switch (result.grade) {
       case ServeGrade.perfect:
         showMessage('PERFECT! +$points');
+        AudioManager.instance.playSfx(AudioManager.sfxServePerfect);
         break;
       case ServeGrade.partial:
         showMessage('Partial +$points');
+        AudioManager.instance.playSfx(AudioManager.sfxServePerfect, volume: 0.6);
         break;
       case ServeGrade.wrong:
         showMessage('Wrong dish! $points');
+        AudioManager.instance.playSfx(AudioManager.sfxServeWrong);
         break;
     }
     // The plate comes back dirty and must be washed at the sink.
@@ -858,6 +861,7 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
       }
       p.held = onStation;
       st.item = null;
+      AudioManager.instance.playSfx(AudioManager.sfxPickup);
       return;
     }
 
@@ -870,6 +874,7 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
         st.cooking = true;
         st.progress = 0;
         p.held = null;
+        AudioManager.instance.playSfx(AudioManager.sfxPlace);
         return;
       }
       if (st.type == TileType.sink) {
@@ -878,11 +883,13 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
         st.item = heldItem;
         st.progress = 0;
         p.held = null;
+        AudioManager.instance.playSfx(AudioManager.sfxPlace);
         return;
       }
       st.item = heldItem;
       st.progress = 0;
       p.held = null;
+      AudioManager.instance.playSfx(AudioManager.sfxPlace);
       return;
     }
 
@@ -915,6 +922,7 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
     } else {
       p.held = null;
     }
+    AudioManager.instance.playSfx(AudioManager.sfxPlace);
     return true;
   }
 
@@ -928,6 +936,7 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
       final idx = grid.index(t[0], t[1]);
       if (fire.extinguishAt(idx, dt)) {
         showMessage('Fire out!');
+        AudioManager.instance.playSfx(AudioManager.sfxExtinguish);
       }
       return true;
     }
@@ -942,6 +951,7 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
       if (st.progress >= 1) {
         st.item = Item.ingredient(ItemKind.tomatoChopped);
         st.progress = 0;
+        AudioManager.instance.playSfx(AudioManager.sfxChopDone);
       }
       return true;
     } else if (st.type == TileType.sink && st.item!.isPlate && st.item!.dirty) {
@@ -951,6 +961,7 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
         st.item!.dirty = false;
         st.progress = 0;
         showMessage('Plate washed');
+        AudioManager.instance.playSfx(AudioManager.sfxWashDone);
       }
       return true;
     } else if (!frame.interactPressed) {
@@ -1015,9 +1026,11 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
         st.item = Item.ingredient(ItemKind.pattyBurnt);
         st.cooking = false;
         showMessage('Burnt!');
+        AudioManager.instance.playSfx(AudioManager.sfxCookBurnt);
       } else if (st.progress >= cookDoneAt &&
           st.item!.kind == ItemKind.pattyRaw) {
         st.item = Item.ingredient(ItemKind.pattyCooked);
+        AudioManager.instance.playSfx(AudioManager.sfxCookDone);
       }
     }
   }
@@ -1032,6 +1045,7 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
     final dir = p.facingCardinal;
     if (dir.x == 0 && dir.y == 0) return;
     p.held = null;
+    AudioManager.instance.playSfx(AudioManager.sfxThrow);
     world.add(ThrownItem(
       item: h,
       start: p.position.clone(),
@@ -1067,6 +1081,7 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
       if (f.gx == g[0] && f.gy == g[1]) {
         p.held = f.item;
         floorItems.removeAt(i);
+        AudioManager.instance.playSfx(AudioManager.sfxPickup);
         return;
       }
     }

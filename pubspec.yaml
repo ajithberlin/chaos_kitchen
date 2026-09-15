@@ -14,6 +14,10 @@ dependencies:
   #  SpriteComponent, SpriteAnimationComponent, Sprite.load,
   #  SpriteAnimation.fromFrameData). No bonfire, no camera v2 APIs.
   flame: ^1.18.0
+  flame_audio: ^2.10.0
+  mobile_scanner: ^7.4.2
+  qr_flutter: ^4.1.0
+  connectivity_plus: ^7.3.1
 
 dev_dependencies:
   flutter_test:
@@ -48,8 +52,13 @@ flutter:
   uses-material-design: true
   # Directory-based asset declarations (per asset contract).
   assets:
+    - assets/logo/
+    - assets/images/hero/
     - assets/images/tiles/
     - assets/images/items/
     - assets/images/characters/
     - assets/images/effects/
     - assets/images/ui/
+    - assets/images/ui/generated/
+    - assets/images/ui/generated/components_v3/
+    - assets/audio/

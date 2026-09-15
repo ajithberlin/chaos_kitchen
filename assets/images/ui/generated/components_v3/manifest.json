@@ -1,0 +1,77 @@
+{
+  "image": "chaos_kitchen_ui_stickers.png",
+  "components": [
+    {
+      "name": "one",
+      "file": "one.png",
+      "bbox": [
+        13,
+        158,
+        939,
+        441
+      ],
+      "w": 926,
+      "h": 283
+    },
+    {
+      "name": "two",
+      "file": "two.png",
+      "bbox": [
+        940,
+        148,
+        1242,
+        440
+      ],
+      "w": 302,
+      "h": 292
+    },
+    {
+      "name": "three",
+      "file": "three.png",
+      "bbox": [
+        15,
+        492,
+        601,
+        745
+      ],
+      "w": 586,
+      "h": 253
+    },
+    {
+      "name": "four",
+      "file": "four.png",
+      "bbox": [
+        604,
+        495,
+        1239,
+        751
+      ],
+      "w": 635,
+      "h": 256
+    },
+    {
+      "name": "five",
+      "file": "five.png",
+      "bbox": [
+        203,
+        765,
+        468,
+        1147
+      ],
+      "w": 265,
+      "h": 382
+    },
+    {
+      "name": "six",
+      "file": "six.png",
+      "bbox": [
+        590,
+        801,
+        953,
+        1133
+      ],
+      "w": 363,
+      "h": 332
+    }
+  ]
+}

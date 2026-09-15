@@ -140,6 +140,28 @@ void main() {
     });
   });
 
+  group('join targets', () {
+    test('encodes and decodes the QR payload', () {
+      final encoded = encodeJoinTarget('192.168.43.1', kGamePort);
+      expect(encoded, 'chaoskitchen://192.168.43.1:40404');
+      final target = decodeJoinTarget(encoded)!;
+      expect(target.address, '192.168.43.1');
+      expect(target.port, kGamePort);
+    });
+
+    test('accepts ip:port and a bare ip', () {
+      expect(decodeJoinTarget('10.0.0.5:50000')!.port, 50000);
+      expect(decodeJoinTarget('10.0.0.5')!.port, kGamePort);
+      expect(decodeJoinTarget('  10.0.0.5  ')!.address, '10.0.0.5');
+    });
+
+    test('rejects unusable payloads', () {
+      expect(decodeJoinTarget(''), isNull);
+      expect(decodeJoinTarget('hello world!'), isNull);
+      expect(decodeJoinTarget('1.2.3.4:99999'), isNull);
+    });
+  });
+
   group('sprite reconstruction', () {
     test('every item sprite name round-trips to itself', () {
       const names = [

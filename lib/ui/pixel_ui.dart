@@ -1,0 +1,411 @@
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+/// Shared visual language for the game's Flutter UI layer.
+abstract final class KitchenPalette {
+  static const ink = Color(0xFF171527);
+  static const inkSoft = Color(0xFF25233D);
+  static const inkRaised = Color(0xFF312E4E);
+  static const ember = Color(0xFFF97316);
+  static const butter = Color(0xFFF9C74F);
+  static const cream = Color(0xFFFFF1D0);
+  static const tomato = Color(0xFFE85D4A);
+  static const mint = Color(0xFFB7E4C7);
+  static const smoke = Color(0xFF9C9AB4);
+}
+
+/// Cropped regions from the AI-generated transparent sticker sheet.
+abstract final class PixelStickers {
+  static const asset =
+      'assets/images/ui/generated/chaos_kitchen_ui_stickers.png';
+
+  static const primary = Rect.fromLTWH(12, 156, 575, 288);
+  static const secondary = Rect.fromLTWH(600, 175, 345, 275);
+  static const action = Rect.fromLTWH(936, 135, 318, 330);
+  static const ticket = Rect.fromLTWH(8, 482, 595, 280);
+  static const chip = Rect.fromLTWH(590, 480, 380, 282);
+  static const star = Rect.fromLTWH(970, 480, 275, 285);
+  static const pin = Rect.fromLTWH(190, 755, 300, 405);
+  static const fire = Rect.fromLTWH(575, 780, 400, 380);
+}
+
+class PixelFrame extends StatelessWidget {
+  const PixelFrame({
+    super.key,
+    this.fill = KitchenPalette.inkRaised,
+    this.border = KitchenPalette.butter,
+    this.highlight = KitchenPalette.cream,
+    this.radius = 8,
+  });
+
+  final Color fill;
+  final Color border;
+  final Color highlight;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomPaint(
+      painter: _PixelFramePainter(
+        fill: fill,
+        border: border,
+        highlight: highlight,
+        radius: radius,
+      ),
+    );
+  }
+}
+
+class _PixelFramePainter extends CustomPainter {
+  const _PixelFramePainter({
+    required this.fill,
+    required this.border,
+    required this.highlight,
+    required this.radius,
+  });
+
+  final Color fill;
+  final Color border;
+  final Color highlight;
+  final double radius;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final cut = radius.clamp(4, 12).toDouble();
+    final path = Path()
+      ..moveTo(cut, 0)
+      ..lineTo(size.width - cut, 0)
+      ..lineTo(size.width, cut)
+      ..lineTo(size.width, size.height - cut)
+      ..lineTo(size.width - cut, size.height)
+      ..lineTo(cut, size.height)
+      ..lineTo(0, size.height - cut)
+      ..lineTo(0, cut)
+      ..close();
+
+    canvas.drawPath(path, Paint()..color = fill);
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = border
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2,
+    );
+
+    if (size.width > 24 && size.height > 20) {
+      final shine = Paint()
+        ..color = highlight.withValues(alpha: 0.35)
+        ..strokeWidth = 1;
+      canvas.drawLine(const Offset(10, 7), Offset(size.width - 14, 7), shine);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_PixelFramePainter oldDelegate) =>
+      fill != oldDelegate.fill ||
+      border != oldDelegate.border ||
+      highlight != oldDelegate.highlight ||
+      radius != oldDelegate.radius;
+}
+
+class PixelPanel extends StatelessWidget {
+  const PixelPanel({
+    super.key,
+    required this.child,
+    this.padding = const EdgeInsets.all(16),
+    this.color = KitchenPalette.inkSoft,
+    this.borderColor = const Color(0x66FFF1D0),
+  });
+
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+  final Color color;
+  final Color borderColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: padding,
+      decoration: BoxDecoration(
+        color: color,
+        border: Border.all(color: borderColor, width: 2),
+        borderRadius: BorderRadius.circular(7),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x990B0A16),
+            offset: Offset(0, 6),
+            blurRadius: 0,
+          ),
+        ],
+      ),
+      child: child,
+    );
+  }
+}
+
+class PixelSticker extends StatelessWidget {
+  const PixelSticker({
+    super.key,
+    required this.source,
+    required this.size,
+    this.alignment = Alignment.center,
+  });
+
+  final Rect source;
+  final Size size;
+  final Alignment alignment;
+
+  static final Future<ui.Image> _sheet = _loadSheet();
+
+  static Future<ui.Image> _loadSheet() async {
+    final data = await rootBundle.load(PixelStickers.asset);
+    final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
+    final frame = await codec.getNextFrame();
+    return frame.image;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: size.width,
+      height: size.height,
+      child: FutureBuilder<ui.Image>(
+        future: _sheet,
+        builder: (context, snapshot) {
+          if (!snapshot.hasData) return const SizedBox.shrink();
+          return CustomPaint(
+            painter: _StickerPainter(
+              image: snapshot.data!,
+              source: source,
+              alignment: alignment,
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _StickerPainter extends CustomPainter {
+  const _StickerPainter({
+    required this.image,
+    required this.source,
+    required this.alignment,
+  });
+
+  final ui.Image image;
+  final Rect source;
+  final Alignment alignment;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final scale = (size.width / source.width).clamp(
+      0.0,
+      size.height / source.height,
+    );
+    final dstSize = Size(source.width * scale, source.height * scale);
+    final dst = alignment.inscribe(dstSize, Offset.zero & size);
+    canvas.drawImageRect(
+      image,
+      source,
+      dst,
+      Paint()..filterQuality = FilterQuality.none,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_StickerPainter oldDelegate) =>
+      image != oldDelegate.image ||
+      source != oldDelegate.source ||
+      alignment != oldDelegate.alignment;
+}
+
+class PixelButton extends StatefulWidget {
+  const PixelButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.semanticLabel,
+    this.primary = true,
+    this.icon,
+    this.width = 300,
+    this.height = 84,
+  });
+
+  final String label;
+  final VoidCallback onPressed;
+  final String? semanticLabel;
+  final bool primary;
+  final IconData? icon;
+  final double width;
+  final double height;
+
+  @override
+  State<PixelButton> createState() => _PixelButtonState();
+}
+
+class _PixelButtonState extends State<PixelButton> {
+  bool _hovered = false;
+  bool _pressed = false;
+  bool _focused = false;
+
+  void _activate() {
+    if (!_pressed) widget.onPressed();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final sticker =
+        widget.primary ? PixelStickers.primary : PixelStickers.secondary;
+    final fallbackFill =
+        widget.primary ? KitchenPalette.ember : KitchenPalette.inkRaised;
+    final fallbackBorder =
+        widget.primary ? KitchenPalette.butter : const Color(0xAAFFF1D0);
+
+    return Semantics(
+      button: true,
+      container: true,
+      excludeSemantics: true,
+      label: widget.semanticLabel ?? widget.label,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        onEnter: (_) => setState(() => _hovered = true),
+        onExit: (_) => setState(() => _hovered = false),
+        child: FocusableActionDetector(
+          onShowFocusHighlight: (value) => setState(() => _focused = value),
+          shortcuts: const <ShortcutActivator, Intent>{
+            SingleActivator(LogicalKeyboardKey.enter): ActivateIntent(),
+            SingleActivator(LogicalKeyboardKey.space): ActivateIntent(),
+          },
+          actions: <Type, Action<Intent>>{
+            ActivateIntent: CallbackAction<ActivateIntent>(
+              onInvoke: (_) {
+                _activate();
+                return null;
+              },
+            ),
+          },
+          child: GestureDetector(
+            onTap: _activate,
+            onTapDown: (_) => setState(() => _pressed = true),
+            onTapUp: (_) => setState(() => _pressed = false),
+            onTapCancel: () => setState(() => _pressed = false),
+            child: Transform.translate(
+              offset: Offset(
+                  0,
+                  _pressed
+                      ? 3
+                      : _hovered
+                          ? -4
+                          : 0),
+              child: AnimatedScale(
+                scale: _hovered ? 1.015 : 1,
+                duration: const Duration(milliseconds: 120),
+                curve: Curves.easeOut,
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 120),
+                  width: widget.width,
+                  height: widget.height,
+                  decoration: BoxDecoration(
+                    boxShadow: [
+                      if (_hovered || _focused)
+                        BoxShadow(
+                          color: (widget.primary
+                                  ? KitchenPalette.ember
+                                  : KitchenPalette.mint)
+                              .withValues(alpha: 0.45),
+                          blurRadius: 18,
+                          spreadRadius: 2,
+                        ),
+                      const BoxShadow(
+                        color: Color(0x990B0A16),
+                        offset: Offset(0, 6),
+                        blurRadius: 0,
+                      ),
+                    ],
+                  ),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      PixelFrame(
+                        fill: fallbackFill,
+                        border: fallbackBorder,
+                        highlight: KitchenPalette.cream,
+                      ),
+                      Positioned.fill(
+                        child: PixelSticker(
+                          source: sticker,
+                          size: Size(widget.width, widget.height),
+                        ),
+                      ),
+                      Center(
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (widget.icon != null) ...[
+                              Icon(
+                                widget.icon,
+                                size: 20,
+                                color: widget.primary
+                                    ? KitchenPalette.ink
+                                    : KitchenPalette.cream,
+                              ),
+                              const SizedBox(width: 10),
+                            ],
+                            Text(
+                              widget.label,
+                              style: TextStyle(
+                                color: widget.primary
+                                    ? KitchenPalette.ink
+                                    : KitchenPalette.cream,
+                                fontFamily: 'monospace',
+                                fontSize: widget.primary ? 17 : 14,
+                                fontWeight: FontWeight.w900,
+                                letterSpacing: 0.8,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class PixelMeter extends StatelessWidget {
+  const PixelMeter({
+    super.key,
+    required this.value,
+    required this.color,
+    this.height = 8,
+  });
+
+  final double value;
+  final Color color;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: height,
+      decoration: BoxDecoration(
+        color: KitchenPalette.ink,
+        border: Border.all(color: KitchenPalette.cream.withValues(alpha: 0.4)),
+      ),
+      alignment: Alignment.centerLeft,
+      child: FractionallySizedBox(
+        widthFactor: value.clamp(0, 1),
+        child: ColoredBox(color: color),
+      ),
+    );
+  }
+}

@@ -5,6 +5,7 @@ import 'package:flame/components.dart';
 
 import '../chaos_kitchen_game.dart';
 import '../level/grid.dart';
+import '../systems/audio_manager.dart';
 
 /// Fire hazard (GDD 4.7).
 ///
@@ -76,6 +77,7 @@ class FireHazard extends Component with HasGameReference<ChaosKitchenGame> {
     final idx = candidates[_rng.nextInt(candidates.length)];
     burning.add(idx);
     game.showMessage('Fire!');
+    AudioManager.instance.playSfx(AudioManager.sfxFireIgnite);
   }
 
   void _spread() {

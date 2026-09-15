@@ -6,6 +6,7 @@ import '../chaos_kitchen_game.dart';
 import '../components/order.dart';
 import '../components/item.dart';
 import '../recipes.dart';
+import 'audio_manager.dart';
 
 /// Spawns and times out customer orders (GDD 4.3).
 ///
@@ -48,6 +49,7 @@ class OrderSystem extends Component with HasGameReference<ChaosKitchenGame> {
     if (level.isBoss && !_rushAnnounced && game.elapsed >= level.bossRushTime) {
       _rushAnnounced = true;
       game.showMessage('RUSH HOUR!');
+      AudioManager.instance.playSfx(AudioManager.sfxOrderSpawn, volume: 1.0);
     }
 
     // Spawn.
@@ -56,6 +58,7 @@ class OrderSystem extends Component with HasGameReference<ChaosKitchenGame> {
       _spawnTimer = _currentInterval;
       if (active.length < maxActive) {
         active.add(Order(_pickRecipe()));
+        AudioManager.instance.playSfx(AudioManager.sfxOrderSpawn);
       }
     }
 
@@ -67,6 +70,7 @@ class OrderSystem extends Component with HasGameReference<ChaosKitchenGame> {
         active.removeAt(i);
         game.scoring.fail(timeoutPenalty);
         game.showMessage('Order missed! -$timeoutPenalty');
+        AudioManager.instance.playSfx(AudioManager.sfxOrderExpire);
       }
     }
   }

@@ -34,7 +34,7 @@
     "L": "plate_stack",
     "W": "serving_window",
     "X": "trash_bin",
-    "F": "latte_station",
+    "I": "fire",
     "D": "dish_rack",
     "R": "dish_crate_ramen",
     "Y": "dish_crate_sushi",
@@ -43,6 +43,7 @@
     "c": "serving_cloche",
     "a": "sauce_tray",
     "E": "coffee_machine",
+    "F": "latte_station",
     "M": "milkshake_blender",
     "H": "matcha_station"
   },
