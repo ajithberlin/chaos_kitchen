@@ -92,7 +92,7 @@ void main() {
     game.update(0.016);
     game.update(0.016);
     expect(
-      game.children.whereType<GameAnimationEffect>().map((effect) => effect.effectId),
+      game.world.children.whereType<GameAnimationEffect>().map((effect) => effect.effectId),
       contains('knife_cutting'),
     );
 
@@ -107,7 +107,7 @@ void main() {
     game.update(0.016);
     game.update(0.016);
     expect(
-      game.children.whereType<GameAnimationEffect>().map((effect) => effect.effectId),
+      game.world.children.whereType<GameAnimationEffect>().map((effect) => effect.effectId),
       contains('wash_bubbles'),
     );
     expect(sink.item, isNotNull);
@@ -129,11 +129,11 @@ void main() {
     expect(player.position.x - startX, closeTo(Player.sprintSpeed * 0.1, 0.01));
     game.update(0.016);
     expect(
-      game.children.whereType<GameAnimationEffect>().map((effect) => effect.effectId),
+      game.world.children.whereType<GameAnimationEffect>().map((effect) => effect.effectId),
       contains('sprint_wind'),
     );
     expect(
-      game.children.whereType<GameAnimationEffect>().map((effect) => effect.effectId),
+      game.world.children.whereType<GameAnimationEffect>().map((effect) => effect.effectId),
       isNot(contains('dirt_sprint')),
     );
 
@@ -143,7 +143,7 @@ void main() {
     game.update(0.016);
     expect(player.sprinting, isFalse);
     expect(
-      game.children.whereType<GameAnimationEffect>().map((effect) => effect.effectId),
+      game.world.children.whereType<GameAnimationEffect>().map((effect) => effect.effectId),
       isNot(contains('sprint_wind')),
     );
   });

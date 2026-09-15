@@ -1,11 +1,15 @@
+import 'package:flame/components.dart' show Vector2;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../game/chaos_kitchen_game.dart';
 import '../game/components/player.dart';
+import 'virtual_joystick.dart';
 
-/// Mobile controls for Player 1. Movement and interact buttons remain active
-/// while the user's finger is down.
+/// Mobile controls for Player 1: an analog joystick on the left and a small,
+/// translucent cluster of action buttons on the right. Buttons stay pressed
+/// while the finger is down so held interactions (chop / wash / extinguish)
+/// keep working.
 class TouchControls extends StatefulWidget {
   const TouchControls({super.key, required this.game});
 
@@ -22,6 +26,7 @@ class _TouchControlsState extends State<TouchControls> {
   @override
   void dispose() {
     widget.game.clearTouchKeys();
+    widget.game.clearJoystick();
     super.dispose();
   }
 
@@ -42,58 +47,16 @@ class _TouchControlsState extends State<TouchControls> {
     }
   }
 
-  Widget _button({
-    required LogicalKeyboardKey key,
-    required IconData icon,
-    required String label,
-    double size = 62,
-  }) {
-    final active = _activeKeys.contains(key);
-    return Semantics(
-      button: true,
-      container: true,
-      excludeSemantics: true,
-      label: label,
-      child: Listener(
-        behavior: HitTestBehavior.opaque,
-        onPointerDown: (event) => _press(event.pointer, key),
-        onPointerUp: (event) => _release(event.pointer),
-        onPointerCancel: (event) => _release(event.pointer),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 70),
-          width: size,
-          height: size,
-          decoration: BoxDecoration(
-            color: active ? const Color(0xFFFFA000) : const Color(0xDD263238),
-            border: Border.all(
-              color: active ? Colors.white : const Color(0xFFFFB300),
-              width: 2,
-            ),
-            borderRadius: BorderRadius.circular(14),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x66000000),
-                blurRadius: 5,
-                offset: Offset(0, 3),
-              ),
-            ],
-          ),
-          child: Icon(
-            icon,
-            size: size * 0.48,
-            color: active ? Colors.black : Colors.white,
-          ),
-        ),
-      ),
-    );
+  void _onJoystick(Offset direction) {
+    widget.game.setJoystick(Vector2(direction.dx, direction.dy));
   }
 
   Widget _actionButton({
     required LogicalKeyboardKey key,
+    required IconData icon,
     required String label,
     required String semanticLabel,
-    required IconData icon,
-    required double width,
+    double size = 56,
   }) {
     final active = _activeKeys.contains(key);
     return Semantics(
@@ -108,38 +71,31 @@ class _TouchControlsState extends State<TouchControls> {
         onPointerCancel: (event) => _release(event.pointer),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 70),
-          width: width,
-          height: 62,
+          width: size,
+          height: size,
           decoration: BoxDecoration(
-            color: active ? const Color(0xFFFFA000) : const Color(0xDD263238),
+            shape: BoxShape.circle,
+            color: active ? const Color(0x99FFB300) : const Color(0x2EFFFFFF),
             border: Border.all(
-              color: active ? Colors.white : const Color(0xFFFFB300),
-              width: 2,
+              color: active ? const Color(0xCCFFFFFF) : const Color(0x55FFFFFF),
+              width: 1.5,
             ),
-            borderRadius: BorderRadius.circular(14),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x66000000),
-                blurRadius: 5,
-                offset: Offset(0, 3),
-              ),
-            ],
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(
                 icon,
-                size: 23,
-                color: active ? Colors.black : Colors.white,
+                size: size * 0.42,
+                color: active ? Colors.black : Colors.white70,
               ),
               Text(
                 label,
                 style: TextStyle(
-                  color: active ? Colors.black : Colors.white,
-                  fontSize: 10,
+                  color: active ? Colors.black : Colors.white54,
+                  fontSize: 8,
                   fontWeight: FontWeight.w800,
-                  letterSpacing: 0.5,
+                  letterSpacing: 0.4,
                 ),
               ),
             ],
@@ -152,85 +108,42 @@ class _TouchControlsState extends State<TouchControls> {
   @override
   Widget build(BuildContext context) {
     const controls = ControlScheme.p1;
-    return SizedBox.expand(
+    return SafeArea(
       child: Stack(
         children: [
           Positioned(
-            left: 16,
+            left: 14,
             bottom: 14,
-            child: SizedBox(
-              width: 190,
-              height: 190,
-              child: Stack(
-                children: [
-                  Positioned(
-                    left: 64,
-                    top: 0,
-                    child: _button(
-                      key: controls.up,
-                      icon: Icons.keyboard_arrow_up,
-                      label: 'Move up',
-                    ),
-                  ),
-                  Positioned(
-                    left: 0,
-                    top: 64,
-                    child: _button(
-                      key: controls.left,
-                      icon: Icons.keyboard_arrow_left,
-                      label: 'Move left',
-                    ),
-                  ),
-                  Positioned(
-                    left: 128,
-                    top: 64,
-                    child: _button(
-                      key: controls.right,
-                      icon: Icons.keyboard_arrow_right,
-                      label: 'Move right',
-                    ),
-                  ),
-                  Positioned(
-                    left: 64,
-                    top: 128,
-                    child: _button(
-                      key: controls.down,
-                      icon: Icons.keyboard_arrow_down,
-                      label: 'Move down',
-                    ),
-                  ),
-                ],
-              ),
-            ),
+            child: VirtualJoystick(onChanged: _onJoystick),
           ),
           Positioned(
-            right: 16,
-            bottom: 20,
+            right: 18,
+            bottom: 18,
             child: Row(
-              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 _actionButton(
-                  key: controls.interact,
-                  label: 'USE',
-                  semanticLabel: 'Interact',
-                  icon: Icons.pan_tool_alt,
-                  width: 86,
-                ),
-                const SizedBox(width: 10),
-                _actionButton(
                   key: controls.sprintKey,
+                  icon: Icons.speed,
                   label: 'DASH',
                   semanticLabel: 'Sprint',
-                  icon: Icons.speed,
-                  width: 72,
+                  size: 46,
                 ),
                 const SizedBox(width: 10),
                 _actionButton(
                   key: controls.throwKey,
+                  icon: Icons.front_hand,
                   label: 'THROW',
                   semanticLabel: 'Throw',
-                  icon: Icons.front_hand,
-                  width: 86,
+                  size: 52,
+                ),
+                const SizedBox(width: 10),
+                _actionButton(
+                  key: controls.interact,
+                  icon: Icons.pan_tool_alt,
+                  label: 'USE',
+                  semanticLabel: 'Interact',
+                  size: 62,
                 ),
               ],
             ),

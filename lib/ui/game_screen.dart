@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flame/game.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../game/chaos_kitchen_game.dart';
 import '../game/level/level_def.dart';
@@ -37,6 +38,14 @@ class _GameScreenState extends State<GameScreen> {
       playerCount: widget.playerCount,
       onFinished: _onFinished,
     );
+    // Edge-to-edge, chrome-free play area on phones and tablets.
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+  }
+
+  @override
+  void dispose() {
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+    super.dispose();
   }
 
   void _onFinished(GameResult result) {
@@ -59,34 +68,24 @@ class _GameScreenState extends State<GameScreen> {
 
   @override
   Widget build(BuildContext context) {
-    const w = 16 * 32.0; // grid width
-    const h = 64.0 + 10 * 32.0; // HUD strip + grid height
     final showTouchControls = MediaQuery.sizeOf(context).shortestSide < 600 ||
         defaultTargetPlatform == TargetPlatform.android ||
         defaultTargetPlatform == TargetPlatform.iOS;
 
     return Scaffold(
       backgroundColor: Colors.black,
-      body: Center(
-        child: FittedBox(
-          fit: BoxFit.contain,
-          child: SizedBox(
-            width: w,
-            height: h,
-            child: Stack(
-              children: [
-                GameWidget<ChaosKitchenGame>(
-                  game: game,
-                  overlayBuilderMap: {
-                    'hud': (context, g) => KitchenHud(state: g.hud),
-                  },
-                  initialActiveOverlays: const ['hud'],
-                ),
-                if (showTouchControls) TouchControls(game: game),
-              ],
-            ),
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          GameWidget<ChaosKitchenGame>(
+            game: game,
+            overlayBuilderMap: {
+              'hud': (context, g) => KitchenHud(state: g.hud),
+            },
+            initialActiveOverlays: const ['hud'],
           ),
-        ),
+          if (showTouchControls) TouchControls(game: game),
+        ],
       ),
     );
   }

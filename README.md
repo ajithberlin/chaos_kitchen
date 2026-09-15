@@ -25,6 +25,10 @@ flutter run -d chrome      # or: flutter run -d windows / macos / linux
 Hold *interact* at a cutting board to chop (1.2 s), at the sink to wash a dirty
 plate (1 s), or next to a fire to extinguish it (1 s).
 
+On touch devices the game runs full-screen with a camera that follows the
+players. Player 1 is driven by an analog joystick (push it to the rim to
+sprint) with compact translucent USE / THROW / DASH buttons on the right.
+
 ## Gameplay (per GDD)
 
 - **Grid** 16x10 logical tiles of 32 px, continuous movement with
@@ -54,14 +58,15 @@ plate (1 s), or next to a fire to extinguish it (1 s).
 
 ## Tech notes (why the code looks the way it does)
 
-- **Flame `^1.18.0` only — no bonfire.** The codebase deliberately restricts
-  itself to the most stable Flame API surface: `FlameGame` +
-  `KeyboardEvents`, `PositionComponent` / `SpriteAnimationComponent`,
-  `Sprite`, `SpriteAnimation.fromFrameData`, and manual `Canvas` rendering
-  (`drawRect` / `drawImageRect` / `drawArc`). No Camera v2 APIs, no
-  experimental mixins. Game screens are wrapped by plain Flutter widgets
-  (`GameWidget` + one `hud` overlay) because `Navigator`-based flow is the
-  most reliable option.
+- **Flame — no bonfire.** The codebase sticks to a small Flame API surface:
+  `FlameGame` + `KeyboardEvents`, `PositionComponent` /
+  `SpriteAnimationComponent`, `Sprite`, `SpriteAnimation.fromFrameData`, and
+  manual `Canvas` rendering (`drawRect` / `drawImageRect` / `drawArc`).
+  Gameplay lives inside the built-in `world` and is drawn by the built-in
+  `CameraComponent`, which is zoomed to cover the screen and follows the
+  players with clamped bounds. Game screens are wrapped by plain Flutter
+  widgets (`GameWidget` + one `hud` overlay) because `Navigator`-based flow is
+  the most reliable option.
 - **Logic / rendering split**: grid, stations, items, orders, scoring and
   the fire simulation are pure Dart classes; rendering lives in
   `KitchenRenderer`, `FireRenderer`, `Player` and the Flutter HUD.

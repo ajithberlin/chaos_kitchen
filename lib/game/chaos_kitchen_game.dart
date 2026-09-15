@@ -48,9 +48,10 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
   final int playerCount;
   final void Function(GameResult result) onFinished;
 
-  /// Pixel offset of the grid inside the canvas (top strip reserved for HUD).
+  /// Pixel offset of the grid inside the world. The HUD is a translucent
+  /// Flutter overlay on top of the full-screen camera, so no strip is reserved.
   static const double worldOffsetX = 0;
-  static const double worldOffsetY = 64;
+  static const double worldOffsetY = 0;
 
   // --- State ---
   late AssetManifest manifest;
@@ -84,6 +85,15 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
   final Set<LogicalKeyboardKey> _keyDownEvents = <LogicalKeyboardKey>{};
   final Map<int, int> _interactionTargets = <int, int>{};
 
+  /// Analog direction from the mobile joystick (player 1 only). Magnitude is
+  /// 0..1 and already dead-zoned by the widget.
+  final Vector2 _joystick = Vector2.zero();
+  bool _joystickActive = false;
+
+  /// Invisible marker the camera follows (midpoint of every player).
+  final PositionComponent _cameraTarget = PositionComponent();
+  bool _gridReady = false;
+
   /// Press order of each key, used to disambiguate facing when the character is
   /// moving diagonally (most recently pressed direction wins).
   final Map<LogicalKeyboardKey, int> _keyDownOrder =
@@ -99,22 +109,23 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
     levelData = LevelLoader.load(level);
     grid = levelData.grid;
     stations.addAll(levelData.stations);
+    _gridReady = true;
 
     scoring = Scoring();
     orders = OrderSystem();
     fire = FireHazard();
-    add(orders);
-    add(fire);
+    world.add(orders);
+    world.add(fire);
 
-    add(KitchenRenderer());
-    add(FireRenderer());
+    world.add(KitchenRenderer());
+    world.add(FireRenderer());
 
     final p1 = Player(
       playerIndex: 0,
       controls: ControlScheme.p1,
       characterId: 'cat',
     );
-    await add(p1);
+    await world.add(p1);
     p1.position = _spawnPixel(levelData.p1Spawn);
     players.add(p1);
 
@@ -124,10 +135,72 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
         controls: ControlScheme.p2,
         characterId: 'dog',
       );
-      await add(p2);
+      await world.add(p2);
       p2.position = _spawnPixel(levelData.p2Spawn);
       players.add(p2);
     }
+
+    world.add(_cameraTarget);
+    _setupCamera();
+  }
+
+  // ---------------------------------------------------------------
+  // Camera (full-screen cover view that follows the players)
+  // ---------------------------------------------------------------
+
+  @override
+  void onGameResize(Vector2 size) {
+    super.onGameResize(size);
+    _applyCameraZoom();
+    _clampCamera();
+  }
+
+  /// Zooms so the level always fills the screen (no letterbox bars) and the
+  /// camera has room to move.
+  void _applyCameraZoom() {
+    if (!_gridReady || size.x <= 0 || size.y <= 0) return;
+    final worldWidth = grid.cols * Grid.tileSize.toDouble();
+    final worldHeight = grid.rows * Grid.tileSize.toDouble();
+    camera.viewfinder.zoom = max(size.x / worldWidth, size.y / worldHeight);
+  }
+
+  void _setupCamera() {
+    camera.viewfinder.anchor = Anchor.center;
+    _applyCameraZoom();
+    _cameraTarget.position = _playersCenter();
+    camera.follow(_cameraTarget, maxSpeed: 560, snap: true);
+    _clampCamera();
+  }
+
+  Vector2 _playersCenter() {
+    if (players.isEmpty) return Vector2.zero();
+    final center = Vector2.zero();
+    for (final p in players) {
+      center.add(p.position);
+    }
+    return center / players.length.toDouble();
+  }
+
+  /// Keeps the viewport inside the level bounds, centring the axis when the
+  /// whole level is already visible on it.
+  void _clampCamera() {
+    if (!_gridReady) return;
+    final worldWidth = grid.cols * Grid.tileSize.toDouble();
+    final worldHeight = grid.rows * Grid.tileSize.toDouble();
+    final view = camera.viewport.size;
+    final zoom = camera.viewfinder.zoom;
+    if (view.x <= 0 || view.y <= 0 || zoom <= 0) return;
+
+    final halfWidth = view.x / (2 * zoom);
+    final halfHeight = view.y / (2 * zoom);
+    final target = _cameraTarget.position;
+    final x = halfWidth * 2 >= worldWidth
+        ? worldWidth / 2
+        : target.x.clamp(halfWidth, worldWidth - halfWidth).toDouble();
+    final y = halfHeight * 2 >= worldHeight
+        ? worldHeight / 2
+        : target.y.clamp(halfHeight, worldHeight - halfHeight).toDouble();
+    camera.viewfinder.position = Vector2(x, y);
   }
 
   Vector2 _spawnPixel(List<int> tile) =>
@@ -170,6 +243,19 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
     _syncInputKeys();
   }
 
+  /// Analog movement from the mobile joystick. [direction] is normalised
+  /// (length 0..1) and already dead-zoned by the widget.
+  void setJoystick(Vector2 direction) {
+    _joystick.setFrom(direction);
+    _joystickActive = _joystick.length2 > 1e-4;
+  }
+
+  /// Recentres the joystick when the touch overlay is disposed.
+  void clearJoystick() {
+    _joystick.setZero();
+    _joystickActive = false;
+  }
+
   void _syncInputKeys() {
     _keys = <LogicalKeyboardKey>{..._keyboardKeys, ..._touchKeys};
   }
@@ -209,6 +295,8 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
     if (elapsed >= level.duration) {
       _finish();
     }
+    _cameraTarget.position.setFrom(_playersCenter());
+    _clampCamera();
     _pushHud();
   }
 
@@ -254,13 +342,26 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
     final c = p.controls;
     var dx = 0.0;
     var dy = 0.0;
-    if (_keys.contains(c.left)) dx -= 1;
-    if (_keys.contains(c.right)) dx += 1;
-    if (_keys.contains(c.up)) dy -= 1;
-    if (_keys.contains(c.down)) dy += 1;
+    var joystickDriven = false;
+
+    // The virtual joystick drives player 1 with analog magnitude; the keyboard
+    // stays available and takes over when the stick is released.
+    if (p.playerIndex == 0 && _joystickActive) {
+      dx = _joystick.x;
+      dy = _joystick.y;
+      joystickDriven = true;
+    } else {
+      if (_keys.contains(c.left)) dx -= 1;
+      if (_keys.contains(c.right)) dx += 1;
+      if (_keys.contains(c.up)) dy -= 1;
+      if (_keys.contains(c.down)) dy += 1;
+    }
 
     p.moving = dx != 0 || dy != 0;
-    p.sprinting = p.moving && _keys.contains(c.sprintKey);
+    // Pushing the stick all the way to the rim sprints, matching the DASH key.
+    final sprintHeld = _keys.contains(c.sprintKey) ||
+        (joystickDriven && _joystick.length > 0.92);
+    p.sprinting = p.moving && sprintHeld;
     if (!p.moving) {
       _syncSprintEffect(p);
       return;
@@ -268,13 +369,16 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
 
     // Diagonal movement is allowed, but facing is snapped to a cardinal
     // direction so interaction / throwing never target an ambiguous tile.
-    p.facing = _resolveFacing(p, dx, dy);
+    p.facing = _resolveFacing(p, dx, dy, joystickDriven);
 
     final len = sqrt(dx * dx + dy * dy);
     dx /= len;
     dy /= len;
 
-    final step = (p.sprinting ? Player.sprintSpeed : Player.speed) * dt;
+    final analog = joystickDriven ? _joystick.length.clamp(0.0, 1.0) : 1.0;
+    final step = (p.sprinting ? Player.sprintSpeed : Player.speed) *
+        analog *
+        dt;
     // X axis, then Y axis: blocked axes slide along the obstacle.
     final nx = p.position.x + dx * step;
     if (isBoxFree(nx, p.position.y)) p.position.x = nx;
@@ -303,7 +407,7 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
         angle: angle,
       );
       _sprintEffects[p.playerIndex] = effect;
-      add(effect);
+      world.add(effect);
     } else {
       current.position.setFrom(p.position);
       current.angle = angle;
@@ -315,12 +419,18 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
     return facing.y > 0 ? -pi / 2 : pi / 2;
   }
 
-  /// Cardinal facing for the current input. When two directions are held the
-  /// most recently pressed one wins, which matches player intent and keeps
-  /// [Player.facingTile] pointing at the tile the character is actually looking at.
-  Vector2 _resolveFacing(Player p, double dx, double dy) {
+  /// Cardinal facing for the current input. With a keyboard, when two
+  /// directions are held the most recently pressed one wins. With the analog
+  /// stick the dominant axis wins. Either way [Player.facingTile] points at the
+  /// tile the character is actually looking at.
+  Vector2 _resolveFacing(Player p, double dx, double dy, bool joystickDriven) {
     final c = p.controls;
     if (dx != 0 && dy != 0) {
+      if (joystickDriven) {
+        return dx.abs() >= dy.abs()
+            ? Vector2(dx.sign, 0)
+            : Vector2(0, dy.sign);
+      }
       final horizontal = dx < 0 ? c.left : c.right;
       final vertical = dy < 0 ? c.up : c.down;
       final hOrder = _keyDownOrder[horizontal] ?? -1;
@@ -601,7 +711,7 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
         effectPriority: 1,
       );
       _stationEffects[idx] = effect;
-      add(effect);
+      world.add(effect);
     }
   }
 
@@ -640,7 +750,7 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
     final dir = p.facingCardinal;
     if (dir.x == 0 && dir.y == 0) return;
     p.held = null;
-    add(ThrownItem(
+    world.add(ThrownItem(
       item: h,
       start: p.position.clone(),
       direction: dir,
@@ -710,7 +820,6 @@ class KitchenRenderer extends PositionComponent
     with HasGameReference<ChaosKitchenGame> {
   KitchenRenderer();
 
-  static final Paint _hudBg = Paint()..color = const Color(0xFF263238);
   static final Paint _barBg = Paint()..color = const Color(0x99000000);
   static final Paint _barFg = Paint()..color = const Color(0xFF66BB6A);
   static final Paint _ringPaint = Paint()
@@ -774,13 +883,6 @@ class KitchenRenderer extends PositionComponent
     final grid = game.grid;
     final sheet = game.manifest.tilesFor(game.level.tileset);
     const ts = Grid.tileSize;
-
-    // HUD strip background (Flutter overlay draws on top of this too).
-    canvas.drawRect(
-      Rect.fromLTWH(
-          0, 0, grid.cols * ts.toDouble(), ChaosKitchenGame.worldOffsetY),
-      _hudBg,
-    );
 
     // Tiles.
     for (var y = 0; y < grid.rows; y++) {

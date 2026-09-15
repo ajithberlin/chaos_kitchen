@@ -7,7 +7,7 @@ import 'package:chaos_kitchen/game/level/level_def.dart';
 import 'package:chaos_kitchen/ui/touch_controls.dart';
 
 void main() {
-  testWidgets('touch controls expose movement and action buttons',
+  testWidgets('touch controls expose a joystick and action buttons',
       (tester) async {
     final game = ChaosKitchenGame(
       level: Levels.world1.first,
@@ -25,17 +25,13 @@ void main() {
       ),
     );
 
-    expect(find.bySemanticsLabel('Move up'), findsOneWidget);
-    expect(find.bySemanticsLabel('Move down'), findsOneWidget);
-    expect(find.bySemanticsLabel('Move left'), findsOneWidget);
-    expect(find.bySemanticsLabel('Move right'), findsOneWidget);
+    expect(find.bySemanticsLabel('Move'), findsOneWidget);
     expect(find.bySemanticsLabel('Interact'), findsOneWidget);
     expect(find.bySemanticsLabel('Sprint'), findsOneWidget);
     expect(find.bySemanticsLabel('Throw'), findsOneWidget);
   });
 
-  testWidgets('holding the touch move button moves the real player',
-      (tester) async {
+  testWidgets('pushing the joystick moves the real player', (tester) async {
     final game = ChaosKitchenGame(
       level: Levels.world1.first,
       playerCount: 1,
@@ -65,8 +61,10 @@ void main() {
 
     final player = game.players.single;
     final startX = player.position.x;
-    final rightButton = find.bySemanticsLabel('Move right');
-    final gesture = await tester.startGesture(tester.getCenter(rightButton));
+    final joystick = find.bySemanticsLabel('Move');
+    final gesture = await tester.startGesture(
+      tester.getCenter(joystick) + const Offset(42, 0),
+    );
     game.update(0.1);
 
     expect(player.position.x, greaterThan(startX));
