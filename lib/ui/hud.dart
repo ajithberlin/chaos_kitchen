@@ -1,5 +1,4 @@
-import 'dart:ui' as ui;
-
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../game/assets_manifest.dart';
@@ -131,8 +130,8 @@ class _KitchenHudState extends State<KitchenHud> {
                     Expanded(
                       child: Row(
                         children: s.orders
-                            .map((o) => _OrderCard(
-                                view: o, sheet: _manifest?.items))
+                            .map((o) =>
+                                _OrderCard(view: o, sheet: _manifest?.items))
                             .toList(),
                       ),
                     ),
@@ -170,7 +169,8 @@ class _KitchenHudState extends State<KitchenHud> {
     return '${secs ~/ 60}:${(secs % 60).toString().padLeft(2, '0')}';
   }
 
-  static Widget _sheetIcon(IndexedSpriteSheet? sheet, String name, double size) {
+  static Widget _sheetIcon(
+      IndexedSpriteSheet? sheet, String name, double size) {
     if (sheet == null || sheet.image == null || !sheet.has(name)) {
       return SizedBox(width: size, height: size);
     }
@@ -243,10 +243,10 @@ class _SheetIconPainter extends CustomPainter {
     final image = sheet.image;
     final srcPos = sheet.rects[name];
     if (image == null || srcPos == null) return;
-    final src = Rect.fromLTWH(srcPos.x, srcPos.y,
-        sheet.cellSize.toDouble(), sheet.cellSize.toDouble());
+    final src = Rect.fromLTWH(srcPos.x, srcPos.y, sheet.cellSize.toDouble(),
+        sheet.cellSize.toDouble());
     final dst = Rect.fromLTWH(0, 0, size.width, size.height);
-    canvas.drawImageRect(image as ui.Image, src, dst, Paint());
+    canvas.drawImageRect(image, src, dst, Paint());
   }
 
   @override

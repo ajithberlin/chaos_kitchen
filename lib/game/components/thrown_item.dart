@@ -9,7 +9,7 @@ import 'item.dart';
 /// A thrown item arcs 2 tiles in the player's facing direction (GDD 4.9),
 /// then lands on a counter (if empty) or on the floor.
 class ThrownItem extends PositionComponent
-    with HasGameRef<ChaosKitchenGame> {
+    with HasGameReference<ChaosKitchenGame> {
   ThrownItem({
     required this.item,
     required Vector2 start,
@@ -40,17 +40,17 @@ class ThrownItem extends PositionComponent
     _travelled += step;
     position += direction * step;
 
-    final hitWall = !gameRef.isPixelFree(position.x, position.y);
+    final hitWall = !game.isPixelFree(position.x, position.y);
     if (_travelled >= range || hitWall) {
       if (hitWall) position -= direction * step;
-      gameRef.landThrownItem(this);
+      game.landThrownItem(this);
     }
   }
 
   @override
   void render(Canvas canvas) {
     super.render(canvas);
-    final sheet = gameRef.manifest.items;
+    final sheet = game.manifest.items;
     if (sheet.image != null) {
       sheet
           .sprite(item.spriteName)

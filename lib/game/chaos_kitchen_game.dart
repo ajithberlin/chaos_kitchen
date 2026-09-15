@@ -5,7 +5,8 @@ import 'package:flame/components.dart';
 import 'package:flame/game.dart';
 import 'package:flame/input.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
+import 'package:flutter/services.dart' show KeyEvent, LogicalKeyboardKey;
+import 'package:flutter/widgets.dart' show KeyEventResult;
 
 import '../ui/hud.dart';
 import 'assets_manifest.dart';
@@ -52,7 +53,7 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
   // --- State ---
   late AssetManifest manifest;
   late Grid grid;
-  late LoadedLevel loaded;
+  late LoadedLevel levelData;
   final List<Station> stations = [];
   final List<Player> players = [];
   final List<FloorItem> floorItems = [];
@@ -78,9 +79,9 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
   Future<void> onLoad() async {
     await super.onLoad();
     manifest = await AssetManifest.load();
-    loaded = LevelLoader.load(level);
-    grid = loaded.grid;
-    stations.addAll(loaded.stations);
+    levelData = LevelLoader.load(level);
+    grid = levelData.grid;
+    stations.addAll(levelData.stations);
 
     scoring = Scoring();
     orders = OrderSystem();
@@ -97,7 +98,7 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
       chefId: 'chef1',
     );
     await add(p1);
-    p1.position = _spawnPixel(loaded.p1Spawn);
+    p1.position = _spawnPixel(levelData.p1Spawn);
     players.add(p1);
 
     if (playerCount >= 2) {
@@ -107,14 +108,13 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
         chefId: 'chef2',
       );
       await add(p2);
-      p2.position = _spawnPixel(loaded.p2Spawn);
+      p2.position = _spawnPixel(levelData.p2Spawn);
       players.add(p2);
     }
   }
 
   Vector2 _spawnPixel(List<int> tile) =>
-      grid.tileCenter(tile[0], tile[1]) +
-      Vector2(worldOffsetX, worldOffsetY);
+      grid.tileCenter(tile[0], tile[1]) + Vector2(worldOffsetX, worldOffsetY);
 
   // ---------------------------------------------------------------
   // Input
@@ -235,7 +235,7 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
 
   void _onInteract(Player p) {
     final t = p.facingTile;
-    final st = loaded.stationAt(t[0], t[1]);
+    final st = levelData.stationAt(t[0], t[1]);
     if (st == null) return;
 
     switch (st.type) {
@@ -345,7 +345,8 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
 
     // Combine with a plate (either direction).
     if (heldItem != null && onStation != null) {
-      final plate = heldItem.isPlate ? heldItem : (onStation.isPlate ? onStation : null);
+      final plate =
+          heldItem.isPlate ? heldItem : (onStation.isPlate ? onStation : null);
       final food = heldItem.isPlate ? onStation : heldItem;
       if (plate != null &&
           !plate.dirty &&
@@ -377,7 +378,7 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
       return;
     }
 
-    final st = loaded.stationAt(t[0], t[1]);
+    final st = levelData.stationAt(t[0], t[1]);
     if (st == null || st.item == null) return;
 
     if (st.type == TileType.cuttingBoard &&
@@ -387,9 +388,7 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
         st.item = Item.ingredient(ItemKind.tomatoChopped);
         st.progress = 0;
       }
-    } else if (st.type == TileType.sink &&
-        st.item!.isPlate &&
-        st.item!.dirty) {
+    } else if (st.type == TileType.sink && st.item!.isPlate && st.item!.dirty) {
       st.progress += dt / 1.0;
       if (st.progress >= 1) {
         st.item!.dirty = false;
@@ -446,7 +445,7 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
     t.removeFromParent();
     final gx = ((t.position.x - worldOffsetX) / Grid.tileSize).floor();
     final gy = ((t.position.y - worldOffsetY) / Grid.tileSize).floor();
-    final st = loaded.stationAt(gx, gy);
+    final st = levelData.stationAt(gx, gy);
     if (st != null &&
         st.canHoldItem &&
         st.item == null &&
@@ -502,7 +501,7 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
 /// Draws the grid, stations, items on stations, floor items and progress
 /// indicators. Players / fire / thrown items render above this.
 class KitchenRenderer extends PositionComponent
-    with HasGameRef<ChaosKitchenGame> {
+    with HasGameReference<ChaosKitchenGame> {
   KitchenRenderer();
 
   static final Paint _hudBg = Paint()..color = const Color(0xFF263238);
@@ -551,15 +550,15 @@ class KitchenRenderer extends PositionComponent
   @override
   void render(Canvas canvas) {
     super.render(canvas);
-    final game = gameRef;
+    final game = this.game;
     final grid = game.grid;
     final sheet = game.manifest.tiles;
     const ts = Grid.tileSize;
 
     // HUD strip background (Flutter overlay draws on top of this too).
     canvas.drawRect(
-      Rect.fromLTWH(0, 0, grid.cols * ts.toDouble(),
-          ChaosKitchenGame.worldOffsetY),
+      Rect.fromLTWH(
+          0, 0, grid.cols * ts.toDouble(), ChaosKitchenGame.worldOffsetY),
       _hudBg,
     );
 

@@ -1,4 +1,5 @@
 import '../level/grid.dart';
+import 'item.dart';
 
 /// A station occupies one grid tile and may store a single item.
 /// Pure logic class; rendering happens in the world renderer.

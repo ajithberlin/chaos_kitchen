@@ -3,7 +3,6 @@ import 'dart:ui' show Image;
 
 import 'package:flame/components.dart';
 import 'package:flame/flame.dart';
-import 'package:flame/sprite.dart';
 import 'package:flutter/services.dart' show rootBundle;
 
 /// A sprite sheet whose cells are addressable by logical name.
@@ -36,7 +35,8 @@ class IndexedSpriteSheet {
       // A Sprite needs an Image; callers must null-check [image] first.
       throw StateError('IndexedSpriteSheet.sprite() called without an image');
     }
-    return Sprite(img, srcPosition: src, srcSize: Vector2.all(cellSize.toDouble()));
+    return Sprite(img,
+        srcPosition: src, srcSize: Vector2.all(cellSize.toDouble()));
   }
 }
 
@@ -72,21 +72,51 @@ class AssetManifest {
 
   // ---- Hardcoded fallback orders (match the asset contract) ----
   static const List<String> tileOrder = [
-    'floor_a', 'floor_b', 'wall', 'counter', 'cutting_board', 'stove',
-    'sink', 'crate_tomato', 'crate_patty', 'crate_bun', 'plate_stack',
-    'serving_window', 'trash_bin', 'fire',
+    'floor_a',
+    'floor_b',
+    'wall',
+    'counter',
+    'cutting_board',
+    'stove',
+    'sink',
+    'crate_tomato',
+    'crate_patty',
+    'crate_bun',
+    'plate_stack',
+    'serving_window',
+    'trash_bin',
+    'fire',
   ];
   static const List<String> itemOrder = [
-    'tomato_raw', 'tomato_chopped', 'patty_raw', 'patty_cooked',
-    'patty_burnt', 'bun', 'plate_empty', 'plate_burger', 'plate_salad',
-    'plate_full', 'plate_dirty', 'key_icon',
+    'tomato_raw',
+    'tomato_chopped',
+    'patty_raw',
+    'patty_cooked',
+    'patty_burnt',
+    'bun',
+    'plate_empty',
+    'plate_burger',
+    'plate_salad',
+    'plate_full',
+    'plate_dirty',
+    'key_icon',
   ];
   static const List<String> iconOrder = [
-    'coin', 'star', 'timer', 'flame', 'heart',
+    'coin',
+    'star',
+    'timer',
+    'flame',
+    'heart',
   ];
   static const List<String> characterRows = [
-    'idle_down', 'idle_left', 'idle_right', 'idle_up',
-    'walk_down', 'walk_left', 'walk_right', 'walk_up',
+    'idle_down',
+    'idle_left',
+    'idle_right',
+    'idle_up',
+    'walk_down',
+    'walk_left',
+    'walk_right',
+    'walk_up',
   ];
   static const int characterCell = 48;
   static const int characterFramesPerRow = 4;
@@ -136,7 +166,8 @@ class AssetManifest {
     }
     if (rects.isEmpty) {
       // Fallback: declaration order laid out left-to-right, top-to-bottom.
-      final width = image?.width.toInt() ?? (fallbackCell * fallbackOrder.length);
+      final width =
+          image?.width.toInt() ?? (fallbackCell * fallbackOrder.length);
       final columns = width ~/ cell > 0 ? width ~/ cell : 1;
       for (var i = 0; i < fallbackOrder.length; i++) {
         rects[fallbackOrder[i]] = Vector2(

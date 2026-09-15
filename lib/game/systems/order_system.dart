@@ -12,7 +12,7 @@ import '../recipes.dart';
 /// Difficulty ramp: spawn interval lerps from the level's start value to its
 /// end value across the level duration. Boss levels double the order rate
 /// after [LevelDef.bossRushTime] seconds (GDD 4.7 rush event).
-class OrderSystem extends Component with HasGameRef<ChaosKitchenGame> {
+class OrderSystem extends Component with HasGameReference<ChaosKitchenGame> {
   OrderSystem();
 
   final List<Order> active = [];
@@ -27,11 +27,11 @@ class OrderSystem extends Component with HasGameRef<ChaosKitchenGame> {
   bool _rushAnnounced = false;
 
   double get _currentInterval {
-    final level = gameRef.level;
-    final t = (gameRef.elapsed / level.duration).clamp(0.0, 1.0);
+    final level = game.level;
+    final t = (game.elapsed / level.duration).clamp(0.0, 1.0);
     var interval = level.orderIntervalStart +
         (level.orderIntervalEnd - level.orderIntervalStart) * t;
-    if (level.isBoss && gameRef.elapsed >= level.bossRushTime) {
+    if (level.isBoss && game.elapsed >= level.bossRushTime) {
       interval /= 2;
     }
     return interval;
@@ -40,15 +40,13 @@ class OrderSystem extends Component with HasGameRef<ChaosKitchenGame> {
   @override
   void update(double dt) {
     super.update(dt);
-    if (gameRef.finished) return;
+    if (game.finished) return;
 
-    final level = gameRef.level;
+    final level = game.level;
 
-    if (level.isBoss &&
-        !_rushAnnounced &&
-        gameRef.elapsed >= level.bossRushTime) {
+    if (level.isBoss && !_rushAnnounced && game.elapsed >= level.bossRushTime) {
       _rushAnnounced = true;
-      gameRef.showMessage('RUSH HOUR!');
+      game.showMessage('RUSH HOUR!');
     }
 
     // Spawn.
@@ -66,15 +64,14 @@ class OrderSystem extends Component with HasGameRef<ChaosKitchenGame> {
       o.timeLeft -= dt;
       if (o.timeLeft <= 0) {
         active.removeAt(i);
-        gameRef.scoring.fail(timeoutPenalty);
-        gameRef.showMessage('Order missed! -$timeoutPenalty');
+        game.scoring.fail(timeoutPenalty);
+        game.showMessage('Order missed! -$timeoutPenalty');
       }
     }
   }
 
   Recipe _pickRecipe() {
-    final pool =
-        gameRef.level.orderPool.map(Recipes.byId).toList(growable: false);
+    final pool = game.level.orderPool.map(Recipes.byId).toList(growable: false);
     var total = 0;
     for (final r in pool) {
       total += r.weight;

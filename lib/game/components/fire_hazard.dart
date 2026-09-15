@@ -13,7 +13,7 @@ import '../level/grid.dart';
 /// tile has a chance to ignite flammable neighbours (BFS-style frontier
 /// expansion). Burning tiles block movement. Players extinguish a fire by
 /// standing next to it and holding the interact key for 1 second.
-class FireHazard extends Component with HasGameRef<ChaosKitchenGame> {
+class FireHazard extends Component with HasGameReference<ChaosKitchenGame> {
   FireHazard();
 
   /// Grid indices currently burning.
@@ -32,7 +32,7 @@ class FireHazard extends Component with HasGameRef<ChaosKitchenGame> {
   static const double spreadChance = 0.30;
   static const double extinguishTime = 1.0;
 
-  bool isBurning(int x, int y) => burning.contains(gameRef.grid.index(x, y));
+  bool isBurning(int x, int y) => burning.contains(game.grid.index(x, y));
 
   double extinguishFraction(int idx) =>
       (_extinguishProgress[idx] ?? 0) / extinguishTime;
@@ -40,7 +40,7 @@ class FireHazard extends Component with HasGameRef<ChaosKitchenGame> {
   @override
   void update(double dt) {
     super.update(dt);
-    final game = gameRef;
+    final game = this.game;
     if (game.finished ||
         !game.level.fireEnabled ||
         game.elapsed < game.level.fireStartTime) {
@@ -61,7 +61,7 @@ class FireHazard extends Component with HasGameRef<ChaosKitchenGame> {
   }
 
   void _igniteRandom() {
-    final grid = gameRef.grid;
+    final grid = game.grid;
     final candidates = <int>[];
     for (var y = 0; y < grid.rows; y++) {
       for (var x = 0; x < grid.cols; x++) {
@@ -74,11 +74,11 @@ class FireHazard extends Component with HasGameRef<ChaosKitchenGame> {
     if (candidates.isEmpty) return;
     final idx = candidates[_rng.nextInt(candidates.length)];
     burning.add(idx);
-    gameRef.showMessage('Fire!');
+    game.showMessage('Fire!');
   }
 
   void _spread() {
-    final grid = gameRef.grid;
+    final grid = game.grid;
     final newFires = <int>[];
     // BFS frontier: current burning tiles expand outward one ring per tick.
     final queue = List<int>.of(burning);
@@ -131,7 +131,7 @@ class FireHazard extends Component with HasGameRef<ChaosKitchenGame> {
 
 /// Renders fire tiles + extinguish progress rings.
 class FireRenderer extends PositionComponent
-    with HasGameRef<ChaosKitchenGame> {
+    with HasGameReference<ChaosKitchenGame> {
   FireRenderer();
 
   static final Paint _firePaint = Paint()..color = const Color(0xFFE65100);
@@ -146,7 +146,7 @@ class FireRenderer extends PositionComponent
   @override
   void render(Canvas canvas) {
     super.render(canvas);
-    final game = gameRef;
+    final game = this.game;
     final grid = game.grid;
     final sheet = game.manifest.tiles;
     const ts = Grid.tileSize;

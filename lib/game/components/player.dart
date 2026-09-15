@@ -48,7 +48,7 @@ class ControlScheme {
 /// A chef. Pure presentation + state; movement, collision and interaction
 /// are resolved by [ChaosKitchenGame] so all logic lives in one place.
 class Player extends SpriteAnimationComponent
-    with HasGameRef<ChaosKitchenGame> {
+    with HasGameReference<ChaosKitchenGame> {
   Player({
     required this.playerIndex,
     required this.controls,
@@ -73,7 +73,7 @@ class Player extends SpriteAnimationComponent
     await super.onLoad();
     size = Vector2.all(48);
     anchor = Anchor.center;
-    final sheet = gameRef.manifest.characters[chefId];
+    final sheet = game.manifest.characters[chefId];
     final anims = sheet?.animations;
     if (anims != null && anims.isNotEmpty) {
       animation = anims[_animName] ?? anims.values.first;
@@ -108,11 +108,10 @@ class Player extends SpriteAnimationComponent
   @override
   void update(double dt) {
     super.update(dt);
-    final name =
-        (moving ? 'walk_' : 'idle_') + _directionSuffix();
+    final name = (moving ? 'walk_' : 'idle_') + _directionSuffix();
     if (name != _animName) {
       _animName = name;
-      final anims = gameRef.manifest.characters[chefId]?.animations;
+      final anims = game.manifest.characters[chefId]?.animations;
       final next = anims?[name];
       if (next != null) animation = next;
     }
@@ -143,7 +142,7 @@ class Player extends SpriteAnimationComponent
     // Held item floats above the chef's head.
     final heldItem = held;
     if (heldItem != null) {
-      final sheet = gameRef.manifest.items;
+      final sheet = game.manifest.items;
       final topLeft = Vector2(size.x / 2 - 12, -18);
       if (sheet.image != null) {
         sheet
