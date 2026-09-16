@@ -4,6 +4,27 @@ import '../game/level/level_def.dart';
 import 'game_screen.dart';
 import 'pixel_ui.dart';
 
+String levelArtAsset(LevelDef level) {
+  switch (level.id) {
+    case '1-1':
+      return 'assets/images/ui/generated/levels/world1_1_first_shift.png';
+    case '1-2':
+      return 'assets/images/ui/generated/levels/world1_2_lunch_rush.png';
+    case '1-3':
+      return 'assets/images/ui/generated/levels/world1_3_hot_kitchen.png';
+    case '1-4':
+      return 'assets/images/ui/generated/levels/world1_4_double_shift.png';
+    case '1-5':
+      return 'assets/images/ui/generated/levels/world1_5_dishes_kitchen.png';
+    case '1-6':
+      return 'assets/images/ui/generated/levels/world1_6_cafe_service.png';
+    case '1-Boss':
+      return 'assets/images/ui/generated/levels/world1_boss_dinner_inferno.png';
+    default:
+      return 'assets/images/ui/generated/levels/world1_1_first_shift.png';
+  }
+}
+
 /// In-memory progression (stars per level + unlock count).
 class Progress {
   static final Map<String, int> stars = {};
@@ -586,6 +607,19 @@ class _LevelCardState extends State<_LevelCard> {
               ),
               child: Stack(
                 children: [
+                  Positioned(
+                    top: -2,
+                    right: -6,
+                    width: widget.level.isBoss ? 124 : 116,
+                    height: 84,
+                    child: IgnorePointer(
+                      child: _FloatingLevelArt(
+                        key: ValueKey('level-art-${widget.level.id}'),
+                        asset: levelArtAsset(widget.level),
+                        opacity: locked ? 0.3 : 0.96,
+                      ),
+                    ),
+                  ),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -615,25 +649,37 @@ class _LevelCardState extends State<_LevelCard> {
                         ],
                       ),
                       const SizedBox(height: 10),
-                      Text(
-                        widget.level.name,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: KitchenPalette.cream,
-                          fontFamily: 'monospace',
-                          fontSize: 13,
-                          fontWeight: FontWeight.w900,
+                      Padding(
+                        padding: EdgeInsets.only(
+                          right: widget.level.isBoss ? 0 : 76,
+                        ),
+                        child: Text(
+                          widget.level.name,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: KitchenPalette.cream,
+                            fontFamily: 'monospace',
+                            fontSize: 13,
+                            fontWeight: FontWeight.w900,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 8),
-                      Text(
-                        '${widget.level.duration.ceil()} SEC  /  ${widget.level.tileset.toUpperCase()}',
-                        style: const TextStyle(
-                          color: KitchenPalette.smoke,
-                          fontFamily: 'monospace',
-                          fontSize: 9,
-                          fontWeight: FontWeight.w700,
+                      Padding(
+                        padding: EdgeInsets.only(
+                          right: widget.level.isBoss ? 0 : 76,
+                        ),
+                        child: Text(
+                          '${widget.level.duration.ceil()} SEC  /  ${widget.level.tileset.toUpperCase()}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: KitchenPalette.smoke,
+                            fontFamily: 'monospace',
+                            fontSize: 9,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
                       const Spacer(),
@@ -710,5 +756,80 @@ class _LevelCardState extends State<_LevelCard> {
     );
 
     return Opacity(opacity: locked ? 0.72 : 1, child: child);
+  }
+}
+
+class _FloatingLevelArt extends StatefulWidget {
+  const _FloatingLevelArt({super.key, required this.asset, this.opacity = 1});
+
+  final String asset;
+  final double opacity;
+
+  @override
+  State<_FloatingLevelArt> createState() => _FloatingLevelArtState();
+}
+
+class _FloatingLevelArtState extends State<_FloatingLevelArt>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  late final Animation<double> _offset;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 2200),
+    );
+    _offset = TweenSequence<double>([
+      TweenSequenceItem(
+        tween: Tween<double>(begin: 0, end: -3),
+        weight: 0.5,
+      ),
+      TweenSequenceItem(
+        tween: Tween<double>(begin: -3, end: 0),
+        weight: 0.5,
+      ),
+    ]).animate(
+      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
+    );
+    _controller.forward();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final reducedMotion =
+        MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    if (reducedMotion) {
+      _controller.stop();
+    } else if (_controller.status == AnimationStatus.dismissed) {
+      _controller.forward();
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _offset,
+      builder: (context, child) => Transform.translate(
+        offset: Offset(0, _offset.value),
+        child: child,
+      ),
+      child: Opacity(
+        opacity: widget.opacity,
+        child: Image.asset(
+          widget.asset,
+          fit: BoxFit.contain,
+          filterQuality: FilterQuality.none,
+        ),
+      ),
+    );
   }
 }

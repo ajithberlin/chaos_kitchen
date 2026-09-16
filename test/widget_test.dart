@@ -10,6 +10,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:chaos_kitchen/main.dart';
+import 'package:chaos_kitchen/game/level/level_def.dart';
 import 'package:chaos_kitchen/ui/hud.dart';
 import 'package:chaos_kitchen/ui/level_select.dart';
 import 'package:chaos_kitchen/ui/multiplayer/multiplayer_menu.dart';
@@ -93,6 +94,21 @@ void main() {
       findsNothing,
     );
     expect(find.byKey(const ValueKey('level-select-sticker')), findsOneWidget);
+  });
+
+  test('maps every World 1 shift to dedicated kitchen artwork', () {
+    expect(
+      Levels.world1.map(levelArtAsset).toList(),
+      const [
+        'assets/images/ui/generated/levels/world1_1_first_shift.png',
+        'assets/images/ui/generated/levels/world1_2_lunch_rush.png',
+        'assets/images/ui/generated/levels/world1_3_hot_kitchen.png',
+        'assets/images/ui/generated/levels/world1_4_double_shift.png',
+        'assets/images/ui/generated/levels/world1_5_dishes_kitchen.png',
+        'assets/images/ui/generated/levels/world1_6_cafe_service.png',
+        'assets/images/ui/generated/levels/world1_boss_dinner_inferno.png',
+      ],
+    );
   });
 
   testWidgets('shows the game hud as readable service telemetry',

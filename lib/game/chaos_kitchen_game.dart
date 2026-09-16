@@ -47,14 +47,16 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
     required this.level,
     required this.playerCount,
     required this.onFinished,
+    AudioManager? audioManager,
     this.network,
     this.roster = const <LobbyPlayer>[],
     this.localPlayerId = 0,
-  });
+  }) : audioManager = audioManager ?? AudioManager.instance;
 
   final LevelDef level;
   final int playerCount;
   final void Function(GameResult result) onFinished;
+  final AudioManager audioManager;
 
   /// Non-null in multiplayer: host or client bridge to the room.
   final NetworkBridge? network;
@@ -157,7 +159,13 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
     world.add(_cameraTarget);
     _setupCamera();
 
-    unawaited(AudioManager.instance.playBgm(AudioManager.bgmLevel));
+    unawaited(audioManager.playBgm(AudioManager.bgmLevel));
+  }
+
+  @override
+  void onRemove() {
+    unawaited(audioManager.stopBgm());
+    super.onRemove();
   }
 
   void _buildStationIndex() {
@@ -587,7 +595,7 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
 
   void _finish() {
     finished = true;
-    unawaited(AudioManager.instance.stopBgm());
+    unawaited(audioManager.stopBgm());
     AudioManager.instance.playSfx(AudioManager.sfxWin, volume: 1.0);
     final stars = level.starsFor(scoring.score);
     network?.reportFinished(score: scoring.score, stars: stars);
