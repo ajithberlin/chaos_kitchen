@@ -98,6 +98,15 @@ button plates, action buttons, order tickets, telemetry chips, a star badge,
 a level pin, and a fire badge. `components_v3/manifest.json` records the
 automatically extracted reusable regions.
 
+## ui/generated/nine_slice/
+
+`primary_button.png` and `secondary_button.png` are isolated button plates.
+Their 9-piece validation outputs live in `primary_button_parts_v3/` and
+`secondary_button_parts_v3/`; each has a zero-warning `manifest.json` with
+Flutter/Unity/Godot/Flame inset hints. Flutter renders the source plates with
+`Canvas.drawImageNine` so the corners and rivets never stretch into a second
+button.
+
 ## Extras
 - `validate_assets.py` — re-opens every PNG, checks RGBA mode, cell-multiple size,
   and scans for fully transparent (empty) cells; also regenerates checkerboard previews.

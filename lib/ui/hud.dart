@@ -244,7 +244,6 @@ class _MetricPanel extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           PixelFrame(fill: KitchenPalette.inkSoft, border: accent),
-          PixelSticker(source: PixelStickers.chip, size: Size(width, 62)),
           Padding(
             padding: const EdgeInsets.fromLTRB(14, 4, 12, 4),
             child: Column(
@@ -307,7 +306,6 @@ class _TimerPanel extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           PixelFrame(fill: KitchenPalette.inkSoft, border: accent),
-          const PixelSticker(source: PixelStickers.chip, size: Size(128, 62)),
           Padding(
             padding: const EdgeInsets.fromLTRB(14, 5, 14, 5),
             child: Column(
@@ -408,7 +406,6 @@ class _OrderCard extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            PixelFrame(fill: KitchenPalette.cream, border: accent),
             const PixelSticker(
                 source: PixelStickers.ticket, size: Size(154, 70)),
             Padding(

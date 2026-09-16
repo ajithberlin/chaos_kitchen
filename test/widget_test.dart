@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:chaos_kitchen/main.dart';
 import 'package:chaos_kitchen/ui/hud.dart';
 import 'package:chaos_kitchen/ui/level_select.dart';
+import 'package:chaos_kitchen/ui/pixel_ui.dart';
 import 'package:chaos_kitchen/ui/title_screen.dart';
 
 void main() {
@@ -35,6 +36,8 @@ void main() {
     expect(find.text('2 PLAYERS'), findsNothing);
     expect(find.text('MULTIPLAYER'), findsNothing);
     expect(find.byType(Scrollable), findsNothing);
+    expect(find.byType(PixelNineSlice), findsOneWidget);
+    expect(find.byType(PixelFrame), findsNothing);
     expect(find.bySemanticsLabel('Start solo shift'), findsOneWidget);
     semantics.dispose();
   });
@@ -76,6 +79,7 @@ void main() {
     expect(find.text('SCORE'), findsOneWidget);
     expect(find.text('TIME LEFT'), findsOneWidget);
     expect(find.text('FIRST SHIFT'), findsOneWidget);
+    expect(find.byType(PixelSticker), findsNothing);
   });
 
   testWidgets('starts the solo progression from the landing CTA',

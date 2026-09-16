@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 import 'game/systems/audio_manager.dart';
+import 'ui/loading_screen.dart';
 import 'ui/pixel_ui.dart';
-import 'ui/title_screen.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -34,7 +34,7 @@ class ChaosKitchenApp extends StatelessWidget {
               displayColor: KitchenPalette.cream,
             ),
       ),
-      home: const TitleScreen(),
+      home: const LoadingScreen(),
     );
   }
 }

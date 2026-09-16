@@ -54,7 +54,7 @@ sprint) with compact translucent USE / THROW / DASH buttons on the right.
 - **Levels**: World 1 with 1-1 .. 1-Boss, including the Dishes Kitchen level,
   ASCII-map defined layouts,
   per-level order pools, durations and 1/2/3-star thresholds (5.3).
-- **Flow**: Title (1P/2P) -> Level select -> Game -> Results (stars, score,
+- **Flow**: Logo boot -> solo title -> Level select -> Game -> Results (stars, score,
   retry / next level), via Flutter `Navigator` + `GameWidget` overlays.
 
 ## Tech notes (why the code looks the way it does)

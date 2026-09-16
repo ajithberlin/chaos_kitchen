@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:chaos_kitchen/game/chaos_kitchen_game.dart';
 import 'package:chaos_kitchen/game/level/level_def.dart';
+import 'package:chaos_kitchen/ui/pixel_ui.dart';
 import 'package:chaos_kitchen/ui/touch_controls.dart';
 
 void main() {
@@ -29,6 +30,8 @@ void main() {
     expect(find.bySemanticsLabel('Interact'), findsOneWidget);
     expect(find.bySemanticsLabel('Sprint'), findsOneWidget);
     expect(find.bySemanticsLabel('Throw'), findsOneWidget);
+    expect(find.byType(PixelFrame), findsNothing);
+    expect(find.byType(PixelSticker), findsNWidgets(3));
   });
 
   testWidgets('pushing the joystick moves the real player', (tester) async {

@@ -31,6 +31,81 @@ abstract final class PixelStickers {
   static const fire = Rect.fromLTWH(575, 780, 400, 380);
 }
 
+/// Isolated button plates prepared with the 9-slice splitter. The center
+/// slices keep the pixel corners and rivets crisp at every button size.
+abstract final class PixelNineSliceAssets {
+  static const primary =
+      'assets/images/ui/generated/nine_slice/primary_button.png';
+  static const secondary =
+      'assets/images/ui/generated/nine_slice/secondary_button.png';
+
+  static const primaryCenter = Rect.fromLTWH(68, 58, 441, 168);
+  static const secondaryCenter = Rect.fromLTWH(42, 38, 275, 141);
+}
+
+class PixelNineSlice extends StatelessWidget {
+  const PixelNineSlice({
+    super.key,
+    required this.asset,
+    required this.centerSlice,
+    required this.size,
+  });
+
+  final String asset;
+  final Rect centerSlice;
+  final Size size;
+
+  static final Map<String, Future<ui.Image>> _images = {};
+
+  static Future<ui.Image> _loadImage(String asset) async {
+    final data = await rootBundle.load(asset);
+    final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
+    final frame = await codec.getNextFrame();
+    return frame.image;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: size.width,
+      height: size.height,
+      child: FutureBuilder<ui.Image>(
+        future: _images.putIfAbsent(asset, () => _loadImage(asset)),
+        builder: (context, snapshot) {
+          if (!snapshot.hasData) return const SizedBox.shrink();
+          return CustomPaint(
+            painter: _NineSlicePainter(
+              image: snapshot.data!,
+              centerSlice: centerSlice,
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _NineSlicePainter extends CustomPainter {
+  const _NineSlicePainter({required this.image, required this.centerSlice});
+
+  final ui.Image image;
+  final Rect centerSlice;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawImageNine(
+      image,
+      centerSlice,
+      Offset.zero & size,
+      Paint()..filterQuality = FilterQuality.none,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_NineSlicePainter oldDelegate) =>
+      image != oldDelegate.image || centerSlice != oldDelegate.centerSlice;
+}
+
 class PixelFrame extends StatelessWidget {
   const PixelFrame({
     super.key,
@@ -257,12 +332,12 @@ class _PixelButtonState extends State<PixelButton> {
 
   @override
   Widget build(BuildContext context) {
-    final sticker =
-        widget.primary ? PixelStickers.primary : PixelStickers.secondary;
-    final fallbackFill =
-        widget.primary ? KitchenPalette.ember : KitchenPalette.inkRaised;
-    final fallbackBorder =
-        widget.primary ? KitchenPalette.butter : const Color(0xAAFFF1D0);
+    final buttonAsset = widget.primary
+        ? PixelNineSliceAssets.primary
+        : PixelNineSliceAssets.secondary;
+    final centerSlice = widget.primary
+        ? PixelNineSliceAssets.primaryCenter
+        : PixelNineSliceAssets.secondaryCenter;
 
     return Semantics(
       button: true,
@@ -329,16 +404,10 @@ class _PixelButtonState extends State<PixelButton> {
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
-                      PixelFrame(
-                        fill: fallbackFill,
-                        border: fallbackBorder,
-                        highlight: KitchenPalette.cream,
-                      ),
-                      Positioned.fill(
-                        child: PixelSticker(
-                          source: sticker,
-                          size: Size(widget.width, widget.height),
-                        ),
+                      PixelNineSlice(
+                        asset: buttonAsset,
+                        centerSlice: centerSlice,
+                        size: Size(widget.width, widget.height),
                       ),
                       Center(
                         child: Row(

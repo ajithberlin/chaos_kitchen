@@ -61,4 +61,6 @@ flutter:
     - assets/images/ui/
     - assets/images/ui/generated/
     - assets/images/ui/generated/components_v3/
+    - assets/images/ui/generated/nine_slice/primary_button.png
+    - assets/images/ui/generated/nine_slice/secondary_button.png
     - assets/audio/

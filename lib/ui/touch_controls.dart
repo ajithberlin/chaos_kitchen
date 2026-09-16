@@ -7,8 +7,8 @@ import '../game/components/player.dart';
 import 'pixel_ui.dart';
 import 'virtual_joystick.dart';
 
-/// Mobile controls for Player 1: an analog joystick on the left and a small,
-/// translucent cluster of action buttons on the right. Buttons stay pressed
+/// Mobile controls for Player 1: an analog joystick on the left and a compact
+/// cluster of action stickers on the right. Buttons stay pressed
 /// while the finger is down so held interactions (chop / wash / extinguish)
 /// keep working.
 class TouchControls extends StatefulWidget {
@@ -92,11 +92,6 @@ class _TouchControlsState extends State<TouchControls> {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                PixelFrame(
-                  fill: active ? KitchenPalette.butter : KitchenPalette.inkSoft,
-                  border: active ? KitchenPalette.cream : KitchenPalette.ember,
-                  radius: size / 2,
-                ),
                 PixelSticker(
                     source: PixelStickers.action, size: Size.square(size)),
                 Column(
@@ -104,8 +99,14 @@ class _TouchControlsState extends State<TouchControls> {
                   children: [
                     Icon(
                       icon,
-                      size: size * 0.42,
+                      size: size * 0.28,
                       color: active ? KitchenPalette.ink : KitchenPalette.cream,
+                      shadows: const [
+                        Shadow(
+                          color: KitchenPalette.ink,
+                          offset: Offset(1, 1),
+                        ),
+                      ],
                     ),
                     Text(
                       label,
@@ -113,9 +114,15 @@ class _TouchControlsState extends State<TouchControls> {
                         color:
                             active ? KitchenPalette.ink : KitchenPalette.cream,
                         fontFamily: 'monospace',
-                        fontSize: 8,
+                        fontSize: size >= 70 ? 10 : 9,
                         fontWeight: FontWeight.w900,
-                        letterSpacing: 0.4,
+                        letterSpacing: 0.2,
+                        shadows: const [
+                          Shadow(
+                            color: KitchenPalette.ink,
+                            offset: Offset(1, 1),
+                          ),
+                        ],
                       ),
                     ),
                   ],
@@ -150,7 +157,7 @@ class _TouchControlsState extends State<TouchControls> {
                   icon: Icons.speed,
                   label: 'DASH',
                   semanticLabel: 'Sprint',
-                  size: 46,
+                  size: 62,
                 ),
                 const SizedBox(width: 10),
                 _actionButton(
@@ -158,7 +165,7 @@ class _TouchControlsState extends State<TouchControls> {
                   icon: Icons.front_hand,
                   label: 'THROW',
                   semanticLabel: 'Throw',
-                  size: 52,
+                  size: 70,
                 ),
                 const SizedBox(width: 10),
                 _actionButton(
@@ -166,7 +173,7 @@ class _TouchControlsState extends State<TouchControls> {
                   icon: Icons.pan_tool_alt,
                   label: 'USE',
                   semanticLabel: 'Interact',
-                  size: 62,
+                  size: 78,
                 ),
               ],
             ),
