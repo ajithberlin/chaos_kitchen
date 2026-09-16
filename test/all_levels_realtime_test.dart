@@ -85,16 +85,6 @@ Future<void> _runShift(
     await bot.flush(tester);
     game.update(_dt);
 
-    if ((level.id == '1-5' || level.id == '1-6') && frame % 60 == 0) {
-      final first = bot._queue.isEmpty ? null : bot._queue.first;
-      print('DISH DEBUG ${level.id} t=${game.elapsed.toStringAsFixed(1)} '
-          'pos=${game.players.first.gridPos} px=${game.players.first.position} '
-          'moving=${game.players.first.moving} held=${game.players.first.held?.kind} '
-          'down=${bot._down} desired=${bot._desired} '
-          'queue=${bot._queue.map((a) => a.runtimeType).toList()} '
-          'target=${first is _Move ? first.target : null}');
-    }
-
     if (game.orders.active.isNotEmpty) sawOrder = true;
     if (game.fire.burning.isNotEmpty) sawFire = true;
     if (game.scoring.combo > 0) sawPerfectServe = true;

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../game/systems/audio_manager.dart';
 import 'level_select.dart';
+import 'multiplayer/multiplayer_menu.dart';
 import 'pixel_ui.dart';
 
 /// Landing screen for the solo-first Chaos Kitchen experience.
@@ -84,7 +85,7 @@ class _LandingContent extends StatelessWidget {
     final compact = availableWidth < 820;
     final horizontalPadding = compact ? 18.0 : 54.0;
     final composition = compact
-        ? const SizedBox(width: 460, height: 620, child: _CompactLanding())
+        ? const SizedBox(width: 460, height: 680, child: _CompactLanding())
         : const SizedBox(width: 1120, height: 560, child: _WideLanding());
 
     return Padding(
@@ -119,17 +120,31 @@ class _WideLanding extends StatelessWidget {
       children: [
         const _TopRail(),
         const Spacer(),
-        const _Logo(width: 430),
+        const _Logo(width: 330),
         const SizedBox(height: 22),
         const _CampaignLabel(),
         const SizedBox(height: 10),
-        PixelButton(
-          label: 'START SHIFT',
-          semanticLabel: 'Start solo shift',
-          icon: Icons.play_arrow_rounded,
-          width: 360,
-          height: 92,
-          onPressed: () => _startSoloShift(context),
+        Row(
+          children: [
+            PixelButton(
+              label: 'START SHIFT',
+              semanticLabel: 'Start solo shift',
+              icon: Icons.play_arrow_rounded,
+              width: 280,
+              height: 76,
+              onPressed: () => _startSoloShift(context),
+            ),
+            const SizedBox(width: 14),
+            PixelButton(
+              label: 'MULTIPLAYER',
+              semanticLabel: 'Open multiplayer menu',
+              icon: Icons.groups_rounded,
+              primary: false,
+              width: 280,
+              height: 76,
+              onPressed: () => _openMultiplayer(context),
+            ),
+          ],
         ),
         const SizedBox(height: 18),
         const Text(
@@ -159,18 +174,30 @@ class _CompactLanding extends StatelessWidget {
       children: [
         const _TopRail(),
         const Spacer(),
-        const Center(child: _Logo(width: 350)),
-        const SizedBox(height: 24),
+        const Center(child: _Logo(width: 270)),
+        const SizedBox(height: 18),
         const Center(child: _CampaignLabel()),
-        const SizedBox(height: 10),
+        const SizedBox(height: 8),
         Center(
           child: PixelButton(
             label: 'START SHIFT',
             semanticLabel: 'Start solo shift',
             icon: Icons.play_arrow_rounded,
             width: 350,
-            height: 88,
+            height: 70,
             onPressed: () => _startSoloShift(context),
+          ),
+        ),
+        const SizedBox(height: 10),
+        Center(
+          child: PixelButton(
+            label: 'MULTIPLAYER',
+            semanticLabel: 'Open multiplayer menu',
+            icon: Icons.groups_rounded,
+            primary: false,
+            width: 350,
+            height: 70,
+            onPressed: () => _openMultiplayer(context),
           ),
         ),
         const Spacer(),
@@ -184,6 +211,14 @@ void _startSoloShift(BuildContext context) {
   Navigator.of(context).push(
     MaterialPageRoute<void>(
       builder: (_) => const LevelSelectScreen(playerCount: 1),
+    ),
+  );
+}
+
+void _openMultiplayer(BuildContext context) {
+  Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => const MultiplayerMenuScreen(),
     ),
   );
 }

@@ -33,7 +33,8 @@ class LevelSelectScreen extends StatelessWidget {
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
-            final compact = constraints.maxWidth < 900;
+            final compact =
+                constraints.maxWidth < 900 || constraints.maxHeight < 560;
             return Padding(
               padding: EdgeInsets.fromLTRB(
                 compact ? 18 : 42,
@@ -48,21 +49,28 @@ class LevelSelectScreen extends StatelessWidget {
                   const SizedBox(height: 22),
                   Expanded(
                     child: compact
-                        ? Column(
+                        ? ListView(
+                            padding: const EdgeInsets.only(bottom: 8),
                             children: [
                               const _WorldSummary(compact: true),
                               const SizedBox(height: 18),
-                              Expanded(
-                                  child: _LevelGrid(
-                                      levels: levels,
-                                      playerCount: playerCount)),
+                              _LevelGrid(
+                                levels: levels,
+                                playerCount: playerCount,
+                                shrinkWrap: true,
+                                physics: const NeverScrollableScrollPhysics(),
+                              ),
                             ],
                           )
                         : Row(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               const SizedBox(
-                                  width: 260, child: _WorldSummary()),
+                                width: 260,
+                                child: SingleChildScrollView(
+                                  child: _WorldSummary(),
+                                ),
+                              ),
                               const SizedBox(width: 26),
                               Expanded(
                                   child: _LevelGrid(
@@ -290,15 +298,24 @@ class _PlayerCountBadge extends StatelessWidget {
 }
 
 class _LevelGrid extends StatelessWidget {
-  const _LevelGrid({required this.levels, required this.playerCount});
+  const _LevelGrid({
+    required this.levels,
+    required this.playerCount,
+    this.shrinkWrap = false,
+    this.physics,
+  });
 
   final List<LevelDef> levels;
   final int playerCount;
+  final bool shrinkWrap;
+  final ScrollPhysics? physics;
 
   @override
   Widget build(BuildContext context) {
     return GridView.builder(
       padding: const EdgeInsets.only(right: 4, bottom: 8),
+      shrinkWrap: shrinkWrap,
+      physics: physics,
       gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
         maxCrossAxisExtent: 230,
         mainAxisExtent: 174,

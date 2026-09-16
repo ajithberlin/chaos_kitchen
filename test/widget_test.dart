@@ -5,17 +5,28 @@
 // gestures. You can also use WidgetTester to find child widgets in the widget
 // tree, read text, and verify that the values of widget properties are correct.
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:chaos_kitchen/main.dart';
 import 'package:chaos_kitchen/ui/hud.dart';
 import 'package:chaos_kitchen/ui/level_select.dart';
+import 'package:chaos_kitchen/ui/multiplayer/multiplayer_menu.dart';
 import 'package:chaos_kitchen/ui/pixel_ui.dart';
 import 'package:chaos_kitchen/ui/title_screen.dart';
 
 void main() {
+  test('configures landscape-only device orientation', () {
+    expect(
+      kLandscapeOrientations,
+      const [
+        DeviceOrientation.landscapeLeft,
+        DeviceOrientation.landscapeRight,
+      ],
+    );
+  });
+
   testWidgets('opens on a logo loading screen before the title screen',
       (WidgetTester tester) async {
     await tester.pumpWidget(const ChaosKitchenApp());
@@ -34,9 +45,9 @@ void main() {
     expect(find.text('SOLO CAMPAIGN'), findsOneWidget);
     expect(find.text('START SHIFT'), findsOneWidget);
     expect(find.text('2 PLAYERS'), findsNothing);
-    expect(find.text('MULTIPLAYER'), findsNothing);
+    expect(find.text('MULTIPLAYER'), findsOneWidget);
     expect(find.byType(Scrollable), findsNothing);
-    expect(find.byType(PixelNineSlice), findsOneWidget);
+    expect(find.byType(PixelNineSlice), findsNWidgets(2));
     expect(find.byType(PixelFrame), findsNothing);
     expect(find.bySemanticsLabel('Start solo shift'), findsOneWidget);
     semantics.dispose();
@@ -82,6 +93,40 @@ void main() {
     expect(find.byType(PixelSticker), findsNothing);
   });
 
+  testWidgets('keeps order ticket text inside the paper area',
+      (WidgetTester tester) async {
+    final state = ValueNotifier<HudState>(
+      const HudState(
+        score: 0,
+        combo: 0,
+        multiplier: 1,
+        timeLeft: 120,
+        duration: 150,
+        orders: [
+          OrderView(
+            label: 'Burger',
+            icons: ['plate_empty', 'bun'],
+            fraction: 0.8,
+          ),
+        ],
+        message: '',
+        levelName: 'First Shift',
+      ),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(body: KitchenHud(state: state)),
+      ),
+    );
+    await tester.pump();
+
+    final ticketLeft = tester.getTopLeft(find.byType(PixelSticker)).dx;
+    final labelLeft = tester.getTopLeft(find.text('Burger')).dx;
+
+    expect(labelLeft - ticketLeft, greaterThanOrEqualTo(32));
+  });
+
   testWidgets('starts the solo progression from the landing CTA',
       (WidgetTester tester) async {
     await tester.pumpWidget(const MaterialApp(home: TitleScreen()));
@@ -91,5 +136,62 @@ void main() {
 
     expect(find.text('SERVICE BOARD'), findsOneWidget);
     expect(find.text('First Shift'), findsOneWidget);
+  });
+
+  testWidgets('opens the multiplayer menu from the landing CTA',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const MaterialApp(home: TitleScreen()));
+
+    await tester.tap(find.text('MULTIPLAYER'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(MultiplayerMenuScreen), findsOneWidget);
+  });
+
+  testWidgets('title screen has no render overflow at desktop viewport',
+      (WidgetTester tester) async {
+    await tester.binding.setSurfaceSize(const Size(1434, 660));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(const MaterialApp(home: TitleScreen()));
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('level select has no render overflow at desktop viewport',
+      (WidgetTester tester) async {
+    await tester.binding.setSurfaceSize(const Size(956, 440));
+
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    Progress.stars.clear();
+    Progress.unlocked = 1;
+
+    await tester.pumpWidget(
+      const MaterialApp(home: LevelSelectScreen(playerCount: 1)),
+    );
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('keeps the Dishes Kitchen card reachable on a short board',
+      (WidgetTester tester) async {
+    await tester.binding.setSurfaceSize(const Size(956, 440));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    Progress.stars.clear();
+    Progress.unlocked = 1;
+
+    await tester.pumpWidget(
+      const MaterialApp(home: LevelSelectScreen(playerCount: 1)),
+    );
+    await tester.pump();
+
+    await tester.scrollUntilVisible(
+      find.text('Dishes Kitchen'),
+      240,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Dishes Kitchen'), findsOneWidget);
   });
 }

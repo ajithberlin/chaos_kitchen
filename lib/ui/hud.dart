@@ -409,7 +409,7 @@ class _OrderCard extends StatelessWidget {
             const PixelSticker(
                 source: PixelStickers.ticket, size: Size(154, 70)),
             Padding(
-              padding: const EdgeInsets.fromLTRB(14, 10, 10, 8),
+              padding: const EdgeInsets.fromLTRB(38, 10, 10, 8),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

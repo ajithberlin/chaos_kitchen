@@ -5,8 +5,8 @@
     "display": "standalone",
     "background_color": "#F47A2A",
     "theme_color": "#F47A2A",
-    "description": "A new Flutter project.",
-    "orientation": "portrait-primary",
+    "description": "Cooking Game",
+    "orientation": "landscape",
     "prefer_related_applications": false,
     "icons": [
         {
