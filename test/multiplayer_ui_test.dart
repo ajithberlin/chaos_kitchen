@@ -26,7 +26,8 @@ LobbyPlayer _player(
 
 void main() {
   group('PlayerSlotGrid', () {
-    testWidgets('renders six seats with OPEN for the empty ones', (tester) async {
+    testWidgets('renders six seats with OPEN for the empty ones',
+        (tester) async {
       await tester.pumpWidget(_wrap(PlayerSlotGrid(
         players: [_player(0, 'Boss', isHost: true)],
         localPlayerId: 0,
@@ -135,6 +136,23 @@ void main() {
       expect(find.text('HOST GAME'), findsOneWidget);
       expect(find.text('JOIN GAME'), findsOneWidget);
       expect(find.textContaining('How it works'), findsOneWidget);
+    });
+
+    testWidgets('fills the viewport without a vertical page scroll',
+        (tester) async {
+      await tester.binding.setSurfaceSize(const Size(1434, 660));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      await tester.pumpWidget(const MaterialApp(home: MultiplayerMenuScreen()));
+      await tester.pump();
+
+      expect(
+        find.byWidgetPredicate(
+          (widget) => widget is Scrollable && widget.axis == Axis.vertical,
+        ),
+        findsNothing,
+      );
+      expect(find.byKey(const ValueKey('multiplayer-sticker')), findsOneWidget);
     });
 
     testWidgets('JOIN GAME opens the join screen', (tester) async {

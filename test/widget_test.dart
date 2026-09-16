@@ -68,6 +68,33 @@ void main() {
     expect(find.text('BEST RUN'), findsOneWidget);
   });
 
+  testWidgets('level select uses a horizontal shift rail without page scroll',
+      (WidgetTester tester) async {
+    await tester.binding.setSurfaceSize(const Size(956, 440));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    Progress.stars.clear();
+    Progress.unlocked = 1;
+
+    await tester.pumpWidget(
+      const MaterialApp(home: LevelSelectScreen(playerCount: 1)),
+    );
+    await tester.pump();
+
+    expect(
+      find.byWidgetPredicate(
+        (widget) => widget is Scrollable && widget.axis == Axis.horizontal,
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.byWidgetPredicate(
+        (widget) => widget is Scrollable && widget.axis == Axis.vertical,
+      ),
+      findsNothing,
+    );
+    expect(find.byKey(const ValueKey('level-select-sticker')), findsOneWidget);
+  });
+
   testWidgets('shows the game hud as readable service telemetry',
       (WidgetTester tester) async {
     final state = ValueNotifier<HudState>(

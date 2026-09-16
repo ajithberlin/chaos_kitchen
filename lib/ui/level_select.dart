@@ -20,6 +20,10 @@ class Progress {
 }
 
 /// World 1 progression board for local solo or couch co-op.
+///
+/// The board itself is fixed to the landscape viewport. Only the shift rail
+/// scrolls horizontally, which keeps the world summary and navigation in
+/// place while every level remains reachable.
 class LevelSelectScreen extends StatelessWidget {
   const LevelSelectScreen({super.key, required this.playerCount});
 
@@ -46,19 +50,23 @@ class LevelSelectScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   _header(context, compact),
-                  const SizedBox(height: 22),
+                  SizedBox(height: compact ? 14 : 22),
                   Expanded(
                     child: compact
-                        ? ListView(
-                            padding: const EdgeInsets.only(bottom: 8),
+                        ? Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              const _WorldSummary(compact: true),
-                              const SizedBox(height: 18),
-                              _LevelGrid(
-                                levels: levels,
-                                playerCount: playerCount,
-                                shrinkWrap: true,
-                                physics: const NeverScrollableScrollPhysics(),
+                              SizedBox(
+                                height: constraints.maxHeight < 500 ? 126 : 154,
+                                child: const _WorldSummary(compact: true),
+                              ),
+                              const SizedBox(height: 14),
+                              Expanded(
+                                child: _LevelRail(
+                                  levels: levels,
+                                  playerCount: playerCount,
+                                  compact: true,
+                                ),
                               ),
                             ],
                           )
@@ -66,16 +74,16 @@ class LevelSelectScreen extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               const SizedBox(
-                                width: 260,
-                                child: SingleChildScrollView(
-                                  child: _WorldSummary(),
+                                width: 292,
+                                child: _WorldSummary(),
+                              ),
+                              const SizedBox(width: 24),
+                              Expanded(
+                                child: _LevelRail(
+                                  levels: levels,
+                                  playerCount: playerCount,
                                 ),
                               ),
-                              const SizedBox(width: 26),
-                              Expanded(
-                                  child: _LevelGrid(
-                                      levels: levels,
-                                      playerCount: playerCount)),
                             ],
                           ),
                   ),
@@ -159,7 +167,126 @@ class _WorldSummary extends StatelessWidget {
     final earned =
         Progress.stars.values.fold<int>(0, (sum, value) => sum + value);
     final maxStars = Levels.world1.length * 3;
-    final content = Column(
+    return PixelPanel(
+      color: KitchenPalette.inkSoft,
+      borderColor: KitchenPalette.ember.withValues(alpha: 0.5),
+      padding: EdgeInsets.all(compact ? 14 : 18),
+      child: compact
+          ? _compactSummary(earned, maxStars)
+          : _wideSummary(earned, maxStars),
+    );
+  }
+
+  Widget _compactSummary(int earned, int maxStars) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Kitchen district',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: KitchenPalette.cream,
+                  fontFamily: 'monospace',
+                  fontSize: 14,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+              const SizedBox(height: 4),
+              const Text(
+                'The neighborhood is hungry. Build your streak one order at a time.',
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: KitchenPalette.smoke,
+                  fontFamily: 'monospace',
+                  fontSize: 9,
+                  height: 1.3,
+                ),
+              ),
+              const Spacer(),
+              Row(
+                children: [
+                  const Text(
+                    'STARS',
+                    style: TextStyle(
+                      color: KitchenPalette.butter,
+                      fontFamily: 'monospace',
+                      fontSize: 9,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 1.1,
+                    ),
+                  ),
+                  const Spacer(),
+                  Text(
+                    '$earned / $maxStars',
+                    style: const TextStyle(
+                      color: KitchenPalette.cream,
+                      fontFamily: 'monospace',
+                      fontSize: 10,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 5),
+              PixelMeter(
+                value: maxStars == 0 ? 0 : earned / maxStars,
+                color: KitchenPalette.butter,
+                height: 5,
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 12),
+        SizedBox(
+          width: 92,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Expanded(
+                child: Image.asset(
+                  'assets/images/ui/generated/chaos_kitchen_chef_sticker_v2.png',
+                  key: const ValueKey('level-select-sticker'),
+                  fit: BoxFit.contain,
+                  filterQuality: FilterQuality.none,
+                ),
+              ),
+              const SizedBox(height: 2),
+              const Text(
+                'BEST RUN',
+                style: TextStyle(
+                  color: KitchenPalette.mint,
+                  fontFamily: 'monospace',
+                  fontSize: 8,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 1,
+                ),
+              ),
+              Text(
+                '$earned stars earned',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: KitchenPalette.cream,
+                  fontFamily: 'monospace',
+                  fontSize: 8,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _wideSummary(int earned, int maxStars) {
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
@@ -176,22 +303,27 @@ class _WorldSummary extends StatelessWidget {
                 ),
               ),
             ),
-            PixelSticker(
-                source: PixelStickers.pin,
-                size: Size(compact ? 42 : 58, compact ? 56 : 75)),
+            Image.asset(
+              'assets/images/ui/generated/chaos_kitchen_chef_sticker_v2.png',
+              key: const ValueKey('level-select-sticker'),
+              width: 86,
+              height: 92,
+              fit: BoxFit.contain,
+              filterQuality: FilterQuality.none,
+            ),
           ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 2),
         const Text(
           'The first neighborhood is hungry. Build your streak one perfect order at a time.',
           style: TextStyle(
             color: KitchenPalette.smoke,
             fontFamily: 'monospace',
-            fontSize: 11,
-            height: 1.45,
+            fontSize: 10,
+            height: 1.4,
           ),
         ),
-        SizedBox(height: compact ? 16 : 28),
+        const SizedBox(height: 22),
         Row(
           children: [
             const Text(
@@ -218,8 +350,9 @@ class _WorldSummary extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         PixelMeter(
-            value: maxStars == 0 ? 0 : earned / maxStars,
-            color: KitchenPalette.butter),
+          value: maxStars == 0 ? 0 : earned / maxStars,
+          color: KitchenPalette.butter,
+        ),
         const SizedBox(height: 22),
         const Text(
           'BEST RUN',
@@ -231,26 +364,26 @@ class _WorldSummary extends StatelessWidget {
             letterSpacing: 1.2,
           ),
         ),
-        const SizedBox(height: 9),
+        const SizedBox(height: 8),
         Row(
           children: [
-            const PixelSticker(source: PixelStickers.star, size: Size(48, 48)),
+            const PixelSticker(source: PixelStickers.star, size: Size(44, 44)),
             const SizedBox(width: 8),
             Text(
               '$earned stars earned',
               style: const TextStyle(
                 color: KitchenPalette.cream,
                 fontFamily: 'monospace',
-                fontSize: 11,
+                fontSize: 10,
                 fontWeight: FontWeight.w800,
               ),
             ),
           ],
         ),
         const SizedBox(height: 22),
-        Text(
-          compact ? 'Choose a shift below' : 'Select a shift to clock in',
-          style: const TextStyle(
+        const Text(
+          'Select a shift to clock in',
+          style: TextStyle(
             color: KitchenPalette.smoke,
             fontFamily: 'monospace',
             fontSize: 10,
@@ -258,13 +391,6 @@ class _WorldSummary extends StatelessWidget {
           ),
         ),
       ],
-    );
-
-    return PixelPanel(
-      color: KitchenPalette.inkSoft,
-      borderColor: KitchenPalette.ember.withValues(alpha: 0.5),
-      padding: const EdgeInsets.all(18),
-      child: content,
     );
   }
 }
@@ -297,48 +423,105 @@ class _PlayerCountBadge extends StatelessWidget {
   }
 }
 
-class _LevelGrid extends StatelessWidget {
-  const _LevelGrid({
+class _LevelRail extends StatelessWidget {
+  const _LevelRail({
     required this.levels,
     required this.playerCount,
-    this.shrinkWrap = false,
-    this.physics,
+    this.compact = false,
   });
 
   final List<LevelDef> levels;
   final int playerCount;
-  final bool shrinkWrap;
-  final ScrollPhysics? physics;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
-    return GridView.builder(
-      padding: const EdgeInsets.only(right: 4, bottom: 8),
-      shrinkWrap: shrinkWrap,
-      physics: physics,
-      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-        maxCrossAxisExtent: 230,
-        mainAxisExtent: 174,
-        crossAxisSpacing: 14,
-        mainAxisSpacing: 14,
-      ),
-      itemCount: levels.length,
-      itemBuilder: (context, index) => _LevelCard(
-        level: levels[index],
-        index: index,
-        playerCount: playerCount,
-      ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final listHeight =
+            (constraints.maxHeight - 32).clamp(130.0, 240.0).toDouble();
+        final cardHeight = listHeight
+            .clamp(
+              compact ? 148.0 : 174.0,
+              compact ? 198.0 : 224.0,
+            )
+            .toDouble();
+        final verticalInset =
+            ((listHeight - cardHeight) / 2).clamp(0.0, 100.0).toDouble();
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                const Text(
+                  'SHIFTS',
+                  style: TextStyle(
+                    color: KitchenPalette.cream,
+                    fontFamily: 'monospace',
+                    fontSize: 11,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 1.6,
+                  ),
+                ),
+                const Spacer(),
+                Icon(
+                  Icons.swipe_rounded,
+                  color: KitchenPalette.smoke,
+                  size: compact ? 15 : 17,
+                ),
+                const SizedBox(width: 5),
+                Text(
+                  'DRAG TO EXPLORE',
+                  style: TextStyle(
+                    color: KitchenPalette.smoke,
+                    fontFamily: 'monospace',
+                    fontSize: compact ? 8 : 9,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.8,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Expanded(
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                padding:
+                    EdgeInsets.fromLTRB(2, verticalInset, 8, verticalInset),
+                itemCount: levels.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 14),
+                itemBuilder: (context, index) => SizedBox(
+                  width: compact ? 210 : 248,
+                  height: cardHeight,
+                  child: _LevelCard(
+                    level: levels[index],
+                    index: index,
+                    playerCount: playerCount,
+                    height: cardHeight,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }
 
 class _LevelCard extends StatefulWidget {
-  const _LevelCard(
-      {required this.level, required this.index, required this.playerCount});
+  const _LevelCard({
+    required this.level,
+    required this.index,
+    required this.playerCount,
+    required this.height,
+  });
 
   final LevelDef level;
   final int index;
   final int playerCount;
+  final double height;
 
   @override
   State<_LevelCard> createState() => _LevelCardState();
@@ -377,6 +560,7 @@ class _LevelCardState extends State<_LevelCard> {
             offset: Offset(0, _hovered && !locked ? -4 : 0),
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 130),
+              height: widget.height,
               padding: const EdgeInsets.fromLTRB(16, 15, 16, 13),
               decoration: BoxDecoration(
                 color: locked
