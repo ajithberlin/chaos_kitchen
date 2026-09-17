@@ -1,0 +1,59 @@
+{
+  "balanceVersion": "provisional-v1",
+  "difficulties": {
+    "easy": {
+      "targetMultiplier": 0.75,
+      "patienceMultiplier": 1.35,
+      "manualDurationMultiplier": 0.85,
+      "burnGraceMultiplier": 1.5,
+      "fireSpreadMultiplier": 1.5,
+      "rushRate": 1.15,
+      "intervalMultiplier": 1.25,
+      "wrongPenalty": 5,
+      "timeoutPenalty": 8,
+      "capOffset": -1,
+      "plateOffset": 1,
+      "weights": [
+        5,
+        3,
+        1
+      ]
+    },
+    "normal": {
+      "targetMultiplier": 1,
+      "patienceMultiplier": 1,
+      "manualDurationMultiplier": 1,
+      "burnGraceMultiplier": 1,
+      "fireSpreadMultiplier": 1,
+      "rushRate": 1.3,
+      "intervalMultiplier": 1,
+      "wrongPenalty": 10,
+      "timeoutPenalty": 15,
+      "capOffset": 0,
+      "plateOffset": 0,
+      "weights": [
+        3,
+        2,
+        1
+      ]
+    },
+    "hard": {
+      "targetMultiplier": 1.25,
+      "patienceMultiplier": 0.85,
+      "manualDurationMultiplier": 1,
+      "burnGraceMultiplier": 0.8,
+      "fireSpreadMultiplier": 0.85,
+      "rushRate": 1.5,
+      "intervalMultiplier": 0.85,
+      "wrongPenalty": 15,
+      "timeoutPenalty": 20,
+      "capOffset": 1,
+      "plateOffset": -1,
+      "weights": [
+        2,
+        3,
+        3
+      ]
+    }
+  }
+}

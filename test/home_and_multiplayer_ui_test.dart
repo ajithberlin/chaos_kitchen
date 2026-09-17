@@ -14,14 +14,14 @@ import 'package:chaos_kitchen/ui/multiplayer/multiplayer_menu.dart';
 import 'package:chaos_kitchen/ui/title_screen.dart';
 
 void main() {
-  setUp(() {
+  setUp(() async {
     // resetAllProgress() also unmutes the audio singleton, so mute after it.
-    ProfileSettingsService.instance.resetAllProgress();
+    await ProfileSettingsService.instance.resetAllProgress();
     AudioManager.instance.muted = true;
   });
 
   group('ProfileSettingsService', () {
-    test('default state and mutations work as expected', () {
+    test('default state and mutations work as expected', () async {
       final service = ProfileSettingsService.instance;
       expect(service.chefName, 'Chef Cookie');
       expect(service.avatar, ChefAvatar.cat);
@@ -35,11 +35,11 @@ void main() {
       service.setAvatar(ChefAvatar.dog);
       expect(service.avatar, ChefAvatar.dog);
 
-      service.addCoins(50);
+      await service.addCoins(50);
       expect(service.coins, 50);
 
-      service.addExperience(250);
-      expect(service.level, 3); // 275 total XP -> level 3
+      await service.addExperience(250);
+      expect(service.level, 3); // Increasing rank requirements: 100 + 125 XP.
       expect(service.chefTitle, 'Line Cook');
 
       service.setBgmVolume(0.3);
@@ -164,7 +164,9 @@ void main() {
       expect(find.text('MENU'), findsOneWidget);
     });
 
-    testWidgets('tapping SettingsButton opens SettingsDialog with touch controls on mobile', (tester) async {
+    testWidgets(
+        'tapping SettingsButton opens SettingsDialog with touch controls on mobile',
+        (tester) async {
       tester.view.physicalSize = const Size(1280, 800);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(() => tester.view.resetPhysicalSize());
@@ -190,7 +192,8 @@ void main() {
       expect(find.text('W A S D'), findsNothing);
     });
 
-    testWidgets('SettingsDialog shows keyboard controls on desktop platform', (tester) async {
+    testWidgets('SettingsDialog shows keyboard controls on desktop platform',
+        (tester) async {
       tester.view.physicalSize = const Size(1280, 800);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(() => tester.view.resetPhysicalSize());
@@ -243,7 +246,8 @@ void main() {
   });
 
   group('MultiplayerMenuScreen UI', () {
-    testWidgets('renders party entry, choice cards, chip, and kitten speech bubble without sticker',
+    testWidgets(
+        'renders party entry, choice cards, chip, and kitten speech bubble without sticker',
         (tester) async {
       tester.view.physicalSize = const Size(1280, 800);
       tester.view.devicePixelRatio = 1.0;
@@ -260,11 +264,13 @@ void main() {
       expect(find.text('CO-OP KITCHEN'), findsOneWidget);
       expect(find.text('PARTY ENTRY'), findsOneWidget);
       expect(find.text('PLAY WITH FRIENDS'), findsOneWidget);
-      expect(find.text('Up to 6 cooks in one kitchen, host included.'), findsOneWidget);
+      expect(find.text('Up to 6 cooks in one kitchen, host included.'),
+          findsOneWidget);
       expect(find.text('HOST GAME'), findsOneWidget);
       expect(find.text('JOIN GAME'), findsOneWidget);
       expect(find.text('How it works'), findsOneWidget);
-      expect(find.text('COOK  •  SERVE  •  HAVE FUN  •  TOGETHER'), findsOneWidget);
+      expect(find.text('COOK  •  SERVE  •  HAVE FUN  •  TOGETHER'),
+          findsOneWidget);
       expect(find.text('Good food\nis better\ntogether!'), findsOneWidget);
       expect(find.byType(PixelCharacterSprite), findsOneWidget);
 
@@ -302,7 +308,8 @@ void main() {
   });
 
   group('LevelSelectScreen UI', () {
-    testWidgets('renders top bar, district banner, shift rail, silhouettes, and ground trim',
+    testWidgets(
+        'renders top bar, district banner, shift rail, silhouettes, and ground trim',
         (tester) async {
       tester.view.physicalSize = const Size(1280, 800);
       tester.view.devicePixelRatio = 1.0;
@@ -328,7 +335,10 @@ void main() {
       // District Banner & Parchment
       // The active district appears in both the banner and world selector.
       expect(find.text('Kitchen district'), findsNWidgets(2));
-      expect(find.text('The neighborhood is hungry.\nBuild your streak one order at a time.'), findsOneWidget);
+      expect(
+          find.text(
+              'The neighborhood is hungry.\nBuild your streak one order at a time.'),
+          findsOneWidget);
       expect(find.text('COOK'), findsOneWidget);
       expect(find.text('SERVE'), findsOneWidget);
       expect(find.text('EXPLORE'), findsOneWidget);
@@ -341,7 +351,8 @@ void main() {
       // Unlocked First Shift Card (1-1) with Cat Chef Mascot badge
       expect(find.text('1-1'), findsOneWidget);
       expect(find.text('First Shift'), findsOneWidget);
-      expect(find.byKey(const ValueKey('level-select-sticker')), findsOneWidget);
+      expect(
+          find.byKey(const ValueKey('level-select-sticker')), findsOneWidget);
 
       // Locked Shift Cards
       expect(find.text('1-2'), findsOneWidget);

@@ -37,7 +37,8 @@ void main() {
       }
     });
 
-    testWidgets('renders success header, level name, score, thresholds, and 3 buttons',
+    testWidgets(
+        'renders success header, level name, score, thresholds, and 3 buttons',
         (tester) async {
       tester.view.physicalSize = const Size(1280, 800);
       tester.view.devicePixelRatio = 1.0;
@@ -59,11 +60,12 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Top bar
-      expect(find.text('CHAOS KITCHEN'), findsOneWidget);
-      expect(find.text('COOK • SERVE • TOGETHER'), findsOneWidget);
-      expect(find.text('WORLD 1'), findsOneWidget);
-      expect(find.text('KITCHEN DISTRICT'), findsOneWidget);
+      // Non-scrollable: no Scrollable widget in tree
+      expect(find.byType(Scrollable), findsNothing);
+
+      // Top bar removed
+      expect(find.text('CHAOS KITCHEN'), findsNothing);
+      expect(find.text('WORLD 1'), findsNothing);
 
       // Level designation
       expect(find.text('1-1 First Shift'), findsOneWidget);
@@ -78,9 +80,53 @@ void main() {
       expect(find.text('NEXT LEVEL'), findsOneWidget);
       expect(find.text('LEVEL SELECT'), findsOneWidget);
       expect(find.byType(PixelNineSliceButton), findsNWidgets(3));
+
+      // Buttons aligned on ONE horizontal line
+      final retryDy = tester.getTopLeft(find.text('RETRY')).dy;
+      final nextDy = tester.getTopLeft(find.text('NEXT LEVEL')).dy;
+      final selectDy = tester.getTopLeft(find.text('LEVEL SELECT')).dy;
+      expect((retryDy - nextDy).abs(), lessThan(4.0));
+      expect((retryDy - selectDy).abs(), lessThan(4.0));
     });
 
-    testWidgets('renders SHIFT OVER on failed shift with 0 stars and hides NEXT LEVEL',
+    testWidgets(
+        'fits on mobile landscape viewport without scrolling or overflowing',
+        (tester) async {
+      tester.view.physicalSize = const Size(740, 360);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() => tester.view.resetPhysicalSize());
+
+      final result = GameResult(
+        level: testLevel,
+        score: 364,
+        stars: 3,
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ResultsScreen(
+            result: result,
+            playerCount: 1,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(Scrollable), findsNothing);
+      expect(find.text('1-1 First Shift'), findsOneWidget);
+      expect(find.text('RETRY'), findsOneWidget);
+      expect(find.text('NEXT LEVEL'), findsOneWidget);
+      expect(find.text('LEVEL SELECT'), findsOneWidget);
+
+      final retryDy = tester.getTopLeft(find.text('RETRY')).dy;
+      final nextDy = tester.getTopLeft(find.text('NEXT LEVEL')).dy;
+      final selectDy = tester.getTopLeft(find.text('LEVEL SELECT')).dy;
+      expect((retryDy - nextDy).abs(), lessThan(4.0));
+      expect((retryDy - selectDy).abs(), lessThan(4.0));
+    });
+
+    testWidgets(
+        'renders SHIFT OVER on failed shift with 0 stars and hides NEXT LEVEL',
         (tester) async {
       tester.view.physicalSize = const Size(1280, 800);
       tester.view.devicePixelRatio = 1.0;
@@ -147,7 +193,8 @@ void main() {
       expect(popped, isTrue);
     });
 
-    testWidgets('PixelNineSliceButton renders 9-slice centerSlice and handles interaction',
+    testWidgets(
+        'PixelNineSliceButton renders 9-slice centerSlice and handles interaction',
         (tester) async {
       var pressed = false;
 

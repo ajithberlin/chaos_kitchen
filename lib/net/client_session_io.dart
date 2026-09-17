@@ -5,13 +5,14 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 
 import '../game/registry/content_database.dart';
+import '../game/systems/match_balance.dart';
 import 'net_config.dart';
 import 'network_bridge.dart';
 import 'protocol.dart';
 
 /// A guest device. Connects to a host over the LAN / hotspot, mirrors the
 /// host's lobby, streams its input up and renders the host's snapshots.
-class ClientSession implements NetworkBridge {
+class ClientSession implements NetworkBridge, MatchNetworkBridge {
   ClientSession({
     required this.playerName,
     this.character,
@@ -34,6 +35,22 @@ class ClientSession implements NetworkBridge {
   GameSnapshot? _latest;
   String? _levelId;
   bool _disposed = false;
+  Map<String, dynamic>? _matchConfig;
+  String? _runId;
+  List<LobbyPlayer>? _frozenRoster;
+  @override
+  Map<String, dynamic>? get matchConfig =>
+      _matchConfig ?? lobby.value.matchConfig;
+  @override
+  String? get runId => _runId;
+  @override
+  bool get practice => finished.value?.practice ?? false;
+  @override
+  Set<int> get disconnectedPlayerIds => const {};
+  @override
+  ValueListenable<String?>? get connectionError => error;
+  @override
+  void reportOutcome(MatchFinish outcome) {}
 
   /// Resolves with the assigned player id once the host welcomes us.
   final Completer<int> _welcomed = Completer<int>();
@@ -46,7 +63,7 @@ class ClientSession implements NetworkBridge {
   int get localPlayerId => _myId;
 
   @override
-  List<LobbyPlayer> get roster => lobby.value.players;
+  List<LobbyPlayer> get roster => _frozenRoster ?? lobby.value.players;
 
   @override
   int get playerCount => roster.length;
@@ -68,6 +85,7 @@ class ClientSession implements NetworkBridge {
         cancelOnError: true,
       );
       _send(NetMessage(NetMessageType.hello, <String, dynamic>{
+        'contentHash': ContentDatabase.instance?.contentHash ?? '',
         'name': playerName,
         'character': character,
       }));
@@ -98,30 +116,68 @@ class ClientSession implements NetworkBridge {
         _fail(message.data['reason'] as String? ?? 'Join denied');
         break;
       case NetMessageType.lobby:
-        lobby.value = LobbyState.fromJson(message.data);
+        final state = LobbyState.fromJson(message.data);
+        if (!state.started) {
+          if (_frozenRoster != null && finished.value == null) {
+            _fail('Host returned to the lobby. Shift cancelled.');
+          }
+          _frozenRoster = null;
+          _matchConfig = state.matchConfig;
+          _runId = null;
+          _latest = null;
+          finished.value = null;
+        }
+        lobby.value = state;
         break;
       case NetMessageType.start:
         // Refuse to play against a host running different content: with
         // data-driven ids a mismatch would desync silently.
         final hostHash = message.data['contentHash'] as String? ?? '';
         final localHash = ContentDatabase.instance?.contentHash ?? '';
-        if (hostHash.isNotEmpty && localHash.isNotEmpty
-            && hostHash != localHash) {
+        if (hostHash != localHash) {
           _fail('Content mismatch with host (different game data). '
               'Update the game on both devices.');
           break;
         }
+        _matchConfig =
+            (message.data['config'] as Map?)?.cast<String, dynamic>();
+        _latest = null;
+        finished.value = null;
+        try {
+          final parsed = ResolvedMatchConfig.fromJson(_matchConfig!);
+          final level = ContentDatabase.instance!.levels
+              .byId(message.data['level'] as String);
+          final expected = MatchBalanceResolver.resolve(
+              level: level,
+              playerCount: parsed.playerCount,
+              difficulty: parsed.difficulty,
+              seed: parsed.seed);
+          if (jsonEncode(expected.toJson()) != jsonEncode(parsed.toJson())) {
+            throw const FormatException(
+                'Settings differ from installed balance');
+          }
+        } catch (_) {
+          _fail(
+              'Invalid match settings from host. Return to the lobby and retry.');
+          break;
+        }
+        error.value = null;
+        _runId = message.data['runId'] as String?;
         _levelId = message.data['level'] as String?;
         final raw = message.data['lobby'];
         if (raw is Map) {
-          lobby.value = LobbyState.fromJson(raw.cast<String, dynamic>());
+          final state = LobbyState.fromJson(raw.cast<String, dynamic>());
+          _frozenRoster = List.unmodifiable(state.players);
+          lobby.value = state;
         }
         break;
       case NetMessageType.snapshot:
         _latest = GameSnapshot.fromJson(message.data);
         break;
       case NetMessageType.finish:
-        finished.value = MatchFinish.fromJson(message.data);
+        if (finished.value == null) {
+          finished.value = MatchFinish.fromJson(message.data);
+        }
         break;
       default:
         break;
@@ -129,7 +185,7 @@ class ClientSession implements NetworkBridge {
   }
 
   void _onDone() {
-    if (!_disposed && !_welcomed.isCompleted) {
+    if (!_disposed && error.value == null) {
       _fail('Host closed the connection');
     }
   }
@@ -140,7 +196,8 @@ class ClientSession implements NetworkBridge {
   }
 
   void setReady(bool ready) {
-    _send(NetMessage(NetMessageType.ready, <String, dynamic>{'ready': ready}));
+    _send(NetMessage(NetMessageType.ready,
+        <String, dynamic>{'ready': ready, 'revision': lobby.value.revision}));
   }
 
   @override

@@ -112,7 +112,7 @@ void main() {
     player.position = game.grid.tileCenter(12, 8) +
         Vector2(ChaosKitchenGame.worldOffsetX, ChaosKitchenGame.worldOffsetY);
     player.facing = Vector2(1, 0);
-    player.held = Item.plate()..dirty = true;
+    player.held = Item.plate(plateId: game.plates.takeClean())..dirty = true;
     await tester.sendKeyDownEvent(LogicalKeyboardKey.space);
     game.update(0.016);
     game.update(0.016);
@@ -123,7 +123,8 @@ void main() {
           .map((effect) => effect.effectId),
       contains('wash_bubbles'),
     );
-    expect(sink.item, isNotNull);
+    expect(game.plates.washingCount, 1);
+    expect(sink.progress, greaterThan(0));
   });
 
   testWidgets('sprinting moves faster and shows dirt with wind behind',

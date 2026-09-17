@@ -1,0 +1,34 @@
+{
+  "parties": [
+    {
+      "playerCount": 1,
+      "workload": 1,
+      "cap": 3
+    },
+    {
+      "playerCount": 2,
+      "workload": 1.6,
+      "cap": 4
+    },
+    {
+      "playerCount": 3,
+      "workload": 2.1,
+      "cap": 5
+    },
+    {
+      "playerCount": 4,
+      "workload": 2.55,
+      "cap": 6
+    },
+    {
+      "playerCount": 5,
+      "workload": 2.95,
+      "cap": 7
+    },
+    {
+      "playerCount": 6,
+      "workload": 3.3,
+      "cap": 8
+    }
+  ]
+}

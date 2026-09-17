@@ -40,3 +40,32 @@ abstract class NetworkBridge {
 
   Future<void> dispose();
 }
+
+/// Optional ck3 capabilities keep older in-process bridge fakes compatible.
+abstract interface class MatchNetworkBridge {
+  Map<String, dynamic>? get matchConfig;
+  String? get runId;
+  bool get practice;
+  Set<int> get disconnectedPlayerIds;
+  ValueListenable<String?>? get connectionError;
+  void reportOutcome(MatchFinish outcome);
+}
+
+extension MatchNetworkCapabilities on NetworkBridge {
+  MatchNetworkBridge? get _match =>
+      this is MatchNetworkBridge ? this as MatchNetworkBridge : null;
+  Map<String, dynamic>? get matchConfig => _match?.matchConfig;
+  String? get runId => _match?.runId;
+  bool get practice => _match?.practice ?? false;
+  Set<int> get disconnectedPlayerIds =>
+      _match?.disconnectedPlayerIds ?? const {};
+  ValueListenable<String?>? get connectionError => _match?.connectionError;
+  void reportOutcome(MatchFinish outcome) {
+    final match = _match;
+    if (match != null) {
+      match.reportOutcome(outcome);
+    } else {
+      reportFinished(score: outcome.score, stars: outcome.stars);
+    }
+  }
+}

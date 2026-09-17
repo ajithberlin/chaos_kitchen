@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import 'net_config.dart';
+import '../game/systems/match_balance.dart';
 import 'network_bridge.dart';
 import 'protocol.dart';
 
@@ -24,8 +25,8 @@ class HostSession implements NetworkBridge {
 
   int? get boundPort => null;
 
-  Future<void> get bound =>
-      Future<void>.error(UnsupportedError('Multiplayer is unavailable on web.'));
+  Future<void> get bound => Future<void>.error(
+      UnsupportedError('Multiplayer is unavailable on web.'));
 
   @override
   bool get isHost => true;
@@ -42,8 +43,14 @@ class HostSession implements NetworkBridge {
   Future<void> start() =>
       throw UnsupportedError('Multiplayer is unavailable on web.');
 
-  void startMatch(String levelId) =>
+  void configureMatch(String levelId,
+      {GameDifficulty difficulty = GameDifficulty.normal}) {}
+
+  void startMatch(String levelId,
+          {GameDifficulty difficulty = GameDifficulty.normal}) =>
       throw UnsupportedError('Multiplayer is unavailable on web.');
+
+  Future<void> returnToLobby() async {}
 
   @override
   InputFrame? remoteInput(int id) => null;

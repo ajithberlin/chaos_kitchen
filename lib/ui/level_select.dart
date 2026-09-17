@@ -5,6 +5,8 @@ import '../game/level/level_def.dart';
 import '../game/registry/content_database.dart';
 import 'components/game_top_bar.dart';
 import 'game_screen.dart';
+import 'match_setup_dialog.dart';
+import '../game/systems/progression_service.dart';
 import 'pixel_ui.dart';
 
 String levelArtAsset(LevelDef level) {
@@ -31,12 +33,14 @@ String levelArtAsset(LevelDef level) {
   }
 }
 
-/// In-memory progression (stars per level + unlock count).
+/// Legacy in-memory records retained for callers migrating from score stars.
+/// New gameplay and UI use ProgressionService.
 class Progress {
   static final Map<String, int> stars = {};
   static int unlocked = 1;
 
   static void record(LevelDef level, int starCount, List<LevelDef> all) {
+    if (starCount < 1) return;
     final prev = stars[level.id] ?? 0;
     if (starCount > prev) stars[level.id] = starCount;
     // Destination worlds are open for exploration; their results must not
@@ -69,6 +73,21 @@ class LevelSelectScreen extends StatefulWidget {
 
 class _LevelSelectScreenState extends State<LevelSelectScreen> {
   String _worldId = '1';
+  @override
+  void initState() {
+    super.initState();
+    ProgressionService.instance.addListener(_refresh);
+  }
+
+  void _refresh() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    ProgressionService.instance.removeListener(_refresh);
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -185,8 +204,8 @@ class _WorldSummaryBanner extends StatelessWidget {
         ContentDatabase.instance?.levels.all ?? const <LevelDef>[];
     final worldLevels =
         allLevels.where((l) => l.worldId == (world?.worldId ?? '1'));
-    final earned =
-        worldLevels.fold<int>(0, (sum, l) => sum + (Progress.stars[l.id] ?? 0));
+    final earned = worldLevels.fold<int>(
+        0, (sum, l) => sum + ProgressionService.instance.bestStars(l.id));
     final maxStars = worldLevels.length * 3;
 
     return Container(
@@ -551,9 +570,8 @@ class _LevelCardState extends State<_LevelCard> {
 
   @override
   Widget build(BuildContext context) {
-    final locked =
-        widget.level.worldId == '1' && widget.index >= Progress.unlocked;
-    final starCount = Progress.stars[widget.level.id] ?? 0;
+    final locked = !ProgressionService.instance.isUnlocked(widget.level.id);
+    final starCount = ProgressionService.instance.bestStars(widget.level.id);
 
     return Semantics(
       button: !locked,
@@ -567,14 +585,17 @@ class _LevelCardState extends State<_LevelCard> {
         child: GestureDetector(
           onTap: locked
               ? null
-              : () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
+              : () async {
+                  final difficulty = await showMatchSetup(
+                      context, widget.level, widget.playerCount);
+                  if (!context.mounted || difficulty == null) return;
+                  await Navigator.of(context).push(MaterialPageRoute<void>(
                       builder: (_) => GameScreen(
-                        level: widget.level,
-                        playerCount: widget.playerCount,
-                      ),
-                    ),
-                  ),
+                          level: widget.level,
+                          playerCount: widget.playerCount,
+                          difficulty: difficulty)));
+                  if (mounted) setState(() {});
+                },
           child: Transform.translate(
             offset: Offset(0, _hovered && !locked ? -4 : 0),
             child: AnimatedContainer(

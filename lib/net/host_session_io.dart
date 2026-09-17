@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
+import '../game/systems/match_balance.dart';
 
 import 'package:flutter/foundation.dart';
 
@@ -12,7 +14,7 @@ import 'protocol.dart';
 
 /// Authoritative host for one room. Owns the TCP server, the six-slot lobby
 /// and the input/roster state the game reads every frame.
-class HostSession implements NetworkBridge {
+class HostSession implements NetworkBridge, MatchNetworkBridge {
   HostSession({
     required this.roomName,
     required this.hostName,
@@ -41,6 +43,23 @@ class HostSession implements NetworkBridge {
   final Map<int, String> _names = <int, String>{};
   final List<LobbyPlayer> _lobbyPlayers = <LobbyPlayer>[];
 
+  Map<String, dynamic>? _matchConfig;
+  String? _runId;
+  List<LobbyPlayer>? _frozenRoster;
+  final Set<int> _disconnected = {};
+  String? _selectedLevel;
+  GameDifficulty _difficulty = GameDifficulty.normal;
+  int _revision = 0;
+  @override
+  Map<String, dynamic>? get matchConfig => _matchConfig;
+  @override
+  String? get runId => _runId;
+  @override
+  bool get practice => _disconnected.isNotEmpty;
+  @override
+  Set<int> get disconnectedPlayerIds => Set.unmodifiable(_disconnected);
+  @override
+  ValueListenable<String?>? get connectionError => null;
   int _nextId = 1;
   bool _disposed = false;
 
@@ -56,7 +75,7 @@ class HostSession implements NetworkBridge {
   int get localPlayerId => 0;
 
   @override
-  List<LobbyPlayer> get roster => lobby.value.players;
+  List<LobbyPlayer> get roster => _frozenRoster ?? lobby.value.players;
 
   @override
   int get playerCount => roster.length;
@@ -105,7 +124,8 @@ class HostSession implements NetworkBridge {
 
     socket.listen(
       (data) {
-        final buffer = (_buffers[id] ?? '') + utf8.decode(data, allowMalformed: true);
+        final buffer =
+            (_buffers[id] ?? '') + utf8.decode(data, allowMalformed: true);
         final lines = buffer.split('\n');
         _buffers[id] = lines.removeLast();
         for (final line in lines) {
@@ -129,7 +149,9 @@ class HostSession implements NetworkBridge {
         _onReady(id, message);
         break;
       case NetMessageType.input:
-        _remoteInputs[id] = InputFrame.fromJson(message.data);
+        if (_frozenRoster != null && _lobbyPlayers.any((p) => p.id == id)) {
+          _remoteInputs[id] = InputFrame.fromJson(message.data);
+        }
         break;
       case NetMessageType.leave:
         _dropClient(id);
@@ -141,11 +163,27 @@ class HostSession implements NetworkBridge {
 
   void _onHello(int id, NetMessage message) {
     if (_disposed) return;
+    if (_lobbyPlayers.any((p) => p.id == id)) return;
+    final peerHash = message.data['contentHash'] as String? ?? '';
+    final localHash = ContentDatabase.instance?.contentHash ?? '';
+    if (_frozenRoster != null || peerHash != localHash) {
+      _sendTo(
+          id,
+          NetMessage(NetMessageType.deny, {
+            'reason': _frozenRoster != null
+                ? 'Match already started'
+                : 'Content mismatch with host',
+          }));
+      _clients[id]?.flush().whenComplete(() => _dropClient(id));
+      return;
+    }
     if (_lobbyPlayers.length >= kMaxPlayers) {
-      _sendTo(id, NetMessage(NetMessageType.deny, <String, dynamic>{
-        'reason': 'Room full',
-      }));
-      _dropClient(id);
+      _sendTo(
+          id,
+          NetMessage(NetMessageType.deny, <String, dynamic>{
+            'reason': 'Room full',
+          }));
+      _clients[id]?.flush().whenComplete(() => _dropClient(id));
       return;
     }
 
@@ -162,17 +200,24 @@ class HostSession implements NetworkBridge {
       ),
     );
 
-    _sendTo(id, NetMessage(NetMessageType.welcome, <String, dynamic>{
-      'id': id,
-      'room': roomName,
-      'max': kMaxPlayers,
-    }));
+    _resetReady();
+    _sendTo(
+        id,
+        NetMessage(NetMessageType.welcome, <String, dynamic>{
+          'id': id,
+          'room': roomName,
+          'max': kMaxPlayers,
+        }));
     _publishLobby();
   }
 
   void _onReady(int id, NetMessage message) {
     final index = _lobbyPlayers.indexWhere((p) => p.id == id);
-    if (index < 0) return;
+    if (index < 0 ||
+        _frozenRoster != null ||
+        message.data['revision'] != _revision) {
+      return;
+    }
     _lobbyPlayers[index] = _lobbyPlayers[index].copyWith(
       ready: message.data['ready'] as bool? ?? true,
     );
@@ -187,7 +232,9 @@ class HostSession implements NetworkBridge {
     _names.remove(id);
     final removed = _lobbyPlayers.indexWhere((p) => p.id == id);
     if (removed >= 0) {
+      if (_frozenRoster != null) _disconnected.add(id);
       _lobbyPlayers.removeAt(removed);
+      if (_frozenRoster == null) _resetReady();
       _publishLobby();
     }
   }
@@ -198,7 +245,9 @@ class HostSession implements NetworkBridge {
       roomName: roomName,
       players: List<LobbyPlayer>.unmodifiable(_lobbyPlayers),
       started: lobby.value.started,
-      levelId: lobby.value.levelId,
+      levelId: _selectedLevel,
+      matchConfig: _matchConfig,
+      revision: _revision,
     );
     lobby.value = state;
     _beacon?.playerCount = _lobbyPlayers.length;
@@ -206,19 +255,104 @@ class HostSession implements NetworkBridge {
   }
 
   /// Host presses START: freeze the roster and tell everyone which level.
-  void startMatch(String levelId) {
+  void _resetReady() {
+    _revision++;
+    for (var i = 0; i < _lobbyPlayers.length; i++) {
+      _lobbyPlayers[i] =
+          _lobbyPlayers[i].copyWith(ready: _lobbyPlayers[i].isHost);
+    }
+    _resolvePreview();
+  }
+
+  void _resolvePreview() {
+    final level = ContentDatabase.instance?.levels.maybe(_selectedLevel ?? '');
+    if (level != null) {
+      _matchConfig = MatchBalanceResolver.resolve(
+              level: level,
+              playerCount: _lobbyPlayers.length,
+              difficulty: _difficulty)
+          .toJson();
+    }
+  }
+
+  void configureMatch(String levelId,
+      {GameDifficulty difficulty = GameDifficulty.normal}) {
+    if (_frozenRoster != null) return;
+    if (_selectedLevel == levelId && _difficulty == difficulty) return;
+    _selectedLevel = levelId;
+    _difficulty = difficulty;
+    _resetReady();
+    _publishLobby();
+  }
+
+  void startMatch(String levelId,
+      {GameDifficulty difficulty = GameDifficulty.normal}) {
+    if (_frozenRoster != null) return;
+    if (_selectedLevel != null &&
+        (_selectedLevel != levelId || _difficulty != difficulty)) {
+      configureMatch(levelId, difficulty: difficulty);
+      return;
+    }
+    if (!lobby.value.canStart) {
+      throw StateError('Every guest must accept the configuration');
+    }
+    _selectedLevel = levelId;
+    _difficulty = difficulty;
+    _resolvePreview();
+    final seed = Random.secure().nextInt(1 << 31);
+    final level = ContentDatabase.instance?.levels.maybe(levelId);
+    if (level != null) {
+      _matchConfig = MatchBalanceResolver.resolve(
+              level: level,
+              playerCount: _lobbyPlayers.length,
+              difficulty: difficulty,
+              seed: seed)
+          .toJson();
+    }
+    _runId = '${DateTime.now().microsecondsSinceEpoch}-$seed';
+    _frozenRoster = List.unmodifiable(_lobbyPlayers);
     final state = LobbyState(
-      roomName: roomName,
-      players: List<LobbyPlayer>.unmodifiable(_lobbyPlayers),
-      started: true,
-      levelId: levelId,
-    );
+        roomName: roomName,
+        players: _frozenRoster!,
+        started: true,
+        levelId: levelId,
+        matchConfig: _matchConfig,
+        revision: _revision);
     lobby.value = state;
-    _broadcast(NetMessage(NetMessageType.start, <String, dynamic>{
+    _beacon?.dispose();
+    _beacon = null;
+    _broadcast(NetMessage(NetMessageType.start, {
       'level': levelId,
       'lobby': state.toJson(),
+      'config': _matchConfig,
+      'runId': _runId,
       'contentHash': ContentDatabase.instance?.contentHash ?? '',
     }));
+  }
+
+  Future<void> returnToLobby() async {
+    if (_disposed) return;
+    _frozenRoster = null;
+    _disconnected.clear();
+    _remoteInputs.clear();
+    _reportedFinish = false;
+    _runId = null;
+    _resetReady();
+    lobby.value = LobbyState(
+        roomName: roomName,
+        players: List.unmodifiable(_lobbyPlayers),
+        levelId: _selectedLevel,
+        matchConfig: _matchConfig,
+        revision: _revision);
+    _publishLobby();
+    if (_beacon == null) {
+      _beacon = RoomBeacon(
+          roomName: roomName,
+          hostName: hostName,
+          port: boundPort ?? port,
+          playerCount: _lobbyPlayers.length);
+      await _beacon!.start();
+    }
   }
 
   /// Returns the newest input from player [id]. One-shot press flags are
@@ -250,10 +384,25 @@ class HostSession implements NetworkBridge {
 
   @override
   void reportFinished({required int score, required int stars}) {
+    reportOutcome(MatchFinish(score: score, stars: stars));
+  }
+
+  bool _reportedFinish = false;
+  @override
+  void reportOutcome(MatchFinish outcome) {
+    if (_reportedFinish) return;
+    _reportedFinish = true;
     _broadcast(NetMessage(
-      NetMessageType.finish,
-      MatchFinish(score: score, stars: stars).toJson(),
-    ));
+        NetMessageType.finish,
+        MatchFinish(
+                score: outcome.score,
+                stars: outcome.stars,
+                completedDishes: outcome.completedDishes,
+                missedOrders: outcome.missedOrders,
+                matchConfig: _matchConfig ?? outcome.matchConfig,
+                runId: _runId ?? outcome.runId,
+                practice: practice || outcome.practice)
+            .toJson()));
   }
 
   @override

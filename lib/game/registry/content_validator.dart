@@ -12,6 +12,7 @@ class ContentValidator {
   /// is consistent.
   static List<String> validate(ContentDatabase db) {
     final errors = <String>[];
+    _validateBalance(db, errors);
     _validateTiles(db, errors);
     _validateItems(db, errors);
     _validateRecipes(db, errors);
@@ -19,6 +20,97 @@ class ContentValidator {
       _validateLevel(db, level, errors);
     }
     return errors;
+  }
+
+  static void _validateBalance(ContentDatabase db, List<String> errors) {
+    if (db.balance.version.isEmpty) errors.add('balance version is empty');
+    for (var n = 1; n <= 6; n++) {
+      if (!db.balance.parties.containsKey(n)) {
+        errors.add('missing party profile $n');
+      }
+    }
+    for (final entry in db.balance.levels.entries) {
+      final level = db.levels.maybe(entry.key);
+      if (level == null) {
+        errors.add('balance references unknown level ${entry.key}');
+        continue;
+      }
+      final usedTiles = level.map
+          .expand((row) => row.split(''))
+          .map((ch) => level.legend[ch])
+          .whereType<String>()
+          .toSet();
+      final obtainable = _obtainableItems(db, usedTiles);
+      final behaviors =
+          usedTiles.map((id) => db.tiles.maybe(id)?.stationBehavior);
+      if (!behaviors.any((b) => b is DispenserBehavior && b.item == 'plate')) {
+        errors.add('balanced level ${level.id} requires a plate rack');
+      }
+      if (!behaviors.any((b) =>
+          b is ProcessorBehavior && b.produces['plate_dirty'] == 'plate')) {
+        errors.add('balanced level ${level.id} requires a washer');
+      }
+      for (final difficulty in ['easy', 'normal', 'hard']) {
+        final pool = entry.value.recipePools[difficulty];
+        if (pool == null ||
+            pool.isEmpty ||
+            pool.toSet().length != pool.length) {
+          errors.add('invalid $difficulty pool for ${entry.key}');
+          continue;
+        }
+        for (final id in pool) {
+          final recipe = db.recipes.maybe(id);
+          if (recipe == null) {
+            errors.add('balance references unknown recipe $id');
+            continue;
+          }
+          if (recipe.required.isEmpty || recipe.required.length > 8) {
+            errors.add('unsupported ingredient count for $id');
+          }
+          if (!recipe.required.every(obtainable.contains)) {
+            errors.add('balance recipe $id cannot be prepared on ${entry.key}');
+          }
+          final estimate = entry.value.preparationEstimates[id];
+          if (estimate == null || estimate >= level.duration - 3) {
+            errors.add('invalid preparation estimate for ${entry.key}/$id');
+          }
+        }
+      }
+    }
+    if (db.index.balanceFiles.isNotEmpty) {
+      for (final level in db.levels.all) {
+        if (!db.balance.levels.containsKey(level.id)) {
+          errors.add('missing balance for ${level.id}');
+        }
+      }
+    }
+    for (final entry in db.campaign.entries) {
+      if (!db.levels.contains(entry.key)) {
+        errors.add('unknown campaign level ${entry.key}');
+      }
+      for (final prerequisite in entry.value) {
+        if (!db.levels.contains(prerequisite)) {
+          errors.add('unknown prerequisite $prerequisite');
+        }
+      }
+    }
+    final visiting = <String>{}, visited = <String>{};
+    void visit(String id) {
+      if (visiting.contains(id)) {
+        errors.add('campaign prerequisite cycle at $id');
+        return;
+      }
+      if (!visited.add(id)) return;
+      visiting.add(id);
+      for (final next in db.campaign[id] ?? <String>[]) {
+        visit(next);
+      }
+      visiting.remove(id);
+    }
+
+    for (final id in db.campaign.keys) {
+      visit(id);
+    }
   }
 
   static void _validateTiles(ContentDatabase db, List<String> errors) {
@@ -38,12 +130,10 @@ class ContentValidator {
           }
           b.produces.forEach((input, output) {
             if (input != 'plate_dirty' && !db.items.contains(input)) {
-              errors.add(
-                  'tile ${tile.id}: processor input "$input" unknown');
+              errors.add('tile ${tile.id}: processor input "$input" unknown');
             }
             if (output != 'plate' && !db.items.contains(output)) {
-              errors.add(
-                  'tile ${tile.id}: processor output "$output" unknown');
+              errors.add('tile ${tile.id}: processor output "$output" unknown');
             }
           });
         default:
@@ -192,8 +282,9 @@ class ContentValidator {
         final behavior = db.tiles.maybe(tileId)?.stationBehavior;
         if (behavior is ProcessorBehavior) {
           behavior.produces.forEach((input, output) {
-            final inputReady =
-                input == 'plate_dirty' ? obtainable.contains('plate') : obtainable.contains(input);
+            final inputReady = input == 'plate_dirty'
+                ? obtainable.contains('plate')
+                : obtainable.contains(input);
             if (inputReady && obtainable.add(output)) changed = true;
           });
         }
@@ -210,8 +301,8 @@ class ContentValidator {
     return obtainable;
   }
 
-  static void _checkSprite(ContentDatabase db, String sprite, String owner,
-      List<String> errors) {
+  static void _checkSprite(
+      ContentDatabase db, String sprite, String owner, List<String> errors) {
     // Sidecars may be absent (rendering then falls back to flat colors); only
     // enforce sprite presence when at least one sidecar was read.
     if (db.sheetSprites.values.every((names) => names.isEmpty)) return;

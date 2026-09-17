@@ -3,9 +3,9 @@ import 'package:flutter/material.dart';
 
 import '../game/chaos_kitchen_game.dart';
 import '../game/registry/content_database.dart';
-import 'components/pixel_icons.dart';
 import 'components/pixel_nine_slice_button.dart';
 import 'game_screen.dart';
+import '../game/systems/match_balance.dart';
 import 'generated/shift_buttons.g.dart';
 
 /// Post-level results screen matching the pixel-art cozy kitchen aesthetic.
@@ -22,7 +22,7 @@ class ResultsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final level = result.level;
-    final thresholds = level.starThresholds;
+    final thresholds = result.config?.dishTargets ?? level.starThresholds;
     final levels = ContentDatabase.instance?.levels.all ?? [level];
     final nextIndex = levels.indexWhere((l) => l.id == level.id) + 1;
     final hasNext = nextIndex > 0 && nextIndex < levels.length;
@@ -48,47 +48,26 @@ class ResultsScreen extends StatelessWidget {
             color: const Color(0x9E0E0C1A),
           ),
 
-          // 3. Screen Content
+          // 3. Non-scrollable Screen Content (Fitted to screen)
           SafeArea(
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                return SingleChildScrollView(
-                  physics: const ClampingScrollPhysics(),
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      minHeight: constraints.maxHeight,
-                    ),
-                    child: IntrinsicHeight(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 24,
-                          vertical: 14,
-                        ),
-                        child: Column(
-                          children: [
-                            // Top Bar: Chaos Kitchen left, World 1 right
-                            _buildTopBar(),
-
-                            const Spacer(),
-
-                            // Center Content: Banner, Level, Stars, Score, Buttons
-                            _buildCenterContent(
-                              context,
-                              level: level,
-                              thresholds: thresholds,
-                              hasNext: hasNext,
-                              nextLevel: hasNext ? levels[nextIndex] : null,
-                              isSuccess: isSuccess,
-                            ),
-
-                            const Spacer(),
-                          ],
-                        ),
-                      ),
-                    ),
+            child: Center(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 8,
                   ),
-                );
-              },
+                  child: _buildContent(
+                    context,
+                    level: level,
+                    thresholds: thresholds,
+                    hasNext: hasNext,
+                    nextLevel: hasNext ? levels[nextIndex] : null,
+                    isSuccess: isSuccess,
+                  ),
+                ),
+              ),
             ),
           ),
         ],
@@ -96,98 +75,7 @@ class ResultsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildTopBar() {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // Brand & Subtitle
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 32,
-              height: 32,
-              decoration: BoxDecoration(
-                color: const Color(0x2EFFFFFF),
-                borderRadius: BorderRadius.circular(6),
-                border: Border.all(
-                  color: const Color(0x4DFFFFFF),
-                  width: 1.2,
-                ),
-              ),
-              child: const Center(
-                child: PixelChefHatIcon(
-                  size: 18,
-                  color: Colors.white,
-                ),
-              ),
-            ),
-            const SizedBox(width: 10),
-            const Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  'CHAOS KITCHEN',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontFamily: 'monospace',
-                    fontSize: 13,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: 1.2,
-                  ),
-                ),
-                SizedBox(height: 1),
-                Text(
-                  'COOK • SERVE • TOGETHER',
-                  style: TextStyle(
-                    color: Color(0xFF9E9AB8),
-                    fontFamily: 'monospace',
-                    fontSize: 9.5,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.8,
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-
-        const Spacer(),
-
-        // World tag
-        const Column(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              'WORLD 1',
-              style: TextStyle(
-                color: Colors.white,
-                fontFamily: 'monospace',
-                fontSize: 13,
-                fontWeight: FontWeight.w900,
-                letterSpacing: 1.2,
-              ),
-            ),
-            SizedBox(height: 1),
-            Text(
-              'KITCHEN DISTRICT',
-              style: TextStyle(
-                color: Color(0xFF9E9AB8),
-                fontFamily: 'monospace',
-                fontSize: 9.5,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.8,
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-
-  Widget _buildCenterContent(
+  Widget _buildContent(
     BuildContext context, {
     required dynamic level,
     required List<int> thresholds,
@@ -197,11 +85,12 @@ class ResultsScreen extends StatelessWidget {
   }) {
     return Column(
       mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        // 1. Hero Wooden Banner with Cat Chef Mascot
+        // 1. Hero Wooden Banner with Cat Chef Mascot placed high at the top
         _buildHeroBanner(isSuccess),
 
-        const SizedBox(height: 6),
+        const SizedBox(height: 4),
 
         // 2. Level Designation Subtitle
         Text(
@@ -209,7 +98,7 @@ class ResultsScreen extends StatelessWidget {
           style: const TextStyle(
             color: Color(0xFFE2E8F0),
             fontFamily: 'monospace',
-            fontSize: 14,
+            fontSize: 13.5,
             fontWeight: FontWeight.w700,
             letterSpacing: 0.6,
             shadows: [
@@ -222,16 +111,23 @@ class ResultsScreen extends StatelessWidget {
           ),
         ),
 
-        const SizedBox(height: 16),
+        const SizedBox(height: 8),
 
+        if (result.config != null) ...[
+          Text(
+              '${result.practice ? 'PRACTICE · ' : ''}${result.config!.difficulty.label} · '
+              '${result.completedDishes} dishes served · ${result.missedOrders} missed',
+              style: const TextStyle(color: Color(0xFFE2E8F0), fontSize: 12)),
+          const SizedBox(height: 6),
+        ],
         // 3. Glowing Golden Star Rating Display
         _ResultsStarRow(starsEarned: result.stars),
 
-        const SizedBox(height: 14),
+        const SizedBox(height: 8),
 
         // 4. Score Capsule Card
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 6),
           decoration: BoxDecoration(
             color: const Color(0xE61A1D30),
             borderRadius: BorderRadius.circular(10),
@@ -255,7 +151,7 @@ class ResultsScreen extends StatelessWidget {
                 style: TextStyle(
                   color: Colors.white,
                   fontFamily: 'monospace',
-                  fontSize: 21,
+                  fontSize: 19,
                   fontWeight: FontWeight.w800,
                   letterSpacing: 0.6,
                 ),
@@ -265,7 +161,7 @@ class ResultsScreen extends StatelessWidget {
                 style: const TextStyle(
                   color: Color(0xFFF9C74F),
                   fontFamily: 'monospace',
-                  fontSize: 22,
+                  fontSize: 20,
                   fontWeight: FontWeight.w900,
                   letterSpacing: 1.0,
                 ),
@@ -274,24 +170,24 @@ class ResultsScreen extends StatelessWidget {
           ),
         ),
 
-        const SizedBox(height: 6),
+        const SizedBox(height: 4),
 
         // 5. Star Threshold Guide
         if (thresholds.length >= 3)
           Text(
-            'Stars at ${thresholds[0]} / ${thresholds[1]} / ${thresholds[2]} pts',
+            'Stars at ${thresholds[0]} / ${thresholds[1]} / ${thresholds[2]} ${result.config == null ? 'pts' : 'dishes'}',
             style: const TextStyle(
               color: Color(0xFF8E8BA7),
               fontFamily: 'monospace',
-              fontSize: 11,
+              fontSize: 10.5,
               fontWeight: FontWeight.w600,
               letterSpacing: 0.5,
             ),
           ),
 
-        const SizedBox(height: 22),
+        const SizedBox(height: 14),
 
-        // 6. Action Buttons with 9-Slice Slicing
+        // 6. Action Buttons aligned on ONE horizontal line
         _buildButtonsRow(
           context,
           level: level,
@@ -307,7 +203,7 @@ class ResultsScreen extends StatelessWidget {
     if (isSuccess) {
       return Image.asset(
         'assets/images/ui/generated/shift_complete_banner.png',
-        width: 380,
+        width: 320,
         fit: BoxFit.contain,
         filterQuality: FilterQuality.none,
       );
@@ -315,8 +211,8 @@ class ResultsScreen extends StatelessWidget {
 
     // Failed shift fallback: Wooden banner with SHIFT OVER
     return Container(
-      width: 320,
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+      width: 290,
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
       decoration: BoxDecoration(
         color: const Color(0xFF4A3428),
         borderRadius: BorderRadius.circular(10),
@@ -335,7 +231,7 @@ class ResultsScreen extends StatelessWidget {
           style: TextStyle(
             color: Color(0xFFF9C74F),
             fontFamily: 'monospace',
-            fontSize: 26,
+            fontSize: 24,
             fontWeight: FontWeight.w900,
             letterSpacing: 1.5,
           ),
@@ -351,26 +247,37 @@ class ResultsScreen extends StatelessWidget {
     required dynamic nextLevel,
     required bool isSuccess,
   }) {
-    final showNext = isSuccess && hasNext && nextLevel != null;
+    final networked = result.mode == 'lanCoop';
+    final showNext = isSuccess &&
+        hasNext &&
+        nextLevel != null &&
+        !networked &&
+        !result.practice;
 
-    return Wrap(
-      alignment: WrapAlignment.center,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: 16,
-      runSpacing: 12,
+    // Aligned on ONE horizontal line side by side
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.center,
       children: [
         // RETRY (Cream Secondary 9-Slice)
         PixelNineSliceButton(
-          label: 'RETRY',
+          label: networked ? 'LOBBY' : 'RETRY',
           states: ShiftButtons.byComponentAndState['btn_secondary']!,
-          width: 130,
-          height: 44,
+          width: 120,
+          height: 40,
+          fontSize: 12.5,
           onPressed: () {
+            if (networked) {
+              Navigator.of(context).pop();
+              return;
+            }
             Navigator.of(context).pushReplacement(
               MaterialPageRoute<void>(
                 builder: (_) => GameScreen(
                   level: level,
                   playerCount: playerCount,
+                  difficulty:
+                      result.config?.difficulty ?? GameDifficulty.normal,
                 ),
               ),
             );
@@ -378,17 +285,19 @@ class ResultsScreen extends StatelessWidget {
         ),
 
         // NEXT LEVEL (Golden Primary 9-Slice with Focus Brackets)
-        if (showNext)
+        if (showNext) ...[
+          const SizedBox(width: 14),
           PixelNineSliceButton(
             label: 'NEXT LEVEL',
             states: ShiftButtons.byComponentAndState['btn_primary']!,
-            width: 164,
-            height: 44,
+            width: 154,
+            height: 40,
+            fontSize: 12.5,
             showFocusCorners: true,
             leadingIcon: const Icon(
               Icons.play_arrow_rounded,
               color: Color(0xFF1E1724),
-              size: 20,
+              size: 18,
             ),
             onPressed: () {
               Navigator.of(context).pushReplacement(
@@ -396,18 +305,24 @@ class ResultsScreen extends StatelessWidget {
                   builder: (_) => GameScreen(
                     level: nextLevel,
                     playerCount: playerCount,
+                    difficulty:
+                        result.config?.difficulty ?? GameDifficulty.normal,
                   ),
                 ),
               );
             },
           ),
+        ],
+
+        const SizedBox(width: 14),
 
         // LEVEL SELECT (Cream Secondary 9-Slice)
         PixelNineSliceButton(
-          label: 'LEVEL SELECT',
+          label: networked ? 'BACK' : 'LEVEL SELECT',
           states: ShiftButtons.byComponentAndState['btn_secondary']!,
-          width: 140,
-          height: 44,
+          width: 134,
+          height: 40,
+          fontSize: 12.5,
           onPressed: () {
             Navigator.of(context).pop();
           },
@@ -428,14 +343,14 @@ class _ResultsStarRow extends StatelessWidget {
     return CustomPaint(
       painter: _SparklesPainter(),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             _buildStar(index: 0, earned: starsEarned >= 1),
-            const SizedBox(width: 18),
+            const SizedBox(width: 16),
             _buildStar(index: 1, earned: starsEarned >= 2, isCenter: true),
-            const SizedBox(width: 18),
+            const SizedBox(width: 16),
             _buildStar(index: 2, earned: starsEarned >= 3),
           ],
         ),
@@ -448,7 +363,7 @@ class _ResultsStarRow extends StatelessWidget {
     required bool earned,
     bool isCenter = false,
   }) {
-    final size = isCenter ? 54.0 : 48.0;
+    final size = isCenter ? 46.0 : 40.0;
 
     if (earned) {
       return Container(
@@ -459,7 +374,7 @@ class _ResultsStarRow extends StatelessWidget {
           boxShadow: [
             BoxShadow(
               color: Color(0x66FFB703),
-              blurRadius: 16,
+              blurRadius: 14,
               spreadRadius: 2,
             ),
           ],
@@ -554,7 +469,7 @@ class _PixelStarPainter extends CustomPainter {
     // Crisp outline
     final borderPaint = Paint()
       ..color = borderColor
-      ..strokeWidth = 2.4
+      ..strokeWidth = 2.2
       ..style = PaintingStyle.stroke
       ..strokeJoin = StrokeJoin.round;
     canvas.drawPath(path, borderPaint);
@@ -573,7 +488,7 @@ class _SparklesPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
       ..color = const Color(0xFFF9C74F)
-      ..strokeWidth = 1.8
+      ..strokeWidth = 1.6
       ..strokeCap = StrokeCap.square;
 
     void drawCross(double x, double y, double arm) {
@@ -582,12 +497,12 @@ class _SparklesPainter extends CustomPainter {
     }
 
     // Sparkle positions relative to star row
-    drawCross(10, 14, 3.5);
-    drawCross(22, size.height - 12, 2.5);
-    drawCross(size.width * 0.36, 6, 2.0);
-    drawCross(size.width * 0.64, size.height - 8, 2.0);
-    drawCross(size.width - 24, 8, 3.5);
-    drawCross(size.width - 12, size.height - 14, 2.5);
+    drawCross(10, 12, 3.0);
+    drawCross(20, size.height - 10, 2.2);
+    drawCross(size.width * 0.36, 5, 1.8);
+    drawCross(size.width * 0.64, size.height - 6, 1.8);
+    drawCross(size.width - 20, 6, 3.0);
+    drawCross(size.width - 10, size.height - 12, 2.2);
   }
 
   @override

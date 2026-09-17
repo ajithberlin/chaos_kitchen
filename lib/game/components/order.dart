@@ -2,13 +2,18 @@ import '../registry/recipe_def.dart';
 
 /// A live customer order (GDD 4.3).
 class Order {
-  Order(this.recipe) : timeLeft = recipe.timeLimit;
+  Order(this.recipe, {double? patience, this.id = 0})
+      : initialPatience = patience ?? recipe.timeLimit,
+        timeLeft = patience ?? recipe.timeLimit;
+
+  final int id;
+  final double initialPatience;
 
   final Recipe recipe;
   double timeLeft;
 
   double get fraction =>
-      recipe.timeLimit <= 0 ? 0 : (timeLeft / recipe.timeLimit).clamp(0.0, 1.0);
+      initialPatience <= 0 ? 0 : (timeLeft / initialPatience).clamp(0.0, 1.0);
 }
 
 /// Result of serving a plate at the window (GDD 4.5).

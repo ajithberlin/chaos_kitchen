@@ -11,10 +11,12 @@ class Item {
       : isPlate = false,
         dirty = false;
 
-  Item.plate()
+  Item.plate({this.plateId})
       : itemId = null,
         isPlate = true,
         dirty = false;
+
+  int? plateId;
 
   final String? itemId;
   final bool isPlate;
@@ -32,6 +34,11 @@ class Item {
   /// `plate:<itemId>,<itemId>` encoding whose contents are item ids.
   String get netId {
     if (!isPlate) return itemId!;
+    final body = _plateNetId;
+    return plateId == null ? body : 'tracked:$plateId:$body';
+  }
+
+  String get _plateNetId {
     if (dirty) return 'plate_dirty';
     if (plateContents.isEmpty) return 'plate_empty';
     return '$_platePrefix${plateContents.join(',')}';
@@ -40,6 +47,12 @@ class Item {
   /// Rebuilds an item from its [netId], used to render items that arrive over
   /// the network (clients never own item logic, only its appearance).
   factory Item.fromNetId(String id) {
+    if (id.startsWith('tracked:')) {
+      final split = id.indexOf(':', 8);
+      final item = Item.fromNetId(id.substring(split + 1));
+      item.plateId = int.parse(id.substring(8, split));
+      return item;
+    }
     if (id == 'plate_empty') return Item.plate();
     if (id == 'plate_dirty') return Item.plate()..dirty = true;
     if (id.startsWith(_platePrefix)) {
@@ -63,7 +76,7 @@ class Item {
   bool get isEmptyPlate => isPlate && plateContents.isEmpty;
 
   Item clone() {
-    final c = isPlate ? Item.plate() : Item.ingredient(itemId!);
+    final c = isPlate ? Item.plate(plateId: plateId) : Item.ingredient(itemId!);
     c.dirty = dirty;
     c.plateContents.addAll(plateContents);
     return c;

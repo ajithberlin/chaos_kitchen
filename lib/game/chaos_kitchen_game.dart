@@ -32,10 +32,27 @@ import 'registry/tile_def.dart';
 import 'systems/audio_manager.dart';
 import 'systems/order_system.dart';
 import 'systems/scoring.dart';
+import 'systems/plate_inventory.dart';
+import 'systems/match_balance.dart';
 
 /// Result passed back to Flutter when the level ends.
 class GameResult {
-  GameResult({required this.level, required this.score, required this.stars});
+  GameResult(
+      {required this.level,
+      required this.score,
+      required this.stars,
+      this.config,
+      this.completedDishes = 0,
+      this.missedOrders = 0,
+      this.runId,
+      this.mode = 'solo',
+      this.practice = false});
+  final ResolvedMatchConfig? config;
+  final int completedDishes;
+  final int missedOrders;
+  final String? runId;
+  final String mode;
+  final bool practice;
   final LevelDef level;
   final int score;
   final int stars;
@@ -52,11 +69,19 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
     required this.onFinished,
     AudioManager? audioManager,
     this.network,
+    this.difficulty = GameDifficulty.normal,
+    this.matchConfig,
     this.roster = const <LobbyPlayer>[],
     this.localPlayerId = 0,
   }) : audioManager = audioManager ?? AudioManager.instance;
 
   final LevelDef level;
+  final GameDifficulty difficulty;
+  final ResolvedMatchConfig? matchConfig;
+  late ResolvedMatchConfig config;
+  late PlateInventory plates;
+  late final String runId;
+  final Set<int> _recoveredPlayers = {};
   final int playerCount;
   final void Function(GameResult result) onFinished;
   final AudioManager audioManager;
@@ -148,7 +173,16 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
     stations.addAll(levelData.stations);
     _gridReady = true;
 
-    scoring = Scoring();
+    config = matchConfig ??
+        MatchBalanceResolver.resolve(
+            level: level,
+            playerCount: isNetworked ? roster.length : playerCount,
+            difficulty: difficulty,
+            seed: DateTime.now().microsecondsSinceEpoch & 0x7fffffff);
+    runId = network?.runId ??
+        '${DateTime.now().microsecondsSinceEpoch}-${config.seed}';
+    plates = PlateInventory(config.initialPlates);
+    scoring = Scoring(wrongPenaltyValue: config.wrongPenalty);
     orders = OrderSystem();
     fire = FireHazard();
     world.add(orders);
@@ -383,6 +417,19 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
 
   @override
   void update(double dt) {
+    if (finished) return;
+    if (!isLoaded) {
+      super.update(dt);
+      return;
+    }
+    if (!isClient && elapsed + dt >= level.duration) {
+      elapsed = level.duration;
+      orders.active.clear();
+      _finish();
+      _publishSnapshotIfHost(dt);
+      _pushHud();
+      return;
+    }
     super.update(dt);
     if (finished) return;
 
@@ -394,6 +441,15 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
     elapsed += dt;
     scoring.update(dt);
 
+    plates.beginFrame();
+    for (final id in network?.disconnectedPlayerIds ?? const <int>{}) {
+      if (_recoveredPlayers.add(id)) {
+        showMessage('Chef disconnected — practice run', 6);
+        final p = _playerById(id);
+        if (p?.held?.plateId != null) plates.queueDirty(p!.held!.plateId!);
+        if (p != null) p.held = null;
+      }
+    }
     _desiredStationEffects.clear();
     for (final p in players) {
       final frame = _frameFor(p);
@@ -529,6 +585,13 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
       combo: scoring.combo,
       multiplier: scoring.multiplier,
       message: elapsed < _messageUntil ? _message : '',
+      completedDishes: orders.completedDishes,
+      missedOrders: orders.missedOrders,
+      plateState: plates.toJson(),
+      floorItems: [
+        for (final f in floorItems)
+          FloorItemSnapshot(x: f.gx, y: f.gy, item: f.item.netId)
+      ],
       players: [
         for (final p in players)
           PlayerSnapshot(
@@ -556,6 +619,8 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
       orders: [
         for (final o in orders.active)
           OrderSnapshot(
+            id: o.id,
+            initialPatience: o.initialPatience,
             label: o.recipe.label,
             icons: o.recipe.iconNames(ContentDatabase.instance!.items.asMap),
             fraction: o.fraction,
@@ -567,6 +632,15 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
   /// Client: adopt the host's authoritative state.
   void _applySnapshot(GameSnapshot snap) {
     elapsed = snap.elapsed;
+    orders.completedDishes = snap.completedDishes;
+    orders.missedOrders = snap.missedOrders;
+    if (snap.plateState.isNotEmpty) {
+      plates = PlateInventory.fromJson(snap.plateState);
+    }
+    floorItems
+      ..clear()
+      ..addAll(snap.floorItems
+          .map((f) => FloorItem(f.x, f.y, Item.fromNetId(f.item))));
     scoring.score = snap.score;
     scoring.combo = snap.combo;
     _message = snap.message;
@@ -582,6 +656,11 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
       p.held = ps.held == null ? null : Item.fromNetId(ps.held!);
     }
 
+    for (final st in stations) {
+      st.item = null;
+      st.progress = 0;
+      st.cooking = false;
+    }
     for (final ss in snap.stations) {
       final st = _stationByIndex[ss.index];
       if (st == null) continue;
@@ -601,9 +680,28 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
     finished = true;
     unawaited(audioManager.stopBgm());
     AudioManager.instance.playSfx(AudioManager.sfxWin, volume: 1.0);
-    final stars = level.starsFor(scoring.score);
-    network?.reportFinished(score: scoring.score, stars: stars);
-    onFinished(GameResult(level: level, score: scoring.score, stars: stars));
+    final stars = config.starsFor(orders.completedDishes);
+    final practice = network?.practice ?? false;
+    network?.reportOutcome(MatchFinish(
+        score: scoring.score,
+        stars: stars,
+        completedDishes: orders.completedDishes,
+        missedOrders: orders.missedOrders,
+        matchConfig: config.toJson(),
+        runId: runId,
+        practice: practice));
+    onFinished(GameResult(
+        level: level,
+        score: scoring.score,
+        stars: stars,
+        config: config,
+        completedDishes: orders.completedDishes,
+        missedOrders: orders.missedOrders,
+        runId: runId,
+        practice: practice,
+        mode: isNetworked
+            ? 'lanCoop'
+            : (playerCount > 1 ? 'localCoop' : 'solo')));
   }
 
   void showMessage(String msg, [double seconds = 2.0]) {
@@ -763,8 +861,23 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
 
     switch (st.behavior) {
       case DispenserBehavior(item: final itemId):
+        if (itemId == 'plate') {
+          if (p.held == null) {
+            final id = plates.takeClean();
+            if (id == null) {
+              showMessage('No clean plates — wash dishes');
+              return;
+            }
+            p.held = Item.plate(plateId: id);
+          } else if (p.held!.isEmptyPlate &&
+              !p.held!.dirty &&
+              p.held!.plateId != null) {
+            if (plates.returnClean(p.held!.plateId!)) p.held = null;
+          }
+          return;
+        }
         if (p.held == null) {
-          p.held = itemId == 'plate' ? Item.plate() : Item.ingredient(itemId);
+          p.held = Item.ingredient(itemId);
           AudioManager.instance.playSfx(AudioManager.sfxPickup);
         }
         break;
@@ -775,6 +888,18 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
         _serve(p);
         break;
       case ProcessorBehavior():
+        if (_isWasher(st)) {
+          final held = p.held;
+          if (held != null &&
+              held.isPlate &&
+              held.dirty &&
+              held.plateId != null) {
+            if (plates.queueDirty(held.plateId!)) p.held = null;
+          }
+          return;
+        }
+        _useStorageStation(p, st);
+        break;
       case CookerBehavior():
       case StorageBehavior():
         _useStorageStation(p, st);
@@ -790,8 +915,8 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
     if (h == null) return;
     AudioManager.instance.playSfx(AudioManager.sfxTrash);
     if (h.isPlate) {
+      h.dirty = h.dirty || h.plateContents.isNotEmpty;
       h.plateContents.clear();
-      h.dirty = false; // scraped clean
     } else {
       p.held = null;
     }
@@ -833,9 +958,9 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
         AudioManager.instance.playSfx(AudioManager.sfxServeWrong);
         break;
     }
-    // The plate comes back dirty and must be washed at the sink.
-    h.plateContents.clear();
-    h.dirty = true;
+    // Return immediately to the shared dirty queue, never to the chef's hands.
+    if (h.plateId != null) plates.queueDirty(h.plateId!);
+    p.held = null;
   }
 
   void _useStorageStation(Player p, Station st) {
@@ -909,7 +1034,7 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
     if (plate == null ||
         plate.dirty ||
         food.isPlate ||
-        plate.plateContents.length >= 3 ||
+        plate.plateContents.length >= config.maxPlateIngredients ||
         !(ContentDatabase.instance?.items.maybe(food.itemId!)?.platable ??
             false)) {
       return false;
@@ -925,6 +1050,10 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
     AudioManager.instance.playSfx(AudioManager.sfxPlace);
     return true;
   }
+
+  bool _isWasher(Station st) =>
+      st.behavior is ProcessorBehavior &&
+      (st.behavior as ProcessorBehavior).produces['plate_dirty'] == 'plate';
 
   /// Held-key interactions: processors (chopping, washing) and fire (1 s).
   bool _updateHoldInteraction(Player p, double dt, InputFrame frame) {
@@ -942,15 +1071,29 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
     }
 
     final st = levelData.stationAt(t[0], t[1]);
-    if (st == null || st.item == null) return false;
-
+    if (st == null) return false;
+    if (_isWasher(st)) {
+      if (p.held != null) return false;
+      final index = grid.index(st.gx, st.gy);
+      final behavior = st.behavior as ProcessorBehavior;
+      final completed = plates.wash(index, p.playerId, dt,
+          behavior.holdSeconds * config.manualDurationMultiplier);
+      st.progress = plates.progressAt(index);
+      if (st.progress > 0 && behavior.effect != null) {
+        _markStationEffect(st, behavior.effect!);
+      }
+      if (completed) showMessage('Clean plate returned to rack', .8);
+      return true;
+    }
+    if (st.item == null) return false;
     final behavior = st.behavior;
     if (behavior is ProcessorBehavior) {
       final output = behavior.produces[_inputKeyFor(st.item!)];
       if (output != null) {
         final effect = behavior.effect;
         if (effect != null) _markStationEffect(st, effect);
-        st.progress += dt / behavior.holdSeconds;
+        st.progress +=
+            dt / (behavior.holdSeconds * config.manualDurationMultiplier);
         if (st.progress >= 1) {
           if (output == 'plate') {
             st.item!.dirty = false;
@@ -1022,14 +1165,25 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
     final items = ContentDatabase.instance?.items;
     if (items == null) return null;
     final own = items.maybe(itemId)?.cookStages;
-    if (own != null && own.isNotEmpty) return own;
+    if (own != null && own.isNotEmpty) return _scaledStages(own);
     for (final def in items.all) {
       if (def.cookStages.any((stage) => stage.becomes == itemId)) {
-        return def.cookStages;
+        return _scaledStages(def.cookStages);
       }
     }
     return null;
   }
+
+  List<CookStage> _scaledStages(List<CookStage> stages) => [
+        for (final stage in stages)
+          CookStage(
+              at: stages.first.at +
+                  (stage.at - stages.first.at) * config.burnGraceMultiplier,
+              becomes: stage.becomes,
+              warn: stage.warn,
+              sfx: stage.sfx,
+              message: stage.message),
+      ];
 
   void _updateStoves(double dt) {
     for (final st in stations) {
@@ -1098,8 +1252,10 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
     }
     if (grid.walkable(gx, gy)) {
       floorItems.add(FloorItem(gx, gy, t.item));
+    } else if (t.item.plateId != null) {
+      plates.queueDirty(t.item.plateId!);
     }
-    // Item landing on a wall is lost (rare edge case).
+    // Recover reusable plates even when a throw lands outside the kitchen.
   }
 
   void _pickupFloorItem(Player p) {
@@ -1147,6 +1303,11 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
               .toList(growable: false),
       message: elapsed < _messageUntil ? _message : '',
       levelName: level.name,
+      completedDishes: orders.completedDishes,
+      dishTargets: config.dishTargets,
+      cleanPlates: plates.cleanCount,
+      dirtyPlates: plates.dirtyTotal,
+      difficulty: config.difficulty.label,
     );
   }
 }
@@ -1226,6 +1387,22 @@ class KitchenRenderer extends PositionComponent
         } else {
           canvas.drawRect(dst, Paint()..color = const Color(0xFFFFF176));
         }
+      }
+      final isRack = st.behavior is DispenserBehavior &&
+          (st.behavior as DispenserBehavior).item == 'plate';
+      if (isRack || game._isWasher(st)) {
+        final label = isRack
+            ? '${game.plates.cleanCount} clean'
+            : '${game.plates.dirtyTotal} dirty';
+        final builder = ParagraphBuilder(
+            ParagraphStyle(fontSize: 8, textAlign: TextAlign.center))
+          ..pushStyle(TextStyle(color: const Color(0xFFFFFFFF), fontSize: 8))
+          ..addText(label);
+        final paragraph = builder.build()
+          ..layout(const ParagraphConstraints(width: 48));
+        canvas.drawRect(Rect.fromLTWH(baseX - 8, baseY + ts - 1, 48, 11),
+            Paint()..color = const Color(0xDD171727));
+        canvas.drawParagraph(paragraph, Offset(baseX - 8, baseY + ts));
       }
       // Chop / wash progress bar.
       if (st.behavior is ProcessorBehavior && st.progress > 0) {

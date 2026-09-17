@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:chaos_kitchen/game/systems/progression_service.dart';
 
 import 'package:chaos_kitchen/game/assets_manifest.dart';
 import 'package:chaos_kitchen/game/content_loader.dart';
@@ -15,6 +17,8 @@ import 'package:flutter_test/flutter_test.dart';
 /// preload resolves from cache under fake async).
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   TestWidgetsFlutterBinding.ensureInitialized();
+  SharedPreferences.setMockInitialValues({});
+  await ProgressionService.instance.initialize();
   AudioManager.instance.muted = true;
   final db = await loadGameContent();
   await AssetManifest.load(db);

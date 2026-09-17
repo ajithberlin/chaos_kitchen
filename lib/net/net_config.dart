@@ -9,7 +9,7 @@ library;
 /// Bumped whenever the wire format changes incompatibly.
 /// ck2: snapshot items carry content item ids (not sprite names) and the
 /// `start` message carries the host's content hash.
-const String kNetProtocolVersion = 'ck2';
+const String kNetProtocolVersion = 'ck3';
 
 /// Maximum players in one room, host included.
 const int kMaxPlayers = 6;
@@ -38,8 +38,7 @@ const List<String> kCharacterIds = <String>[
 ];
 
 /// The character a given lobby slot uses.
-String characterForSlot(int slot) =>
-    kCharacterIds[slot % kCharacterIds.length];
+String characterForSlot(int slot) => kCharacterIds[slot % kCharacterIds.length];
 
 /// Deep-link scheme embedded in the host's join QR code.
 const String kJoinUriScheme = 'chaoskitchen';

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:crypto/crypto.dart';
 
 import '../level/level_def.dart';
+import '../systems/match_balance.dart';
 import 'content_validator.dart';
 import 'item_def.dart';
 import 'recipe_def.dart';
@@ -62,13 +63,11 @@ class ContentRegistry<T> {
 }
 
 class TileRegistry extends ContentRegistry<TileDef> {
-  TileRegistry(Iterable<TileDef> entries)
-      : super('tile', entries, (t) => t.id);
+  TileRegistry(Iterable<TileDef> entries) : super('tile', entries, (t) => t.id);
 }
 
 class ItemRegistry extends ContentRegistry<ItemDef> {
-  ItemRegistry(Iterable<ItemDef> entries)
-      : super('item', entries, (t) => t.id);
+  ItemRegistry(Iterable<ItemDef> entries) : super('item', entries, (t) => t.id);
 }
 
 class RecipeRegistry extends ContentRegistry<Recipe> {
@@ -115,7 +114,8 @@ class SheetRef {
 
 /// One character sheet listed in content_index.json.
 class CharacterRef {
-  const CharacterRef({required this.id, required this.image, required this.index});
+  const CharacterRef(
+      {required this.id, required this.image, required this.index});
 
   final String id;
   final String image;
@@ -156,6 +156,8 @@ class ContentIndex {
     required this.itemFiles,
     required this.recipeFiles,
     required this.levelFiles,
+    this.balanceFiles = const [],
+    this.campaignFile,
   });
 
   final int version;
@@ -166,6 +168,8 @@ class ContentIndex {
   final List<String> itemFiles;
   final List<String> recipeFiles;
   final List<String> levelFiles;
+  final List<String> balanceFiles;
+  final String? campaignFile;
 
   static const String path = 'assets/content/content_index.json';
 
@@ -173,8 +177,7 @@ class ContentIndex {
     List<String> stringList(String key) => ((json[key] as List?) ?? const [])
         .map((e) => e.toString())
         .toList(growable: false);
-    List<T> mapList<T>(
-        String key, T Function(Map<String, dynamic>) fromJson) {
+    List<T> mapList<T>(String key, T Function(Map<String, dynamic>) fromJson) {
       return ((json[key] as List?) ?? const [])
           .whereType<Map>()
           .map((e) => fromJson(e.cast<String, dynamic>()))
@@ -190,6 +193,8 @@ class ContentIndex {
       itemFiles: stringList('itemFiles'),
       recipeFiles: stringList('recipeFiles'),
       levelFiles: stringList('levelFiles'),
+      balanceFiles: stringList('balanceFiles'),
+      campaignFile: json['campaignFile'] as String?,
     );
   }
 }
@@ -208,9 +213,13 @@ class ContentDatabase {
     required this.levels,
     required this.sheetSprites,
     required this.contentHash,
+    required this.balance,
+    required this.campaign,
   });
 
   final ContentIndex index;
+  final MatchBalanceData balance;
+  final Map<String, List<String>> campaign;
   final TileRegistry tiles;
   final ItemRegistry items;
   final RecipeRegistry recipes;
@@ -241,7 +250,8 @@ class ContentDatabase {
     }
 
     final indexText = await required(ContentIndex.path);
-    final index = ContentIndex.fromJson(_decodeMap(indexText, ContentIndex.path));
+    final index =
+        ContentIndex.fromJson(_decodeMap(indexText, ContentIndex.path));
 
     final hashInput = StringBuffer(indexText);
     final tiles = <TileDef>[];
@@ -285,6 +295,26 @@ class ContentDatabase {
       levels.add(LevelDef.fromJson(_decodeMap(text, path)));
     }
 
+    final balanceJson = <String, dynamic>{};
+    for (final path in index.balanceFiles) {
+      final text = await required(path);
+      hashInput.write(text);
+      balanceJson.addAll(_decodeMap(text, path));
+    }
+    final balance = index.balanceFiles.isEmpty
+        ? MatchBalanceData.defaults()
+        : MatchBalanceData.fromJson(balanceJson);
+
+    final campaign = <String, List<String>>{};
+    if (index.campaignFile != null) {
+      final text = await required(index.campaignFile!);
+      hashInput.write(text);
+      final raw = _decodeMap(text, index.campaignFile!)['prerequisites'] as Map;
+      for (final entry in raw.entries) {
+        campaign[entry.key as String] =
+            List.unmodifiable((entry.value as List).cast<String>());
+      }
+    }
     // Sprite inventories come from the sheet sidecars; a missing sidecar
     // leaves the sheet empty (rendering falls back to flat colors).
     final sheetSprites = <String, Set<String>>{};
@@ -302,6 +332,8 @@ class ContentDatabase {
 
     final db = ContentDatabase._(
       index: index,
+      balance: balance,
+      campaign: Map.unmodifiable(campaign),
       tiles: TileRegistry(tiles),
       items: ItemRegistry(items),
       recipes: RecipeRegistry(recipes),

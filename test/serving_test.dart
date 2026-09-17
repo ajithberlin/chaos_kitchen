@@ -77,16 +77,19 @@ void main() {
   testWidgets('serving a matching plated dish scores', (tester) async {
     final game = await loadGame(tester);
     faceWindow(game);
-    game.orders.active.add(Order(ContentDatabase.instance!.recipes.byId('salad')));
-    final plate = Item.plate()..plateContents.add('tomato_chopped');
+    game.orders.active
+        .add(Order(ContentDatabase.instance!.recipes.byId('salad')));
+    final plate = Item.plate(plateId: game.plates.takeClean())
+      ..plateContents.add('tomato_chopped');
     game.players.single.held = plate;
 
     await tapInteract(tester, game);
 
     expect(game.scoring.combo, 1);
     expect(game.hud.value.message, startsWith('PERFECT!'));
-    // The served plate comes back dirty for washing.
-    expect(plate.dirty, isTrue);
+    expect(game.players.single.held, isNull);
+    expect(game.plates.dirtyCount, 1);
+    expect(game.orders.completedDishes, 1);
     expect(game.orders.active, isEmpty);
   });
 }

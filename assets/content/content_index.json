@@ -147,5 +147,11 @@
     "assets/content/levels/5-1_hotpot.json",
     "assets/content/levels/6-1_burger.json",
     "assets/content/levels/7-1_hawker.json"
-  ]
+  ],
+  "balanceFiles": [
+    "assets/content/balance/difficulty_profiles.json",
+    "assets/content/balance/level_balance.json",
+    "assets/content/balance/party_profiles.json"
+  ],
+  "campaignFile": "assets/content/progression/campaign.json"
 }

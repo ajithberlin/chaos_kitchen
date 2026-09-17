@@ -57,7 +57,7 @@ class FireHazard extends Component with HasGameReference<ChaosKitchenGame> {
 
     _spreadTimer -= dt;
     if (_spreadTimer <= 0) {
-      _spreadTimer = _spreadInterval;
+      _spreadTimer = _spreadInterval * game.config.fireSpreadMultiplier;
       _spread();
     }
   }

@@ -3,7 +3,7 @@
 An Overcooked-style 2D kitchen time-management game built with **Flutter + Flame**.
 
 Chop tomatoes, grill patties, assemble burgers, wash plates, put out fires and
-survive the dinner rush — solo or with a friend on the same keyboard.
+survive the dinner rush — solo with a friend on the same keyboard, or with up to six chefs over LAN.
 
 ## Run
 
@@ -23,7 +23,7 @@ flutter run -d chrome      # or: flutter run -d windows / macos / linux
 | Throw (2 tiles)   | Left Shift    | Right Shift     |
 
 Hold *interact* at a cutting board to chop (1.2 s), at the sink to wash a dirty
-plate (1 s), or next to a fire to extinguish it (1 s).
+plate from the shared dirty queue (1 s on Normal), or next to a fire to extinguish it (1 s).
 
 On touch devices the game runs full-screen with a camera that follows the
 players. Player 1 is driven by an analog joystick (push it to the rim to
@@ -43,12 +43,24 @@ sprint) with compact translucent USE / THROW / DASH buttons on the right.
   sushi / pizza),
   spawn interval ramps up over the level, timeouts cost points; HUD order
   cards show remaining-time bars.
-- **Serving grades** (4.5): PERFECT (exact match), PARTIAL (valid subset),
-  WRONG (penalty). Served plates come back dirty.
+- **Difficulty and leveling**: choose Easy / Normal / Hard before a shift.
+  Dish targets, recipe variety, customer patience, arrival pace, and hazards
+  resolve from JSON balance profiles for 1–6 chefs. Stars require completed
+  dishes; score is a separate record. Three-star ticket availability is tested,
+  but targets and large-party map capacity remain provisional pending playtests.
+- **Finite plates**: Normal starts with `chefs + 2` shared plates; Easy adds one,
+  Hard removes one. Serving sends dirty plates directly to the washer queue.
+  Hold interact empty-handed at a sink to wash later; clean plates return to
+  the shared rack. Trashing food leaves a dirty plate instead of cleaning it.
+- **Progression**: successful shifts unlock successors. Best results are saved
+  by difficulty, mode, and party size with cosmetic rank rewards. Failed runs
+  do not unlock shifts; LAN dropouts make the remainder practice-only.
+- **Serving grades** (4.5): PERFECT (exact match), PARTIAL (valid subset, no points),
+  WRONG (penalty). Served plates return dirty to the shared washer queue.
 - **Scoring** (4.6): base + time bonus, combo multiplier up to x2.0 with a
   6 s decay window.
 - **Hazards** (4.7): fires ignite flammable tiles and spread BFS-style;
-  boss level doubles the order rate after 2:30.
+  boss rush increases the order rate by difficulty after 2:30.
 - **Throwing** (4.9): toss the held item 2 tiles; it lands on an empty
   counter or on the floor (walk over it to pick it up).
 - **Levels**: World 1 with 1-1 .. 1-Boss, including the Dishes Kitchen level,

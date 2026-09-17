@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../game/level/level_def.dart';
+import '../../game/systems/match_balance.dart';
 import '../../game/registry/content_database.dart';
 import '../../net/discovery.dart';
 import '../../net/host_session.dart';
@@ -30,6 +31,7 @@ class _HostLobbyScreenState extends State<HostLobbyScreen> {
   List<String> _addresses = const <String>[];
   String? _error;
   bool _opening = false;
+  GameDifficulty _difficulty = GameDifficulty.normal;
   LevelDef _level = ContentDatabase.instance!.levels.all.first;
 
   @override
@@ -59,6 +61,7 @@ class _HostLobbyScreenState extends State<HostLobbyScreen> {
     );
     try {
       await session.start();
+      session.configureMatch(_level.id, difficulty: _difficulty);
     } catch (_) {
       await session.dispose();
       if (!mounted) return;
@@ -80,15 +83,17 @@ class _HostLobbyScreenState extends State<HostLobbyScreen> {
     });
   }
 
-  void _start(LobbyState state) {
+  void _start(LobbyState state) async {
     final session = _session;
     if (session == null) return;
-    session.startMatch(_level.id);
-    Navigator.of(context).push(
+    session.startMatch(_level.id, difficulty: _difficulty);
+    if (!session.lobby.value.started) return;
+    await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => NetworkedGameScreen(level: _level, bridge: session),
       ),
     );
+    if (mounted) await session.returnToLobby();
   }
 
   @override
@@ -172,6 +177,28 @@ class _HostLobbyScreenState extends State<HostLobbyScreen> {
               ),
               const SizedBox(height: 24),
               _levelPicker(),
+              DropdownButton<GameDifficulty>(
+                value: _difficulty,
+                dropdownColor: const Color(0xFF2C2C44),
+                style: const TextStyle(color: Colors.white),
+                items: [
+                  for (final d in GameDifficulty.values)
+                    DropdownMenuItem(
+                        value: d, child: Text(d.name.toUpperCase()))
+                ],
+                onChanged: state.started
+                    ? null
+                    : (value) {
+                        if (value == null) return;
+                        setState(() => _difficulty = value);
+                        session.configureMatch(_level.id, difficulty: value);
+                      },
+              ),
+              if (state.matchConfig != null)
+                Text(
+                    '${_difficulty.name.toUpperCase()} · ${state.count} chefs · '
+                    'Dish targets: ${(state.matchConfig!['dishTargets'] as List).join(' / ')}',
+                    style: const TextStyle(color: Colors.white70)),
               const SizedBox(height: 16),
               SizedBox(
                 height: 56,
@@ -189,8 +216,8 @@ class _HostLobbyScreenState extends State<HostLobbyScreen> {
                       : null,
                   icon: const Icon(Icons.rocket_launch),
                   label: const Text('START MATCH',
-                      style: TextStyle(
-                          fontSize: 17, fontWeight: FontWeight.bold)),
+                      style:
+                          TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
                 ),
               ),
             ],
@@ -288,7 +315,10 @@ class _HostLobbyScreenState extends State<HostLobbyScreen> {
               ),
           ],
           onChanged: (value) {
-            if (value != null) setState(() => _level = value);
+            if (value != null && !(_session?.lobby.value.started ?? false)) {
+              setState(() => _level = value);
+              _session?.configureMatch(value.id, difficulty: _difficulty);
+            }
           },
         ),
       ),

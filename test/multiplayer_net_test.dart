@@ -1,3 +1,8 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:chaos_kitchen/net/network_bridge.dart';
+import 'package:chaos_kitchen/game/systems/match_balance.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -20,6 +25,33 @@ HostSession newHost({int port = 0}) => HostSession(
 
 void main() {
   group('protocol codec', () {
+    test('tracked plates keep identity through cloning and the wire', () {
+      final plate = Item.plate(plateId: 5)..plateContents.add('bun');
+      expect(Item.fromNetId(plate.netId).plateId, 5);
+      expect(Item.fromNetId(plate.netId).plateContents, ['bun']);
+      plate.dirty = true;
+      expect(Item.fromNetId(plate.netId).dirty, true);
+      expect(plate.clone().plateId, 5);
+    });
+    test('ck3 carries authoritative outcome and rejects ck2', () {
+      expect(kNetProtocolVersion, 'ck3');
+      expect(NetMessage.decode('{"v":"ck2","t":"finish","d":{}}'), isNull);
+      final outcome = MatchFinish.fromJson(const MatchFinish(
+              score: 1,
+              stars: 2,
+              completedDishes: 7,
+              missedOrders: 3,
+              runId: 'run',
+              matchConfig: {'difficulty': 'hard'},
+              practice: true)
+          .toJson());
+      expect(outcome.completedDishes, 7);
+      expect(outcome.missedOrders, 3);
+      expect(outcome.runId, 'run');
+      expect(outcome.practice, isTrue);
+      expect(outcome.matchConfig?['difficulty'], 'hard');
+    });
+
     test('lobby state round-trips with six players', () {
       final state = LobbyState(
         roomName: 'Kitchen',
@@ -62,9 +94,13 @@ void main() {
           ),
         ],
         stations: [
-          StationSnapshot(index: 17, item: 'plate_dirty', progress: 0.5, cooking: true),
+          StationSnapshot(
+              index: 17, item: 'plate_dirty', progress: 0.5, cooking: true),
         ],
         fireTiles: [3, 4, 5],
+        floorItems: [
+          FloorItemSnapshot(x: 3, y: 4, item: 'tracked:2:plate_empty')
+        ],
         orders: [
           OrderSnapshot(
             label: 'Burger',
@@ -75,6 +111,7 @@ void main() {
       );
 
       final decoded = GameSnapshot.fromJson(snapshot.toJson());
+      expect(decoded.floorItems.single.item, 'tracked:2:plate_empty');
       expect(decoded.elapsed, closeTo(12.5, 0.01));
       expect(decoded.score, 340);
       expect(decoded.combo, 3);
@@ -196,6 +233,74 @@ void main() {
   });
 
   group('host/client session', () {
+    test('configuration and roster changes reset ready; match roster freezes',
+        () async {
+      final host = newHost();
+      await host.start();
+      host.configureMatch('1-1');
+      final guest = ClientSession(playerName: 'Guest');
+      await guest.connect('127.0.0.1', port: host.boundPort!);
+      await guest.welcomed;
+      await pump();
+      guest.setReady(true);
+      await pump();
+      host.configureMatch('1-1', difficulty: GameDifficulty.hard);
+      expect(host.lobby.value.canStart, isFalse);
+      await pump();
+      guest.setReady(true);
+      await pump();
+      host.startMatch('1-1', difficulty: GameDifficulty.hard);
+      await pump();
+      expect(guest.runId, host.runId);
+      guest.sendLocalInput(InputFrame(moveX: 1));
+      await pump();
+      await guest.dispose();
+      await pump();
+      expect(host.playerCount, 2);
+      expect(host.practice, isTrue);
+      expect(host.disconnectedPlayerIds, {1});
+      expect(host.remoteInput(1), isNull);
+      final late = ClientSession(playerName: 'Late');
+      await late.connect('127.0.0.1', port: host.boundPort!);
+      await expectLater(late.welcomed, throwsA(anything));
+      expect(late.error.value, contains('started'));
+      await late.dispose();
+      await host.dispose();
+    });
+
+    test('host loss after welcome surfaces an abort error', () async {
+      final host = newHost();
+      await host.start();
+      final guest = ClientSession(playerName: 'Guest');
+      await guest.connect('127.0.0.1', port: host.boundPort!);
+      await guest.welcomed;
+      await host.dispose();
+      await pump();
+      expect(guest.connectionError!.value, contains('closed'));
+      await guest.dispose();
+    });
+
+    test('content mismatch is denied before seating a guest', () async {
+      final host = newHost();
+      await host.start();
+      final socket = await Socket.connect('127.0.0.1', host.boundPort!);
+      final response = socket
+          .cast<List<int>>()
+          .transform(utf8.decoder)
+          .transform(const LineSplitter())
+          .first;
+      socket.write('${NetMessage(NetMessageType.hello, {
+            'name': 'Bad',
+            'contentHash': 'different'
+          }).encode()}\n');
+      final denial = NetMessage.decode(await response)!;
+      expect(denial.type, NetMessageType.deny);
+      expect(denial.data['reason'], contains('mismatch'));
+      expect(host.playerCount, 1);
+      socket.destroy();
+      await host.dispose();
+    });
+
     test('host is player 0 and a guest joins the six-seat lobby', () async {
       final host = newHost();
       await host.start();
@@ -335,10 +440,11 @@ void main() {
 
     test('unknown message types and non-map payloads are rejected/sanitised',
         () {
-      expect(NetMessage.decode('{"v":"$kNetProtocolVersion","t":"nope","d":{}}'),
+      expect(
+          NetMessage.decode('{"v":"$kNetProtocolVersion","t":"nope","d":{}}'),
           isNull);
-      final sanitised = NetMessage.decode(
-          '{"v":"$kNetProtocolVersion","t":"lobby","d":42}');
+      final sanitised =
+          NetMessage.decode('{"v":"$kNetProtocolVersion","t":"lobby","d":42}');
       expect(sanitised?.type, NetMessageType.lobby);
       expect(sanitised?.data, isEmpty);
     });
@@ -373,19 +479,19 @@ void main() {
 
   group('connectivity mapping', () {
     test('maps wifi / ethernet / vpn to wifi', () {
-      expect(linkKindFromResults(const [ConnectivityResult.wifi]),
-          LinkKind.wifi);
+      expect(
+          linkKindFromResults(const [ConnectivityResult.wifi]), LinkKind.wifi);
       expect(linkKindFromResults(const [ConnectivityResult.ethernet]),
           LinkKind.wifi);
-      expect(linkKindFromResults(const [ConnectivityResult.vpn]),
-          LinkKind.wifi);
+      expect(
+          linkKindFromResults(const [ConnectivityResult.vpn]), LinkKind.wifi);
     });
 
     test('maps mobile, none and other', () {
       expect(linkKindFromResults(const [ConnectivityResult.mobile]),
           LinkKind.mobile);
-      expect(linkKindFromResults(const [ConnectivityResult.none]),
-          LinkKind.none);
+      expect(
+          linkKindFromResults(const [ConnectivityResult.none]), LinkKind.none);
       expect(linkKindFromResults(const [ConnectivityResult.bluetooth]),
           LinkKind.other);
       expect(linkKindFromResults(const []), LinkKind.none);
@@ -402,6 +508,67 @@ void main() {
   });
 
   group('session lifecycle', () {
+    test('host returning to lobby aborts a running guest without rewards',
+        () async {
+      final host = newHost();
+      await host.start();
+      final guest = ClientSession(playerName: 'Guest');
+      addTearDown(() async {
+        await guest.dispose();
+        await host.dispose();
+      });
+      await guest.connect('127.0.0.1', port: host.boundPort!);
+      await guest.welcomed;
+      host.configureMatch('1-1');
+      await pump();
+      guest.setReady(true);
+      await pump();
+      host.startMatch('1-1');
+      await pump();
+      await host.returnToLobby();
+      await pump();
+      expect(guest.error.value, contains('cancelled'));
+      expect(guest.finished.value, isNull);
+      expect(guest.lobby.value.started, false);
+    });
+
+    test('a room can finish and start a second configured shift', () async {
+      final host = newHost();
+      await host.start();
+      final guest = ClientSession(playerName: 'Guest');
+      addTearDown(() async {
+        await guest.dispose();
+        await host.dispose();
+      });
+      await guest.connect('127.0.0.1', port: host.boundPort!);
+      await guest.welcomed;
+      host.configureMatch('1-1');
+      await pump();
+      guest.setReady(true);
+      await pump();
+      host.startMatch('1-1');
+      await pump();
+      final firstRun = host.runId;
+      host.reportOutcome(
+          const MatchFinish(score: 10, stars: 1, completedDishes: 6));
+      await pump();
+      expect(guest.finished.value?.completedDishes, 6);
+      await host.returnToLobby();
+      await pump();
+      expect(guest.lobby.value.started, false);
+      expect(guest.finished.value, isNull);
+      expect(host.lobby.value.canStart, false);
+      guest.setReady(true);
+      await pump();
+      host.startMatch('1-1');
+      await pump();
+      expect(host.runId, isNot(firstRun));
+      host.reportOutcome(
+          const MatchFinish(score: 20, stars: 2, completedDishes: 9));
+      await pump();
+      expect(guest.finished.value?.completedDishes, 9);
+    });
+
     test('guests are seated in order and get slot characters', () async {
       final host = newHost();
       await host.start();
@@ -420,6 +587,9 @@ void main() {
       expect(roster[1].character, characterForSlot(1));
       expect(roster[2].character, characterForSlot(2));
 
+      first.setReady(true);
+      second.setReady(true);
+      await pump();
       host.startMatch('1-3');
       await pump();
       expect(host.startedLevelId, '1-3');

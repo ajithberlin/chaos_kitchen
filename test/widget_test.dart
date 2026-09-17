@@ -134,9 +134,9 @@ void main() {
       MaterialApp(home: Scaffold(body: KitchenHud(state: state))),
     );
 
-    expect(find.text('SCORE'), findsOneWidget);
+    expect(find.text('SERVED'), findsOneWidget);
     expect(find.text('TIME LEFT'), findsOneWidget);
-    expect(find.text('FIRST SHIFT'), findsOneWidget);
+    expect(find.textContaining('Served 0 / 0'), findsOneWidget);
     expect(find.byType(PixelSticker), findsNothing);
   });
 

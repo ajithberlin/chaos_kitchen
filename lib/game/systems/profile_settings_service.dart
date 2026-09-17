@@ -1,13 +1,26 @@
 import 'package:flutter/foundation.dart';
 
 import 'audio_manager.dart';
+import 'progression_service.dart';
 
 /// Represents a selectable chef character avatar.
 enum ChefAvatar {
-  cat(id: 'cat', displayName: 'Chef Whiskers', assetPath: 'assets/images/characters/cat.png'),
-  dog(id: 'dog', displayName: 'Chef Barkly', assetPath: 'assets/images/characters/dog.png'),
-  raccoon(id: 'raccoon', displayName: 'Chef Bandit', assetPath: 'assets/images/characters/raccoon.png'),
-  chicken(id: 'chicken', displayName: 'Chef Cluck', assetPath: 'assets/images/characters/chicken.png'),
+  cat(
+      id: 'cat',
+      displayName: 'Chef Whiskers',
+      assetPath: 'assets/images/characters/cat.png'),
+  dog(
+      id: 'dog',
+      displayName: 'Chef Barkly',
+      assetPath: 'assets/images/characters/dog.png'),
+  raccoon(
+      id: 'raccoon',
+      displayName: 'Chef Bandit',
+      assetPath: 'assets/images/characters/raccoon.png'),
+  chicken(
+      id: 'chicken',
+      displayName: 'Chef Cluck',
+      assetPath: 'assets/images/characters/chicken.png'),
   human(id: 'human', displayName: 'Chef Hero', assetPath: '');
 
   const ChefAvatar({
@@ -30,30 +43,63 @@ enum ChefAvatar {
 
 /// Central state manager for the player's profile and game settings.
 class ProfileSettingsService extends ChangeNotifier {
-  ProfileSettingsService._();
+  ProfileSettingsService._() {
+    final saved = ProgressionService.instance.settings;
+    _chefName = saved['chefName'] is String &&
+            (saved['chefName'] as String).trim().isNotEmpty
+        ? saved['chefName'] as String
+        : _chefName;
+    _avatar = ChefAvatar.fromId(
+        saved['avatar'] is String ? saved['avatar'] as String : 'cat');
+    _bgmVolume = _volume(saved['bgmVolume'], 0.5);
+    _sfxVolume = _volume(saved['sfxVolume'], 0.8);
+    _muted = saved['muted'] is bool ? saved['muted'] as bool : false;
+    _screenShake =
+        saved['screenShake'] is bool ? saved['screenShake'] as bool : true;
+    _touchControls = ['auto', 'always', 'off'].contains(saved['touchControls'])
+        ? saved['touchControls'] as String
+        : 'auto';
+    if (saved.containsKey('muted')) AudioManager.instance.muted = _muted;
+    ProgressionService.instance.addListener(notifyListeners);
+  }
+  static double _volume(dynamic value, double fallback) =>
+      value is num && value.isFinite && value >= 0 && value <= 1
+          ? value.toDouble()
+          : fallback;
+  void _saveSettings() {
+    ProgressionService.instance.saveSettings({
+      'chefName': _chefName,
+      'avatar': _avatar.id,
+      'bgmVolume': _bgmVolume,
+      'sfxVolume': _sfxVolume,
+      'muted': _muted,
+      'screenShake': _screenShake,
+      'touchControls': _touchControls,
+    }).catchError((Object error) {
+      debugPrint('Could not save settings: $error');
+    });
+    notifyListeners();
+  }
 
   static final ProfileSettingsService instance = ProfileSettingsService._();
 
   // --- Profile State ---
   String _chefName = 'Chef Cookie';
   ChefAvatar _avatar = ChefAvatar.cat;
-  int _coins = 0;
-  int _experience = 25;
-  int _shiftsCompleted = 0;
-  int _highScore = 0;
 
   String get chefName => _chefName;
   ChefAvatar get avatar => _avatar;
-  int get coins => _coins;
-  int get experience => _experience;
-  int get shiftsCompleted => _shiftsCompleted;
-  int get highScore => _highScore;
+  int get coins => ProgressionService.instance.coins;
+  int get experience => ProgressionService.instance.experience;
+  int get shiftsCompleted => ProgressionService.instance.shiftsCompleted;
+  int get highScore => ProgressionService.instance.highScore;
 
-  /// Computed level based on total experience / stars.
-  int get level => 1 + (_experience ~/ 100);
+  /// Cosmetic rank with an increasing XP requirement.
+  int get level => ProgressionService.instance.rank;
 
-  /// XP within current level (0 to 99).
-  int get levelProgressXp => _experience % 100;
+  /// XP earned toward the current rank requirement.
+  int get levelProgressXp => ProgressionService.instance.rankProgress;
+  int get levelRequiredXp => ProgressionService.instance.rankRequirement;
 
   /// Title based on level.
   String get chefTitle {
@@ -84,33 +130,13 @@ class ProfileSettingsService extends ChangeNotifier {
     final trimmed = name.trim();
     if (trimmed.isEmpty || trimmed == _chefName) return;
     _chefName = trimmed;
-    notifyListeners();
+    _saveSettings();
   }
 
   void setAvatar(ChefAvatar avatar) {
     if (_avatar == avatar) return;
     _avatar = avatar;
-    notifyListeners();
-  }
-
-  void addCoins(int amount) {
-    if (amount <= 0) return;
-    _coins += amount;
-    notifyListeners();
-  }
-
-  void addExperience(int amount) {
-    if (amount <= 0) return;
-    _experience += amount;
-    notifyListeners();
-  }
-
-  void recordShiftCompleted({required int score, required int stars}) {
-    _shiftsCompleted++;
-    if (score > _highScore) _highScore = score;
-    _experience += (stars * 40) + (score ~/ 10);
-    _coins += (stars * 15) + (score ~/ 20);
-    notifyListeners();
+    _saveSettings();
   }
 
   // --- Settings Mutations ---
@@ -119,12 +145,12 @@ class ProfileSettingsService extends ChangeNotifier {
     if (!_muted) {
       AudioManager.instance.playBgm(AudioManager.bgmMenu, volume: _bgmVolume);
     }
-    notifyListeners();
+    _saveSettings();
   }
 
   void setSfxVolume(double volume) {
     _sfxVolume = volume.clamp(0.0, 1.0);
-    notifyListeners();
+    _saveSettings();
   }
 
   void setMuted(bool isMuted) {
@@ -135,41 +161,44 @@ class ProfileSettingsService extends ChangeNotifier {
     } else {
       AudioManager.instance.playBgm(AudioManager.bgmMenu, volume: _bgmVolume);
     }
-    notifyListeners();
+    _saveSettings();
   }
 
   void toggleMute() => setMuted(!_muted);
 
   void setScreenShake(bool enabled) {
     _screenShake = enabled;
-    notifyListeners();
+    _saveSettings();
   }
 
   void setTouchControls(String mode) {
     _touchControls = mode;
-    notifyListeners();
+    _saveSettings();
   }
 
   /// Play a test SFX using current volume.
   void previewSfx() {
     if (_muted) return;
-    AudioManager.instance.playSfx(AudioManager.sfxServePerfect, volume: _sfxVolume);
+    AudioManager.instance
+        .playSfx(AudioManager.sfxServePerfect, volume: _sfxVolume);
   }
 
+  Future<void> addCoins(int amount) =>
+      ProgressionService.instance.addCoins(amount);
+  Future<void> addExperience(int amount) =>
+      ProgressionService.instance.addExperience(amount);
+
   /// Reset all player data to initial defaults.
-  void resetAllProgress() {
+  Future<void> resetAllProgress() async {
+    await ProgressionService.instance.reset();
     _chefName = 'Chef Cookie';
     _avatar = ChefAvatar.cat;
-    _coins = 0;
-    _experience = 0;
-    _shiftsCompleted = 0;
-    _highScore = 0;
     _bgmVolume = 0.5;
     _sfxVolume = 0.8;
     _muted = false;
     _screenShake = true;
     _touchControls = 'auto';
     AudioManager.instance.muted = false;
-    notifyListeners();
+    _saveSettings();
   }
 }

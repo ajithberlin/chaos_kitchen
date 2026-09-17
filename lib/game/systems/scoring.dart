@@ -7,6 +7,8 @@ import '../components/order.dart';
 /// Combo: +1 per perfect serve; multiplier = 1 + 0.1 * combo, capped at 2.0.
 /// The combo decays to zero if no perfect serve happens within 6 seconds.
 class Scoring {
+  Scoring({this.wrongPenaltyValue = wrongPenalty});
+  final int wrongPenaltyValue;
   int score = 0;
   int combo = 0;
 
@@ -43,15 +45,13 @@ class Scoring {
         _sincePerfect = 0;
         return points;
       case ServeGrade.partial:
-        final points = (baseScore * 0.5 * multiplier).round();
-        score += points;
-        return points;
+        return 0;
       case ServeGrade.wrong:
-        score = score - wrongPenalty;
+        score = score - wrongPenaltyValue;
         if (score < 0) score = 0;
         combo = 0;
         _sincePerfect = 0;
-        return -wrongPenalty;
+        return -wrongPenaltyValue;
     }
   }
 

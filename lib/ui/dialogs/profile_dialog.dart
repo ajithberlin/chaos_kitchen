@@ -122,7 +122,8 @@ class _ProfileDialogState extends State<ProfileDialog> {
           const Spacer(),
           IconButton(
             onPressed: () => Navigator.of(context).pop(),
-            icon: const Icon(Icons.close_rounded, color: Color(0xFF9C9AB4), size: 22),
+            icon: const Icon(Icons.close_rounded,
+                color: Color(0xFF9C9AB4), size: 22),
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(),
             tooltip: 'Close',
@@ -214,7 +215,8 @@ class _ProfileDialogState extends State<ProfileDialog> {
                         ),
                       ),
                       IconButton(
-                        icon: const Icon(Icons.edit_rounded, size: 16, color: Color(0xFFF9C74F)),
+                        icon: const Icon(Icons.edit_rounded,
+                            size: 16, color: Color(0xFFF9C74F)),
                         padding: const EdgeInsets.symmetric(horizontal: 8),
                         constraints: const BoxConstraints(),
                         tooltip: 'Edit Name',
@@ -233,16 +235,19 @@ class _ProfileDialogState extends State<ProfileDialog> {
                           ),
                           decoration: const InputDecoration(
                             isDense: true,
-                            contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                            contentPadding: EdgeInsets.symmetric(
+                                horizontal: 8, vertical: 4),
                             focusedBorder: UnderlineInputBorder(
-                              borderSide: BorderSide(color: Color(0xFFF9C74F), width: 2),
+                              borderSide: BorderSide(
+                                  color: Color(0xFFF9C74F), width: 2),
                             ),
                           ),
                           onSubmitted: (_) => _saveName(),
                         ),
                       ),
                       IconButton(
-                        icon: const Icon(Icons.check_rounded, size: 20, color: Color(0xFF52B788)),
+                        icon: const Icon(Icons.check_rounded,
+                            size: 20, color: Color(0xFF52B788)),
                         padding: const EdgeInsets.symmetric(horizontal: 6),
                         constraints: const BoxConstraints(),
                         onPressed: _saveName,
@@ -279,16 +284,18 @@ class _ProfileDialogState extends State<ProfileDialog> {
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(4),
                         child: LinearProgressIndicator(
-                          value: profile.levelProgressXp / 100.0,
+                          value:
+                              profile.levelProgressXp / profile.levelRequiredXp,
                           minHeight: 8,
                           backgroundColor: const Color(0xFF131522),
-                          valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFFF9C74F)),
+                          valueColor: const AlwaysStoppedAnimation<Color>(
+                              Color(0xFFF9C74F)),
                         ),
                       ),
                     ),
                     const SizedBox(width: 8),
                     Text(
-                      '${profile.levelProgressXp}/100 XP',
+                      '${profile.levelProgressXp}/${profile.levelRequiredXp} XP',
                       style: const TextStyle(
                         color: Color(0xFF9C9AB4),
                         fontFamily: 'monospace',
@@ -319,10 +326,14 @@ class _ProfileDialogState extends State<ProfileDialog> {
             width: 96,
             padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
             decoration: BoxDecoration(
-              color: isSelected ? const Color(0xFF2C3452) : const Color(0xFF1F2338),
+              color: isSelected
+                  ? const Color(0xFF2C3452)
+                  : const Color(0xFF1F2338),
               borderRadius: BorderRadius.circular(10),
               border: Border.all(
-                color: isSelected ? const Color(0xFFF9C74F) : const Color(0xFF38415F),
+                color: isSelected
+                    ? const Color(0xFFF9C74F)
+                    : const Color(0xFF38415F),
                 width: isSelected ? 2.0 : 1.0,
               ),
               boxShadow: [
@@ -348,7 +359,9 @@ class _ProfileDialogState extends State<ProfileDialog> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: isSelected ? const Color(0xFFFFF1D0) : const Color(0xFF9C9AB4),
+                    color: isSelected
+                        ? const Color(0xFFFFF1D0)
+                        : const Color(0xFF9C9AB4),
                     fontFamily: 'monospace',
                     fontSize: 9,
                     fontWeight: isSelected ? FontWeight.w900 : FontWeight.w700,
@@ -386,13 +399,15 @@ class _ProfileDialogState extends State<ProfileDialog> {
           ),
           Container(width: 1, height: 32, color: const Color(0xFF353C58)),
           _StatColumn(
-            icon: const Icon(Icons.restaurant_rounded, color: Color(0xFF52B788), size: 20),
+            icon: const Icon(Icons.restaurant_rounded,
+                color: Color(0xFF52B788), size: 20),
             value: '${profile.shiftsCompleted}',
             label: 'SHIFTS',
           ),
           Container(width: 1, height: 32, color: const Color(0xFF353C58)),
           _StatColumn(
-            icon: const Icon(Icons.emoji_events_rounded, color: Color(0xFFF97316), size: 20),
+            icon: const Icon(Icons.emoji_events_rounded,
+                color: Color(0xFFF97316), size: 20),
             value: '${profile.highScore}',
             label: 'BEST SCORE',
           ),
@@ -432,7 +447,8 @@ class _ProfileDialogState extends State<ProfileDialog> {
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFFF9C74F),
               foregroundColor: const Color(0xFF171527),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8)),
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
             ),
             child: const Text(

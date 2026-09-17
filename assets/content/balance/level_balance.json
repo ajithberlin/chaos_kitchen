@@ -1,0 +1,324 @@
+{
+  "status": "Provisional tuning. Preparation budgets are conservative estimates, not measurements. Existing maps support 1\u20136 provisionally; station capacity, washer contention and throughput require playtests and layout variants.",
+  "levels": {
+    "1-1": {
+      "baseDishTarget": 4,
+      "recipePools": {
+        "easy": [
+          "salad"
+        ],
+        "normal": [
+          "salad",
+          "burger"
+        ],
+        "hard": [
+          "salad",
+          "burger"
+        ]
+      },
+      "preparationEstimates": {
+        "salad": 30,
+        "burger": 35
+      }
+    },
+    "1-2": {
+      "baseDishTarget": 5,
+      "recipePools": {
+        "easy": [
+          "salad",
+          "burger"
+        ],
+        "normal": [
+          "salad",
+          "burger",
+          "deluxe"
+        ],
+        "hard": [
+          "salad",
+          "burger",
+          "deluxe"
+        ]
+      },
+      "preparationEstimates": {
+        "salad": 30,
+        "burger": 35,
+        "deluxe": 40
+      }
+    },
+    "1-3": {
+      "baseDishTarget": 5,
+      "recipePools": {
+        "easy": [
+          "salad",
+          "burger"
+        ],
+        "normal": [
+          "salad",
+          "burger",
+          "deluxe"
+        ],
+        "hard": [
+          "salad",
+          "burger",
+          "deluxe"
+        ]
+      },
+      "preparationEstimates": {
+        "salad": 30,
+        "burger": 35,
+        "deluxe": 40
+      }
+    },
+    "1-4": {
+      "baseDishTarget": 6,
+      "recipePools": {
+        "easy": [
+          "salad",
+          "burger"
+        ],
+        "normal": [
+          "salad",
+          "burger",
+          "deluxe"
+        ],
+        "hard": [
+          "salad",
+          "burger",
+          "deluxe"
+        ]
+      },
+      "preparationEstimates": {
+        "salad": 30,
+        "burger": 35,
+        "deluxe": 40
+      }
+    },
+    "1-5": {
+      "baseDishTarget": 8,
+      "recipePools": {
+        "easy": [
+          "ramen",
+          "sushi"
+        ],
+        "normal": [
+          "ramen",
+          "sushi",
+          "pizza"
+        ],
+        "hard": [
+          "ramen",
+          "sushi",
+          "pizza"
+        ]
+      },
+      "preparationEstimates": {
+        "ramen": 18,
+        "sushi": 18,
+        "pizza": 18
+      }
+    },
+    "1-6": {
+      "baseDishTarget": 8,
+      "recipePools": {
+        "easy": [
+          "coffee",
+          "latte",
+          "milkshake"
+        ],
+        "normal": [
+          "coffee",
+          "latte",
+          "milkshake",
+          "matcha_latte",
+          "ramen"
+        ],
+        "hard": [
+          "coffee",
+          "latte",
+          "milkshake",
+          "matcha_latte",
+          "ramen",
+          "sushi",
+          "pizza"
+        ]
+      },
+      "preparationEstimates": {
+        "coffee": 18,
+        "latte": 18,
+        "milkshake": 18,
+        "matcha_latte": 18,
+        "ramen": 18,
+        "sushi": 18,
+        "pizza": 18
+      }
+    },
+    "1-Boss": {
+      "baseDishTarget": 8,
+      "recipePools": {
+        "easy": [
+          "salad",
+          "burger"
+        ],
+        "normal": [
+          "salad",
+          "burger",
+          "deluxe"
+        ],
+        "hard": [
+          "salad",
+          "burger",
+          "deluxe"
+        ]
+      },
+      "preparationEstimates": {
+        "salad": 30,
+        "burger": 35,
+        "deluxe": 40
+      }
+    },
+    "2-1": {
+      "baseDishTarget": 6,
+      "recipePools": {
+        "easy": [
+          "pancake_recipe_1",
+          "pancake_recipe_2"
+        ],
+        "normal": [
+          "pancake_recipe_1",
+          "pancake_recipe_2",
+          "pancake_recipe_3"
+        ],
+        "hard": [
+          "pancake_recipe_1",
+          "pancake_recipe_2",
+          "pancake_recipe_3"
+        ]
+      },
+      "preparationEstimates": {
+        "pancake_recipe_1": 30,
+        "pancake_recipe_2": 35,
+        "pancake_recipe_3": 40
+      }
+    },
+    "3-1": {
+      "baseDishTarget": 6,
+      "recipePools": {
+        "easy": [
+          "singapore_recipe_2",
+          "singapore_recipe_1"
+        ],
+        "normal": [
+          "singapore_recipe_2",
+          "singapore_recipe_3",
+          "singapore_recipe_1"
+        ],
+        "hard": [
+          "singapore_recipe_2",
+          "singapore_recipe_3",
+          "singapore_recipe_1"
+        ]
+      },
+      "preparationEstimates": {
+        "singapore_recipe_2": 18,
+        "singapore_recipe_3": 25,
+        "singapore_recipe_1": 40
+      }
+    },
+    "4-1": {
+      "baseDishTarget": 7,
+      "recipePools": {
+        "easy": [
+          "chinese_recipe_1",
+          "chinese_recipe_2"
+        ],
+        "normal": [
+          "chinese_recipe_1",
+          "chinese_recipe_2",
+          "chinese_recipe_3"
+        ],
+        "hard": [
+          "chinese_recipe_1",
+          "chinese_recipe_2",
+          "chinese_recipe_3"
+        ]
+      },
+      "preparationEstimates": {
+        "chinese_recipe_1": 30,
+        "chinese_recipe_2": 35,
+        "chinese_recipe_3": 40
+      }
+    },
+    "5-1": {
+      "baseDishTarget": 7,
+      "recipePools": {
+        "easy": [
+          "hotpot_recipe_1",
+          "hotpot_recipe_2"
+        ],
+        "normal": [
+          "hotpot_recipe_1",
+          "hotpot_recipe_2",
+          "hotpot_recipe_3"
+        ],
+        "hard": [
+          "hotpot_recipe_1",
+          "hotpot_recipe_2",
+          "hotpot_recipe_3"
+        ]
+      },
+      "preparationEstimates": {
+        "hotpot_recipe_1": 30,
+        "hotpot_recipe_2": 35,
+        "hotpot_recipe_3": 40
+      }
+    },
+    "6-1": {
+      "baseDishTarget": 8,
+      "recipePools": {
+        "easy": [
+          "burger_recipe_1",
+          "burger_recipe_2"
+        ],
+        "normal": [
+          "burger_recipe_1",
+          "burger_recipe_2",
+          "burger_recipe_3"
+        ],
+        "hard": [
+          "burger_recipe_1",
+          "burger_recipe_2",
+          "burger_recipe_3"
+        ]
+      },
+      "preparationEstimates": {
+        "burger_recipe_1": 30,
+        "burger_recipe_2": 35,
+        "burger_recipe_3": 40
+      }
+    },
+    "7-1": {
+      "baseDishTarget": 8,
+      "recipePools": {
+        "easy": [
+          "hawker_recipe_1",
+          "hawker_recipe_2"
+        ],
+        "normal": [
+          "hawker_recipe_1",
+          "hawker_recipe_2",
+          "hawker_recipe_3"
+        ],
+        "hard": [
+          "hawker_recipe_1",
+          "hawker_recipe_2",
+          "hawker_recipe_3"
+        ]
+      },
+      "preparationEstimates": {
+        "hawker_recipe_1": 30,
+        "hawker_recipe_2": 35,
+        "hawker_recipe_3": 40
+      }
+    }
+  }
+}

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'game/systems/audio_manager.dart';
+import 'game/systems/progression_service.dart';
 import 'ui/loading_screen.dart';
 import 'ui/pixel_ui.dart';
 
@@ -13,6 +14,7 @@ const kLandscapeOrientations = <DeviceOrientation>[
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await SystemChrome.setPreferredOrientations(kLandscapeOrientations);
+  await ProgressionService.instance.initialize();
   AudioManager.instance.init();
   runApp(const ChaosKitchenApp());
 }

@@ -16,6 +16,11 @@ class HudState {
     required this.orders,
     required this.message,
     required this.levelName,
+    this.completedDishes = 0,
+    this.dishTargets = const [],
+    this.cleanPlates = 0,
+    this.dirtyPlates = 0,
+    this.difficulty = 'Normal',
   });
 
   factory HudState.empty() => const HudState(
@@ -37,6 +42,16 @@ class HudState {
   final List<OrderView> orders;
   final String message;
   final String levelName;
+  final int completedDishes;
+  final List<int> dishTargets;
+  final int cleanPlates;
+  final int dirtyPlates;
+  final String difficulty;
+  int get nextTarget => dishTargets.firstWhere((t) => t > completedDishes,
+      orElse: () => dishTargets.isEmpty ? 0 : dishTargets.last);
+  String get serviceSummary =>
+      'Served $completedDishes / $nextTarget · $difficulty';
+  String get plateSummary => 'Plates: $cleanPlates clean · $dirtyPlates dirty';
 }
 
 class OrderView {
@@ -233,8 +248,9 @@ class _KitchenHudState extends State<KitchenHud> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _MetricPanel(
-          label: 'SCORE',
-          value: '${s.score}',
+          label: 'SERVED',
+          value: '${s.completedDishes} / ${s.nextTarget}',
+          footer: '${s.score} points',
           accent: KitchenPalette.butter,
           width: 142,
         ),
@@ -256,7 +272,7 @@ class _KitchenHudState extends State<KitchenHud> {
               Padding(
                 padding: const EdgeInsets.only(left: 4, bottom: 5),
                 child: Text(
-                  s.levelName.toUpperCase(),
+                  '${s.serviceSummary}   ${s.plateSummary}',
                   style: const TextStyle(
                     color: KitchenPalette.cream,
                     fontFamily: 'monospace',
@@ -284,8 +300,9 @@ class _KitchenHudState extends State<KitchenHud> {
           children: [
             Expanded(
               child: _MetricPanel(
-                label: 'SCORE',
-                value: '${s.score}',
+                label: 'SERVED',
+                value: '${s.completedDishes} / ${s.nextTarget}',
+                footer: s.plateSummary,
                 accent: KitchenPalette.butter,
               ),
             ),
@@ -295,7 +312,7 @@ class _KitchenHudState extends State<KitchenHud> {
         ),
         const SizedBox(height: 8),
         Text(
-          s.levelName.toUpperCase(),
+          '${s.serviceSummary}   ${s.plateSummary}',
           style: const TextStyle(
             color: KitchenPalette.cream,
             fontFamily: 'monospace',

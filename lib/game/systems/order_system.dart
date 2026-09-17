@@ -7,59 +7,57 @@ import '../components/order.dart';
 import '../registry/content_database.dart';
 import '../registry/recipe_def.dart';
 import 'audio_manager.dart';
+import 'order_pacing.dart';
 
 /// Spawns and times out customer orders (GDD 4.3).
 ///
-/// Difficulty ramp: spawn interval lerps from the level's start value to its
-/// end value across the level duration. Boss levels double the order rate
-/// after [LevelDef.bossRushTime] seconds (GDD 4.7 rush event).
+/// Arrival rates, patience and queue capacity come from the resolved match.
+/// Boss rush changes pressure without changing the fixed dish objectives.
 class OrderSystem extends Component with HasGameReference<ChaosKitchenGame> {
   OrderSystem();
 
   final List<Order> active = [];
-  final Random _rng = Random();
+  late final Random _rng = Random(game.config.seed);
+  int completedDishes = 0;
+  int missedOrders = 0;
+  int _created = 0;
+  String? _lastRecipe;
+  int _consecutive = 0;
 
-  double _spawnTimer = 2.5;
-  static const int maxActive = 4;
-
-  /// Penalty applied when an order times out.
-  static const int timeoutPenalty = 15;
-
+  double _spawnTimer = 3;
   bool _rushAnnounced = false;
 
-  double get _currentInterval {
-    final level = game.level;
-    final t = (game.elapsed / level.duration).clamp(0.0, 1.0);
-    var interval = level.orderIntervalStart +
-        (level.orderIntervalEnd - level.orderIntervalStart) * t;
-    if (level.isBoss && game.elapsed >= level.bossRushTime) {
-      interval /= 2;
-    }
-    return interval;
-  }
+  double get _currentInterval =>
+      OrderPacing.interval(game.level, game.config, game.elapsed);
 
   @override
   void update(double dt) {
     super.update(dt);
-    if (game.finished) return;
+    if (game.finished || game.elapsed + dt >= game.level.duration) return;
     if (game.isClient) return;
 
     final level = game.level;
 
-    if (level.isBoss && !_rushAnnounced && game.elapsed >= level.bossRushTime) {
+    if (level.isBoss &&
+        !_rushAnnounced &&
+        game.elapsed >= level.bossRushTime - 5) {
       _rushAnnounced = true;
-      game.showMessage('RUSH HOUR!');
+      game.showMessage('Rush hour in 5 seconds!');
       AudioManager.instance.playSfx(AudioManager.sfxOrderSpawn, volume: 1.0);
     }
 
-    // Spawn.
-    _spawnTimer -= dt;
-    if (_spawnTimer <= 0) {
+    // Keep one pending arrival when full, never a hidden backlog.
+    _spawnTimer = max(0, _spawnTimer - dt);
+    if (_spawnTimer <= 0 &&
+        active.length < game.config.maxActiveOrders &&
+        game.elapsed <= level.duration - game.config.referencePrepSeconds) {
+      final recipe = _pickRecipe();
+      active.add(Order(recipe,
+          id: ++_created,
+          patience: max(recipe.timeLimit * game.config.patienceMultiplier,
+              game.config.referencePrepSeconds * 1.2)));
       _spawnTimer = _currentInterval;
-      if (active.length < maxActive) {
-        active.add(Order(_pickRecipe()));
-        AudioManager.instance.playSfx(AudioManager.sfxOrderSpawn);
-      }
+      AudioManager.instance.playSfx(AudioManager.sfxOrderSpawn);
     }
 
     // Timeout.
@@ -68,34 +66,47 @@ class OrderSystem extends Component with HasGameReference<ChaosKitchenGame> {
       o.timeLeft -= dt;
       if (o.timeLeft <= 0) {
         active.removeAt(i);
-        game.scoring.fail(timeoutPenalty);
-        game.showMessage('Order missed! -$timeoutPenalty');
+        missedOrders++;
+        game.scoring.fail(game.config.timeoutPenalty);
+        game.showMessage('Order missed! -${game.config.timeoutPenalty}');
         AudioManager.instance.playSfx(AudioManager.sfxOrderExpire);
       }
     }
   }
 
   Recipe _pickRecipe() {
+    final config = game.config;
     final registry = ContentDatabase.instance!.recipes;
-    final pool =
-        game.level.orderPool.map(registry.byId).toList(growable: false);
-    var total = 0;
-    for (final r in pool) {
-      total += r.weight;
+    var index = 0;
+    if (_created >= 2) {
+      final candidates = [
+        for (var i = 0; i < config.recipePool.length; i++)
+          if (config.recipePool.length == 1 ||
+              _consecutive < 2 ||
+              config.recipePool[i] != _lastRecipe)
+            i
+      ];
+      var roll = _rng.nextInt(
+          candidates.fold<int>(0, (sum, i) => sum + config.recipeWeights[i]));
+      for (final i in candidates) {
+        roll -= config.recipeWeights[i];
+        if (roll < 0) {
+          index = i;
+          break;
+        }
+      }
     }
-    var roll = _rng.nextInt(total);
-    for (final r in pool) {
-      roll -= r.weight;
-      if (roll < 0) return r;
-    }
-    return pool.last;
+    final id = config.recipePool[index];
+    _consecutive = id == _lastRecipe ? _consecutive + 1 : 1;
+    _lastRecipe = id;
+    return registry.byId(id);
   }
 
   /// Validate a served plate against active orders (GDD 4.5).
   ///
   /// PERFECT: exact multiset match -> order completed and removed.
   /// PARTIAL: every item belongs to an order's recipe but the plate is
-  ///          incomplete -> small score, order stays open.
+  ///          incomplete -> no score, order stays open.
   /// WRONG:   matches nothing.
   ServeResult serve(List<String> contents) {
     if (contents.isEmpty) return ServeResult(ServeGrade.wrong);
@@ -105,6 +116,7 @@ class OrderSystem extends Component with HasGameReference<ChaosKitchenGame> {
       final o = active[i];
       if (multisetEquals(contents, o.recipe.required)) {
         active.removeAt(i);
+        completedDishes++;
         return ServeResult(ServeGrade.perfect,
             order: o, timeFraction: o.fraction);
       }

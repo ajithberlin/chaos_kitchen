@@ -19,6 +19,7 @@ dependencies:
   qr_flutter: ^4.1.0
   connectivity_plus: ^7.3.1
   crypto: ^3.0.7
+  shared_preferences: ^2.5.2
 
 dev_dependencies:
   flutter_test:
@@ -57,7 +58,9 @@ flutter:
     - assets/content/tiles/
     - assets/content/items/
     - assets/content/recipes/
+    - assets/content/balance/
     - assets/content/levels/
+    - assets/content/progression/
     - assets/logo/
     - assets/images/hero/
     - assets/images/tiles/

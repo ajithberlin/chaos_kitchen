@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'net_config.dart';
 
 /// Wire message kinds. Every frame is a JSON object
-/// `{"v":"ck2","t":"<type>","d":{...}}` sent newline-delimited over TCP or as a
+/// `{"v":"ck3","t":"<type>","d":{...}}` sent newline-delimited over TCP or as a
 /// single datagram over UDP (discovery).
 enum NetMessageType {
   hello, // client -> host: join request (name + character)
@@ -103,12 +103,16 @@ class LobbyState {
     required this.players,
     this.started = false,
     this.levelId,
+    this.matchConfig,
+    this.revision = 0,
   });
 
   final String roomName;
   final List<LobbyPlayer> players;
   final bool started;
   final String? levelId;
+  final Map<String, dynamic>? matchConfig;
+  final int revision;
 
   int get count => players.length;
   int get maxPlayers => kMaxPlayers;
@@ -132,6 +136,8 @@ class LobbyState {
         'room': roomName,
         'started': started,
         'level': levelId,
+        'config': matchConfig,
+        'revision': revision,
         'players': players.map((p) => p.toJson()).toList(growable: false),
       };
 
@@ -141,6 +147,8 @@ class LobbyState {
       roomName: json['room'] as String? ?? 'Room',
       started: json['started'] as bool? ?? false,
       levelId: json['level'] as String?,
+      matchConfig: (json['config'] as Map?)?.cast<String, dynamic>(),
+      revision: (json['revision'] as num?)?.toInt() ?? 0,
       players: raw
           .whereType<Map>()
           .map((m) => LobbyPlayer.fromJson(m.cast<String, dynamic>()))
@@ -270,19 +278,39 @@ class OrderSnapshot {
     required this.label,
     required this.icons,
     required this.fraction,
+    this.id = 0,
+    this.initialPatience = 0,
   });
 
   final String label;
   final List<String> icons;
   final double fraction;
+  final int id;
+  final double initialPatience;
 
-  List<dynamic> toJson() => <dynamic>[label, icons, _round(fraction)];
+  List<dynamic> toJson() =>
+      <dynamic>[label, icons, _round(fraction), id, initialPatience];
 
   factory OrderSnapshot.fromJson(List<dynamic> j) => OrderSnapshot(
         label: j[0] as String? ?? '',
         icons: ((j[1] as List?) ?? const []).cast<String>(),
         fraction: (j[2] as num?)?.toDouble() ?? 0,
+        id: j.length > 3 ? (j[3] as num).toInt() : 0,
+        initialPatience: j.length > 4 ? (j[4] as num).toDouble() : 0,
       );
+}
+
+class FloorItemSnapshot {
+  const FloorItemSnapshot(
+      {required this.x, required this.y, required this.item});
+  final int x;
+  final int y;
+  final String item;
+  List<dynamic> toJson() => [x, y, item];
+  factory FloorItemSnapshot.fromJson(List<dynamic> value) => FloorItemSnapshot(
+      x: (value[0] as num).toInt(),
+      y: (value[1] as num).toInt(),
+      item: value[2] as String);
 }
 
 /// Host-authoritative world state, sent to every client ~15x per second.
@@ -297,8 +325,16 @@ class GameSnapshot {
     required this.stations,
     required this.fireTiles,
     required this.orders,
+    this.completedDishes = 0,
+    this.missedOrders = 0,
+    this.plateState = const {},
+    this.floorItems = const [],
   });
 
+  final int completedDishes;
+  final int missedOrders;
+  final Map<String, dynamic> plateState;
+  final List<FloorItemSnapshot> floorItems;
   final double elapsed;
   final int score;
   final int combo;
@@ -310,6 +346,10 @@ class GameSnapshot {
   final List<OrderSnapshot> orders;
 
   Map<String, dynamic> toJson() => <String, dynamic>{
+        'completed': completedDishes,
+        'missed': missedOrders,
+        'plates': plateState,
+        'floor': floorItems.map((item) => item.toJson()).toList(),
         'e': _round(elapsed),
         's': score,
         'c': combo,
@@ -322,6 +362,12 @@ class GameSnapshot {
       };
 
   factory GameSnapshot.fromJson(Map<String, dynamic> j) => GameSnapshot(
+        completedDishes: (j['completed'] as num?)?.toInt() ?? 0,
+        missedOrders: (j['missed'] as num?)?.toInt() ?? 0,
+        plateState: (j['plates'] as Map?)?.cast<String, dynamic>() ?? const {},
+        floorItems: ((j['floor'] as List?) ?? const [])
+            .map((v) => FloorItemSnapshot.fromJson(v as List<dynamic>))
+            .toList(),
         elapsed: (j['e'] as num?)?.toDouble() ?? 0,
         score: (j['s'] as num?)?.toInt() ?? 0,
         combo: (j['c'] as num?)?.toInt() ?? 0,
@@ -333,8 +379,9 @@ class GameSnapshot {
         stations: ((j['st'] as List?) ?? const [])
             .map((e) => StationSnapshot.fromJson(e as List<dynamic>))
             .toList(growable: false),
-        fireTiles:
-            ((j['f'] as List?) ?? const []).map((e) => (e as num).toInt()).toList(),
+        fireTiles: ((j['f'] as List?) ?? const [])
+            .map((e) => (e as num).toInt())
+            .toList(),
         orders: ((j['o'] as List?) ?? const [])
             .map((e) => OrderSnapshot.fromJson(e as List<dynamic>))
             .toList(growable: false),
@@ -414,15 +461,36 @@ double _round(double v) => (v * 100).roundToDouble() / 100;
 
 /// Final match outcome broadcast by the host.
 class MatchFinish {
-  const MatchFinish({required this.score, required this.stars});
-
+  const MatchFinish(
+      {required this.score,
+      required this.stars,
+      this.completedDishes = 0,
+      this.missedOrders = 0,
+      this.matchConfig,
+      this.runId,
+      this.practice = false});
   final int score;
   final int stars;
-
-  Map<String, dynamic> toJson() => <String, dynamic>{'s': score, 'r': stars};
-
+  final int completedDishes;
+  final int missedOrders;
+  final Map<String, dynamic>? matchConfig;
+  final String? runId;
+  final bool practice;
+  Map<String, dynamic> toJson() => {
+        's': score,
+        'r': stars,
+        'completed': completedDishes,
+        'missed': missedOrders,
+        'config': matchConfig,
+        'runId': runId,
+        'practice': practice
+      };
   factory MatchFinish.fromJson(Map<String, dynamic> j) => MatchFinish(
-        score: (j['s'] as num?)?.toInt() ?? 0,
-        stars: (j['r'] as num?)?.toInt() ?? 0,
-      );
+      score: (j['s'] as num?)?.toInt() ?? 0,
+      stars: (j['r'] as num?)?.toInt() ?? 0,
+      completedDishes: (j['completed'] as num?)?.toInt() ?? 0,
+      missedOrders: (j['missed'] as num?)?.toInt() ?? 0,
+      matchConfig: (j['config'] as Map?)?.cast<String, dynamic>(),
+      runId: j['runId'] as String?,
+      practice: j['practice'] as bool? ?? false);
 }

@@ -72,7 +72,8 @@ class _JoinLobbyScreenState extends State<JoinLobbyScreen> {
       if (!mounted) return;
       setState(() {
         _connecting = false;
-        _error = 'Could not join $host:$port. Move closer to the host and retry.';
+        _error =
+            'Could not join $host:$port. Move closer to the host and retry.';
       });
       return;
     }
@@ -100,11 +101,15 @@ class _JoinLobbyScreenState extends State<JoinLobbyScreen> {
     final level = levels.maybe(levelId) ?? levels.all.first;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      Navigator.of(context).push(
+      Navigator.of(context)
+          .push(
         MaterialPageRoute<void>(
           builder: (_) => NetworkedGameScreen(level: level, bridge: session),
         ),
-      );
+      )
+          .then((_) {
+        if (mounted) setState(() => _navigated = false);
+      });
     });
   }
 
@@ -183,8 +188,8 @@ class _JoinLobbyScreenState extends State<JoinLobbyScreen> {
                               style: TextStyle(color: Colors.white54)),
                           SizedBox(height: 4),
                           Text('Or scan the host\'s QR code above.',
-                              style:
-                                  TextStyle(color: Colors.white38, fontSize: 12)),
+                              style: TextStyle(
+                                  color: Colors.white38, fontSize: 12)),
                         ],
                       ),
                     );
@@ -200,8 +205,8 @@ class _JoinLobbyScreenState extends State<JoinLobbyScreen> {
                 const SizedBox(height: 16),
                 Text(_error!,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
-                        color: Colors.redAccent, fontSize: 13)),
+                    style:
+                        const TextStyle(color: Colors.redAccent, fontSize: 13)),
               ],
               if (_connecting) ...[
                 const SizedBox(height: 20),
@@ -444,14 +449,25 @@ class _JoinLobbyScreenState extends State<JoinLobbyScreen> {
                     onToggleReady: session.setReady,
                   ),
                   const SizedBox(height: 24),
+                  if (state.matchConfig != null)
+                    Text(
+                        '${state.levelId} · ${state.matchConfig!['difficulty']} · '
+                        '${state.count} chefs · Dish targets: '
+                        '${(state.matchConfig!['dishTargets'] as List).join(' / ')}',
+                        style: const TextStyle(color: Colors.white70)),
+                  ValueListenableBuilder<String?>(
+                      valueListenable: session.error,
+                      builder: (_, error, child) => error == null
+                          ? const SizedBox.shrink()
+                          : Text(error,
+                              style: const TextStyle(color: Colors.redAccent))),
                   SizedBox(
                     height: 56,
                     child: ElevatedButton.icon(
                       style: ElevatedButton.styleFrom(
                         backgroundColor:
                             ready ? Colors.white12 : Colors.orangeAccent,
-                        foregroundColor:
-                            ready ? Colors.white70 : Colors.black,
+                        foregroundColor: ready ? Colors.white70 : Colors.black,
                       ),
                       onPressed: () => session.setReady(!ready),
                       icon: Icon(ready ? Icons.check_circle : Icons.thumb_up),
