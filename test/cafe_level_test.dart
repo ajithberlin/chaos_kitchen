@@ -3,13 +3,12 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:chaos_kitchen/game/level/grid.dart';
-import 'package:chaos_kitchen/game/level/level_def.dart';
 import 'package:chaos_kitchen/game/level/level_loader.dart';
+import 'package:chaos_kitchen/game/registry/content_database.dart';
 
 void main() {
   test('Café Service is a playable dish-focused level', () {
-    final level = Levels.world1.firstWhere((l) => l.id == '1-6');
+    final level = ContentDatabase.instance!.levels.byId('1-6');
     final loaded = LevelLoader.load(level);
 
     expect(level.name, 'Café Service');
@@ -25,57 +24,57 @@ void main() {
       isTrue,
     );
     expect(
-      loaded.stations.where((s) => s.type == TileType.dishCrateRamen),
+      loaded.stations.where((s) => s.tileDef.id == 'dish_crate_ramen'),
       hasLength(1),
     );
     expect(
-      loaded.stations.where((s) => s.type == TileType.dishCrateSushi),
+      loaded.stations.where((s) => s.tileDef.id == 'dish_crate_sushi'),
       hasLength(1),
     );
     expect(
-      loaded.stations.where((s) => s.type == TileType.dishCratePizza),
+      loaded.stations.where((s) => s.tileDef.id == 'dish_crate_pizza'),
       hasLength(1),
     );
     expect(
-      loaded.stations.where((s) => s.type == TileType.dishRack),
+      loaded.stations.where((s) => s.tileDef.id == 'dish_rack'),
       hasLength(1),
     );
     expect(
-      loaded.stations.where((s) => s.type == TileType.servingWindow),
+      loaded.stations.where((s) => s.tileDef.id == 'serving_window'),
       hasLength(1),
     );
     expect(
-      loaded.stations.where((s) => s.type == TileType.platingCounter),
+      loaded.stations.where((s) => s.tileDef.id == 'plating_counter'),
       hasLength(1),
     );
     expect(
-      loaded.stations.where((s) => s.type == TileType.servingCloche),
+      loaded.stations.where((s) => s.tileDef.id == 'serving_cloche'),
       hasLength(1),
     );
     expect(
-      loaded.stations.where((s) => s.type == TileType.sauceTray),
+      loaded.stations.where((s) => s.tileDef.id == 'sauce_tray'),
       hasLength(1),
     );
     expect(
-      loaded.stations.where((s) => s.type == TileType.coffeeMachine),
+      loaded.stations.where((s) => s.tileDef.id == 'coffee_machine'),
       hasLength(1),
     );
     expect(
-      loaded.stations.where((s) => s.type == TileType.latteStation),
+      loaded.stations.where((s) => s.tileDef.id == 'latte_station'),
       hasLength(1),
     );
     expect(
-      loaded.stations.where((s) => s.type == TileType.milkshakeBlender),
+      loaded.stations.where((s) => s.tileDef.id == 'milkshake_blender'),
       hasLength(1),
     );
     expect(
-      loaded.stations.where((s) => s.type == TileType.matchaStation),
+      loaded.stations.where((s) => s.tileDef.id == 'matcha_station'),
       hasLength(1),
     );
-    expect(loaded.grid.at(4, 1), TileType.menuBoard);
-    expect(loaded.grid.at(11, 1), TileType.pastryCase);
-    expect(loaded.grid.at(3, 8), TileType.table);
-    expect(loaded.grid.at(7, 12), TileType.oven);
+    expect(loaded.grid.at(4, 1), 'menu_board');
+    expect(loaded.grid.at(11, 1), 'pastry_case');
+    expect(loaded.grid.at(3, 8), 'table');
+    expect(loaded.grid.at(7, 12), 'oven');
     expect(
       level.orderPool,
       containsAll(<String>[

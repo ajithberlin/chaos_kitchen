@@ -151,7 +151,7 @@ class FireRenderer extends PositionComponent
     super.render(canvas);
     final game = this.game;
     final grid = game.grid;
-    final sheet = game.manifest.tilesFor(game.level.tileset);
+    final sheet = game.manifest.spriteSheetFor('fire');
     const ts = Grid.tileSize;
 
     for (final idx in game.fire.burning) {
@@ -160,7 +160,7 @@ class FireRenderer extends PositionComponent
       final dx = ChaosKitchenGame.worldOffsetX + x * ts.toDouble();
       final dy = ChaosKitchenGame.worldOffsetY + y * ts.toDouble();
       final rect = Rect.fromLTWH(dx, dy, ts.toDouble(), ts.toDouble());
-      if (sheet.image != null && sheet.has('fire')) {
+      if (sheet != null && sheet.image != null && sheet.has('fire')) {
         sheet.sprite('fire').renderRect(canvas, rect);
       } else {
         canvas.drawRect(rect.deflate(2), _firePaint);

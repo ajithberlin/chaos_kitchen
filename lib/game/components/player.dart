@@ -202,9 +202,9 @@ class Player extends SpriteAnimationComponent
     // Held item floats above the character's head.
     final heldItem = held;
     if (heldItem != null) {
-      final sheet = game.manifest.itemsForSprite(heldItem.spriteName);
+      final sheet = game.manifest.spriteSheetFor(heldItem.spriteName);
       final topLeft = Vector2(size.x / 2 - 12, -18);
-      if (sheet.image != null) {
+      if (sheet != null && sheet.image != null) {
         sheet
             .sprite(heldItem.spriteName)
             .render(canvas, position: topLeft, size: Vector2.all(24));

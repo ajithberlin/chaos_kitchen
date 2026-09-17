@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../game/chaos_kitchen_game.dart';
 import '../game/level/level_def.dart';
+import '../game/registry/content_database.dart';
 import 'hud.dart';
 import 'level_select.dart';
 import 'results_screen.dart';
@@ -51,7 +52,8 @@ class _GameScreenState extends State<GameScreen> {
   void _onFinished(GameResult result) {
     if (_finished) return;
     _finished = true;
-    Progress.record(widget.level, result.stars, Levels.world1);
+    Progress.record(
+        widget.level, result.stars, ContentDatabase.instance!.levels.all);
     // We are inside the game loop; defer navigation to the next frame.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;

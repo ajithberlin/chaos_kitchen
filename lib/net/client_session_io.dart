@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 
+import '../game/registry/content_database.dart';
 import 'net_config.dart';
 import 'network_bridge.dart';
 import 'protocol.dart';
@@ -100,6 +101,16 @@ class ClientSession implements NetworkBridge {
         lobby.value = LobbyState.fromJson(message.data);
         break;
       case NetMessageType.start:
+        // Refuse to play against a host running different content: with
+        // data-driven ids a mismatch would desync silently.
+        final hostHash = message.data['contentHash'] as String? ?? '';
+        final localHash = ContentDatabase.instance?.contentHash ?? '';
+        if (hostHash.isNotEmpty && localHash.isNotEmpty
+            && hostHash != localHash) {
+          _fail('Content mismatch with host (different game data). '
+              'Update the game on both devices.');
+          break;
+        }
         _levelId = message.data['level'] as String?;
         final raw = message.data['lobby'];
         if (raw is Map) {

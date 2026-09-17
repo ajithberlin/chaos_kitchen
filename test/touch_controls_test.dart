@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:chaos_kitchen/game/chaos_kitchen_game.dart';
-import 'package:chaos_kitchen/game/level/level_def.dart';
+import 'package:chaos_kitchen/game/registry/content_database.dart';
 import 'package:chaos_kitchen/ui/pixel_ui.dart';
 import 'package:chaos_kitchen/ui/touch_controls.dart';
 
@@ -11,7 +11,7 @@ void main() {
   testWidgets('touch controls expose a joystick and action buttons',
       (tester) async {
     final game = ChaosKitchenGame(
-      level: Levels.world1.first,
+      level: ContentDatabase.instance!.levels.byId('1-1'),
       playerCount: 1,
       onFinished: (_) {},
     );
@@ -36,7 +36,7 @@ void main() {
 
   testWidgets('pushing the joystick moves the real player', (tester) async {
     final game = ChaosKitchenGame(
-      level: Levels.world1.first,
+      level: ContentDatabase.instance!.levels.byId('1-1'),
       playerCount: 1,
       onFinished: (_) {},
     );

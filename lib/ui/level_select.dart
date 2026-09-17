@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../game/level/level_def.dart';
+import '../game/registry/content_database.dart';
 import 'game_screen.dart';
 import 'pixel_ui.dart';
 
@@ -52,7 +53,7 @@ class LevelSelectScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const levels = Levels.world1;
+    final levels = ContentDatabase.instance!.levels.all;
     return Scaffold(
       backgroundColor: KitchenPalette.ink,
       body: SafeArea(
@@ -187,7 +188,7 @@ class _WorldSummary extends StatelessWidget {
   Widget build(BuildContext context) {
     final earned =
         Progress.stars.values.fold<int>(0, (sum, value) => sum + value);
-    final maxStars = Levels.world1.length * 3;
+    final maxStars = ContentDatabase.instance!.levels.all.length * 3;
     return PixelPanel(
       color: KitchenPalette.inkSoft,
       borderColor: KitchenPalette.ember.withValues(alpha: 0.5),

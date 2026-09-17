@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../game/chaos_kitchen_game.dart';
-import '../game/level/level_def.dart';
+import '../game/registry/content_database.dart';
 import 'game_screen.dart';
 
 /// Post-level results: stars (GDD 5.3), score, retry / next level.
@@ -19,9 +19,9 @@ class ResultsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final level = result.level;
     final thresholds = level.starThresholds;
-    final nextIndex =
-        Levels.world1.indexWhere((l) => l.id == level.id) + 1;
-    final hasNext = nextIndex > 0 && nextIndex < Levels.world1.length;
+    final levels = ContentDatabase.instance!.levels.all;
+    final nextIndex = levels.indexWhere((l) => l.id == level.id) + 1;
+    final hasNext = nextIndex > 0 && nextIndex < levels.length;
 
     return Scaffold(
       backgroundColor: const Color(0xFF1B1B2F),
@@ -79,7 +79,7 @@ class ResultsScreen extends StatelessWidget {
                     Navigator.of(context).pushReplacement(
                       MaterialPageRoute<void>(
                         builder: (_) => GameScreen(
-                          level: Levels.world1[nextIndex],
+                          level: levels[nextIndex],
                           playerCount: playerCount,
                         ),
                       ),

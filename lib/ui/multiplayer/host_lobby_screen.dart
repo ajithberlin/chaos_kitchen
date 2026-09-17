@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../game/level/level_def.dart';
+import '../../game/registry/content_database.dart';
 import '../../net/discovery.dart';
 import '../../net/host_session.dart';
 import '../../net/net_config.dart';
@@ -29,7 +30,7 @@ class _HostLobbyScreenState extends State<HostLobbyScreen> {
   List<String> _addresses = const <String>[];
   String? _error;
   bool _opening = false;
-  LevelDef _level = Levels.world1.first;
+  LevelDef _level = ContentDatabase.instance!.levels.all.first;
 
   @override
   void initState() {
@@ -280,7 +281,7 @@ class _HostLobbyScreenState extends State<HostLobbyScreen> {
           iconEnabledColor: Colors.orangeAccent,
           style: const TextStyle(color: Colors.white),
           items: [
-            for (final level in Levels.world1)
+            for (final level in ContentDatabase.instance!.levels.all)
               DropdownMenuItem<LevelDef>(
                 value: level,
                 child: Text('${level.id}  ·  ${level.name}'),

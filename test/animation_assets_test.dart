@@ -9,7 +9,7 @@ import 'package:chaos_kitchen/game/chaos_kitchen_game.dart';
 import 'package:chaos_kitchen/game/components/animation_effect.dart';
 import 'package:chaos_kitchen/game/components/item.dart';
 import 'package:chaos_kitchen/game/components/player.dart';
-import 'package:chaos_kitchen/game/level/level_def.dart';
+import 'package:chaos_kitchen/game/registry/content_database.dart';
 
 const _animalIds = ['cat', 'dog', 'raccoon', 'chicken'];
 const _effectIds = [
@@ -21,7 +21,7 @@ const _effectIds = [
 
 Future<ChaosKitchenGame> _loadGame(WidgetTester tester) async {
   final game = ChaosKitchenGame(
-    level: Levels.world1.first,
+    level: ContentDatabase.instance!.levels.byId('1-1'),
     playerCount: 1,
     onFinished: (_) {},
   );
@@ -91,7 +91,7 @@ void main() {
     player.position = game.grid.tileCenter(1, 3) +
         Vector2(ChaosKitchenGame.worldOffsetX, ChaosKitchenGame.worldOffsetY);
     player.facing = Vector2(1, 0);
-    board.item = Item.ingredient(ItemKind.tomatoRaw);
+    board.item = Item.ingredient('tomato_raw');
     await tester.sendKeyDownEvent(LogicalKeyboardKey.space);
     game.update(0.016);
     game.update(0.016);

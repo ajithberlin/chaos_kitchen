@@ -5,15 +5,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:chaos_kitchen/game/chaos_kitchen_game.dart';
 import 'package:chaos_kitchen/game/components/item.dart';
 import 'package:chaos_kitchen/game/components/order.dart';
-import 'package:chaos_kitchen/game/level/level_def.dart';
-import 'package:chaos_kitchen/game/recipes.dart';
+import 'package:chaos_kitchen/game/registry/content_database.dart';
 
 /// The serving window is the "pass": it only accepts a plated dish. These
 /// tests lock in clear feedback for every rejected attempt.
 void main() {
   Future<ChaosKitchenGame> loadGame(WidgetTester tester) async {
     final game = ChaosKitchenGame(
-      level: Levels.world1.first,
+      level: ContentDatabase.instance!.levels.byId('1-1'),
       playerCount: 1,
       onFinished: (_) {},
     );
@@ -46,12 +45,12 @@ void main() {
     final game = await loadGame(tester);
     faceWindow(game);
     final player = game.players.single;
-    player.held = Item.ingredient(ItemKind.tomatoRaw);
+    player.held = Item.ingredient('tomato_raw');
 
     await tapInteract(tester, game);
 
     expect(game.hud.value.message, 'Plate the food first!');
-    expect(player.held?.kind, ItemKind.tomatoRaw);
+    expect(player.held?.itemId, 'tomato_raw');
   });
 
   testWidgets('serving an empty plate is rejected with a hint', (tester) async {
@@ -78,8 +77,8 @@ void main() {
   testWidgets('serving a matching plated dish scores', (tester) async {
     final game = await loadGame(tester);
     faceWindow(game);
-    game.orders.active.add(Order(Recipes.salad));
-    final plate = Item.plate()..plateContents.add(ItemKind.tomatoChopped);
+    game.orders.active.add(Order(ContentDatabase.instance!.recipes.byId('salad')));
+    final plate = Item.plate()..plateContents.add('tomato_chopped');
     game.players.single.held = plate;
 
     await tapInteract(tester, game);

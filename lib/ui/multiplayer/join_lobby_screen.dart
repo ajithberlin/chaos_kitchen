@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../game/level/level_def.dart';
+import '../../game/registry/content_database.dart';
 import '../../net/client_session.dart';
 import '../../net/connectivity.dart';
 import '../../net/discovery.dart';
@@ -96,10 +96,8 @@ class _JoinLobbyScreenState extends State<JoinLobbyScreen> {
     final levelId = state.levelId;
     if (!state.started || levelId == null) return;
     _navigated = true;
-    final level = Levels.world1.firstWhere(
-      (l) => l.id == levelId,
-      orElse: () => Levels.world1.first,
-    );
+    final levels = ContentDatabase.instance!.levels;
+    final level = levels.maybe(levelId) ?? levels.all.first;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       Navigator.of(context).push(

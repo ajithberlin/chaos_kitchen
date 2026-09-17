@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 
+import '../game/registry/content_database.dart';
 import 'discovery.dart';
 import 'net_config.dart';
 import 'network_bridge.dart';
@@ -216,6 +217,7 @@ class HostSession implements NetworkBridge {
     _broadcast(NetMessage(NetMessageType.start, <String, dynamic>{
       'level': levelId,
       'lobby': state.toJson(),
+      'contentHash': ContentDatabase.instance?.contentHash ?? '',
     }));
   }
 

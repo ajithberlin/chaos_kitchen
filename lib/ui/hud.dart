@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../game/assets_manifest.dart';
+import '../game/registry/content_database.dart';
 import 'pixel_ui.dart';
 
 /// Immutable snapshot pushed by the game every frame.
@@ -173,7 +174,9 @@ class _KitchenHudState extends State<KitchenHud> {
   @override
   void initState() {
     super.initState();
-    AssetManifest.load().then((m) {
+    final db = ContentDatabase.instance;
+    if (db == null) return;
+    AssetManifest.load(db).then((m) {
       if (mounted) setState(() => _manifest = m);
     });
   }
@@ -602,7 +605,7 @@ class _OrderCard extends StatelessWidget {
                         ),
                         alignment: Alignment.center,
                         child: _KitchenHudState._sheetIcon(
-                          manifest?.itemsForSprite(view.resolvedDishIcon),
+                          manifest?.spriteSheetFor(view.resolvedDishIcon),
                           view.resolvedDishIcon,
                           22,
                         ),
@@ -641,7 +644,7 @@ class _OrderCard extends StatelessWidget {
                                   ),
                                   alignment: Alignment.center,
                                   child: _KitchenHudState._sheetIcon(
-                                    manifest?.itemsForSprite(ingredients[i]),
+                                    manifest?.spriteSheetFor(ingredients[i]),
                                     ingredients[i],
                                     ingredientSize - 4,
                                   ),

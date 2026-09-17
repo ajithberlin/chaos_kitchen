@@ -43,6 +43,11 @@ class AudioManager {
   final BgmController _bgmController;
   int _bgmRequest = 0;
 
+  /// True once a BGM track actually started playing through the controller.
+  /// Lets [stopBgm] skip the native player entirely when nothing is playing
+  /// (e.g. in tests, where the audioplayers plugin does not exist).
+  bool _bgmStarted = false;
+
   // SFX file names, relative to assets/audio/.
   static const String sfxPickup = 'pickup.mp3';
   static const String sfxPlace = 'place.mp3';
@@ -114,10 +119,12 @@ class AudioManager {
       if (request != _bgmRequest) return;
 
       await _bgmController.play(file, volume: volume);
+      _bgmStarted = true;
       // A screen may have been removed while play() was awaiting the native
       // player. Cancel that late start as well.
       if (request != _bgmRequest) {
         await _bgmController.stop();
+        _bgmStarted = false;
       }
     } catch (_) {}
   }
@@ -126,8 +133,12 @@ class AudioManager {
     // Invalidate any in-flight playBgm call before stopping the player. This
     // prevents a late completion from restarting music after leaving a game.
     _bgmRequest++;
+    // Never started (or muted before any track played): nothing to stop, and
+    // touching the controller would construct the plugin-backed player.
+    if (muted && !_bgmStarted) return;
     try {
       await _bgmController.stop();
+      _bgmStarted = false;
     } catch (_) {}
   }
 }

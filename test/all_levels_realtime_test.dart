@@ -4,17 +4,17 @@ import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:chaos_kitchen/game/chaos_kitchen_game.dart';
-import 'package:chaos_kitchen/game/components/item.dart';
 import 'package:chaos_kitchen/game/components/player.dart';
 import 'package:chaos_kitchen/game/components/station.dart';
-import 'package:chaos_kitchen/game/level/grid.dart';
 import 'package:chaos_kitchen/game/level/level_def.dart';
+import 'package:chaos_kitchen/game/registry/content_database.dart';
+import 'package:chaos_kitchen/game/registry/tile_def.dart';
 
 /// Fixed simulation step: 60 updates per real second.
 const double _dt = 1 / 60;
 
 void main() {
-  for (final level in Levels.world1) {
+  for (final level in ContentDatabase.instance!.levels.all) {
     testWidgets(
       '${level.id} "${level.name}" plays start-to-finish in realtime (1P)',
       (tester) async {
@@ -26,7 +26,8 @@ void main() {
   testWidgets(
     '1-Boss "Dinner Inferno" plays start-to-finish in realtime (2P)',
     (tester) async {
-      await _runShift(tester, Levels.world1.last, 2);
+      await _runShift(
+          tester, ContentDatabase.instance!.levels.byId('1-Boss'), 2);
     },
   );
 }
@@ -295,9 +296,18 @@ class _Bot {
       game.grid.tileCenter(x, y) +
       Vector2(ChaosKitchenGame.worldOffsetX, ChaosKitchenGame.worldOffsetY);
 
-  Station? _first(TileType type) {
+  Station? _first(String tileId) {
     for (final s in game.stations) {
-      if (s.type == type) return s;
+      if (s.tileDef.id == tileId) return s;
+    }
+    return null;
+  }
+
+  /// The first station that hands out [itemId] (`plate` for plate stacks).
+  Station? _dispenserFor(String itemId) {
+    for (final s in game.stations) {
+      final b = s.behavior;
+      if (b is DispenserBehavior && b.item == itemId) return s;
     }
     return null;
   }
@@ -331,7 +341,7 @@ class _Bot {
     final from = p.gridPos;
     final cands = game.stations
         .where((s) =>
-            s.type == TileType.counter &&
+            s.tileDef.id == 'counter' &&
             s.item == null &&
             !used.contains(s) &&
             approach(s) != null)
@@ -428,7 +438,7 @@ class _Bot {
     if (held != null) {
       if (held.isPlate) {
         if (held.dirty) {
-          final trash = _first(TileType.trashBin);
+          final trash = _first('trash_bin');
           final ta = trash == null ? null : approach(trash);
           if (trash == null || ta == null) return null;
           actions.add(_Move(ta));
@@ -443,7 +453,7 @@ class _Bot {
         actions.add(_Tap([counter.gx - ca[0], counter.gy - ca[1]]));
         plateStation = counter;
       } else {
-        final trash = _first(TileType.trashBin);
+        final trash = _first('trash_bin');
         final ta = trash == null ? null : approach(trash);
         if (trash == null || ta == null) return null;
         actions.add(_Move(ta));
@@ -452,19 +462,19 @@ class _Bot {
     }
 
     // Prepare every ingredient on its own station.
-    for (final kind in recipe.required) {
-      if (kind == ItemKind.tomatoChopped) {
-        final crate = _first(TileType.crateTomato);
-        final board = _first(TileType.cuttingBoard);
+    for (final itemId in recipe.required) {
+      if (itemId == 'tomato_chopped') {
+        final crate = _dispenserFor('tomato_raw');
+        final board = _first('cutting_board');
         if (crate == null || board == null) return null;
         if (!_fetchPlace(actions, crate, board)) return null;
         final bf = _faceTo(board);
         actions.add(_HoldUntil(
-            bf, () => board.item?.kind == ItemKind.tomatoChopped, 8));
+            bf, () => board.item?.itemId == 'tomato_chopped', 8));
         prepared.add(_Prepared(board, bf));
-      } else if (kind == ItemKind.pattyCooked) {
-        final crate = _first(TileType.cratePatty);
-        final stove = _first(TileType.stove);
+      } else if (itemId == 'patty_cooked') {
+        final crate = _dispenserFor('patty_raw');
+        final stove = _first('stove');
         if (crate == null || stove == null) return null;
         final counter = _emptyCounter(used);
         if (counter == null) return null;
@@ -472,7 +482,7 @@ class _Bot {
         if (!_fetchPlace(actions, crate, stove)) return null;
         final sf = _faceTo(stove);
         actions.add(
-            _WaitUntil(() => stove.item?.kind == ItemKind.pattyCooked, 15));
+            _WaitUntil(() => stove.item?.itemId == 'patty_cooked', 15));
         actions.add(_Tap(sf));
         final ca = approach(counter);
         if (ca == null) return null;
@@ -480,46 +490,18 @@ class _Bot {
         actions.add(_Tap([counter.gx - ca[0], counter.gy - ca[1]]));
         prepared
             .add(_Prepared(counter, [counter.gx - ca[0], counter.gy - ca[1]]));
-      } else if (kind == ItemKind.bun) {
-        final crate = _first(TileType.crateBun);
-        if (crate == null) return null;
-        final counter = _emptyCounter(used);
-        if (counter == null) return null;
-        used.add(counter);
-        if (!_fetchPlace(actions, crate, counter)) return null;
-        final ca = approach(counter);
-        if (ca == null) return null;
-        prepared
-            .add(_Prepared(counter, [counter.gx - ca[0], counter.gy - ca[1]]));
-      } else if (kind == ItemKind.coffee ||
-          kind == ItemKind.latte ||
-          kind == ItemKind.milkshake ||
-          kind == ItemKind.matchaLatte ||
-          kind == ItemKind.ramen ||
-          kind == ItemKind.sushi ||
-          kind == ItemKind.pizza) {
-        final sourceType = switch (kind) {
-          ItemKind.coffee => TileType.coffeeMachine,
-          ItemKind.latte => TileType.latteStation,
-          ItemKind.milkshake => TileType.milkshakeBlender,
-          ItemKind.matchaLatte => TileType.matchaStation,
-          ItemKind.ramen => TileType.dishCrateRamen,
-          ItemKind.sushi => TileType.dishCrateSushi,
-          ItemKind.pizza => TileType.dishCratePizza,
-          _ => TileType.dishCrateRamen,
-        };
-        final crate = _first(sourceType);
-        if (crate == null) return null;
-        final counter = _emptyCounter(used);
-        if (counter == null) return null;
-        used.add(counter);
-        if (!_fetchPlace(actions, crate, counter)) return null;
-        final ca = approach(counter);
-        if (ca == null) return null;
-        prepared
-            .add(_Prepared(counter, [counter.gx - ca[0], counter.gy - ca[1]]));
       } else {
-        return null;
+        // Anything else (bun, drinks, ready dishes) comes from a dispenser.
+        final crate = _dispenserFor(itemId);
+        if (crate == null) return null;
+        final counter = _emptyCounter(used);
+        if (counter == null) return null;
+        used.add(counter);
+        if (!_fetchPlace(actions, crate, counter)) return null;
+        final ca = approach(counter);
+        if (ca == null) return null;
+        prepared
+            .add(_Prepared(counter, [counter.gx - ca[0], counter.gy - ca[1]]));
       }
     }
 
@@ -530,7 +512,7 @@ class _Bot {
       actions.add(_Move(pa));
       actions.add(_Tap([plateStation.gx - pa[0], plateStation.gy - pa[1]]));
     } else {
-      final stack = _first(TileType.plateStack) ?? _first(TileType.dishRack);
+      final stack = _dispenserFor('plate');
       if (stack == null) return null;
       final sa = approach(stack);
       if (sa == null) return null;
@@ -547,7 +529,7 @@ class _Bot {
     }
 
     // Serve at the window.
-    final win = _first(TileType.servingWindow);
+    final win = _first('serving_window');
     if (win == null) return null;
     final wa = approach(win);
     if (wa == null) return null;

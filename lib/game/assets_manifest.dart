@@ -383,14 +383,25 @@ class AssetManifest {
 
   /// Loads every sheet / character / effect listed in the content index.
   /// Idempotent: later calls return the cached manifest.
-  static Future<AssetManifest> load(ContentDatabase db) async {
+  static Future<AssetManifest> load([ContentDatabase? db]) async {
     final cached = _instance;
     if (cached != null) return cached;
+
+    final database = db ?? ContentDatabase.instance;
+    if (database == null) {
+      return _instance ??= AssetManifest(
+        sheets: const {},
+        tileSheetsByTheme: const {},
+        characters: const {},
+        effects: const {},
+        spriteToSheet: const {},
+      );
+    }
 
     final sheets = <String, IndexedSpriteSheet>{};
     final tileSheetsByTheme = <String, IndexedSpriteSheet>{};
     final spriteToSheet = <String, IndexedSpriteSheet>{};
-    for (final ref in db.index.sheets) {
+    for (final ref in database.index.sheets) {
       final sheet = await _loadSheet(
         imagePath: ref.image,
         jsonPath: ref.index,
@@ -407,23 +418,23 @@ class AssetManifest {
     }
 
     final characters = <String, CharacterSheet>{};
-    for (final ref in db.index.characters) {
-      characters[ref.id] = await _loadCharacter(ref.image, ref.index);
+    for (final ref in database.index.characters) {
+      final sheet = await _loadCharacter(ref.image, ref.index);
+      characters[ref.id] = sheet;
     }
 
     final effects = <String, EffectSheet>{};
-    for (final ref in db.index.effects) {
-      effects[ref.id] = await _loadEffect(ref.image, ref.index, ref.id);
+    for (final ref in database.index.effects) {
+      final sheet = await _loadEffect(ref.image, ref.index, ref.id);
+      effects[ref.id] = sheet;
     }
 
-    final manifest = AssetManifest(
+    return _instance = AssetManifest(
       sheets: sheets,
       tileSheetsByTheme: tileSheetsByTheme,
       characters: characters,
       effects: effects,
       spriteToSheet: spriteToSheet,
     );
-    _instance = manifest;
-    return manifest;
   }
 }

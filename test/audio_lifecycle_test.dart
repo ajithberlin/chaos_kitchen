@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:chaos_kitchen/game/chaos_kitchen_game.dart';
-import 'package:chaos_kitchen/game/level/level_def.dart';
+import 'package:chaos_kitchen/game/registry/content_database.dart';
 import 'package:chaos_kitchen/game/systems/audio_manager.dart';
 
 class _FakeBgmController implements BgmController {
@@ -49,7 +49,7 @@ void main() {
     final controller = _FakeBgmController();
     final audio = AudioManager.forTesting(controller);
     final game = ChaosKitchenGame(
-      level: Levels.world1.first,
+      level: ContentDatabase.instance!.levels.byId('1-1'),
       playerCount: 1,
       audioManager: audio,
       onFinished: (_) {},

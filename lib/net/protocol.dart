@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'net_config.dart';
 
 /// Wire message kinds. Every frame is a JSON object
-/// `{"v":"ck1","t":"<type>","d":{...}}` sent newline-delimited over TCP or as a
+/// `{"v":"ck2","t":"<type>","d":{...}}` sent newline-delimited over TCP or as a
 /// single datagram over UDP (discovery).
 enum NetMessageType {
   hello, // client -> host: join request (name + character)

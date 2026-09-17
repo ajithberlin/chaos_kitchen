@@ -22,10 +22,13 @@ import 'components/order.dart';
 import 'components/player.dart';
 import 'components/station.dart';
 import 'components/thrown_item.dart';
+import 'content_loader.dart';
 import 'level/grid.dart';
 import 'level/level_def.dart';
 import 'level/level_loader.dart';
-import 'recipes.dart';
+import 'registry/content_database.dart';
+import 'registry/item_def.dart';
+import 'registry/tile_def.dart';
 import 'systems/audio_manager.dart';
 import 'systems/order_system.dart';
 import 'systems/scoring.dart';
@@ -138,7 +141,8 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
   @override
   Future<void> onLoad() async {
     await super.onLoad();
-    manifest = await AssetManifest.load();
+    await loadGameContent();
+    manifest = await AssetManifest.load(ContentDatabase.instance!);
     levelData = LevelLoader.load(level);
     grid = levelData.grid;
     stations.addAll(levelData.stations);
@@ -535,7 +539,7 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
             facingY: p.facingCardinal.y,
             moving: p.moving,
             sprinting: p.sprinting,
-            held: p.held?.spriteName,
+            held: p.held?.netId,
           ),
       ],
       stations: [
@@ -543,7 +547,7 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
           if (st.item != null || st.progress > 0)
             StationSnapshot(
               index: grid.index(st.gx, st.gy),
-              item: st.item?.spriteName,
+              item: st.item?.netId,
               progress: st.progress,
               cooking: st.cooking,
             ),
@@ -553,7 +557,7 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
         for (final o in orders.active)
           OrderSnapshot(
             label: o.recipe.label,
-            icons: ['plate_empty', ...o.recipe.iconNames],
+            icons: o.recipe.iconNames(ContentDatabase.instance!.items.asMap),
             fraction: o.fraction,
           ),
       ],
@@ -575,13 +579,13 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
       p.facing = Vector2(ps.facingX, ps.facingY);
       p.moving = ps.moving;
       p.sprinting = ps.sprinting;
-      p.held = ps.held == null ? null : Item.fromSpriteName(ps.held!);
+      p.held = ps.held == null ? null : Item.fromNetId(ps.held!);
     }
 
     for (final ss in snap.stations) {
       final st = _stationByIndex[ss.index];
       if (st == null) continue;
-      st.item = ss.item == null ? null : Item.fromSpriteName(ss.item!);
+      st.item = ss.item == null ? null : Item.fromNetId(ss.item!);
       st.progress = ss.progress;
       st.cooking = ss.cooking;
     }
@@ -757,50 +761,27 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
     final st = levelData.stationAt(t[0], t[1]);
     if (st == null) return;
 
-    final crateKind = switch (st.type) {
-      TileType.crateTomato => ItemKind.tomatoRaw,
-      TileType.cratePatty => ItemKind.pattyRaw,
-      TileType.crateBun => ItemKind.bun,
-      TileType.dishCrateRamen => ItemKind.ramen,
-      TileType.dishCrateSushi => ItemKind.sushi,
-      TileType.dishCratePizza => ItemKind.pizza,
-      TileType.coffeeMachine => ItemKind.coffee,
-      TileType.latteStation => ItemKind.latte,
-      TileType.milkshakeBlender => ItemKind.milkshake,
-      TileType.matchaStation => ItemKind.matchaLatte,
-      _ => null,
-    };
-    if (crateKind != null) {
-      if (p.held == null) {
-        p.held = Item.ingredient(crateKind);
-        AudioManager.instance.playSfx(AudioManager.sfxPickup);
-      }
-      return;
-    }
-    if (st.type == TileType.plateStack || st.type == TileType.dishRack) {
-      if (p.held == null) {
-        p.held = Item.plate();
-        AudioManager.instance.playSfx(AudioManager.sfxPickup);
-      }
-      return;
-    }
-    switch (st.type) {
-      case TileType.trashBin:
+    switch (st.behavior) {
+      case DispenserBehavior(item: final itemId):
+        if (p.held == null) {
+          p.held =
+              itemId == 'plate' ? Item.plate() : Item.ingredient(itemId);
+          AudioManager.instance.playSfx(AudioManager.sfxPickup);
+        }
+        break;
+      case TrashBehavior():
         _useTrash(p);
         break;
-      case TileType.servingWindow:
-      case TileType.servingCloche:
+      case ServingBehavior():
         _serve(p);
         break;
-      case TileType.counter:
-      case TileType.platingCounter:
-      case TileType.sauceTray:
-      case TileType.cuttingBoard:
-      case TileType.stove:
-      case TileType.sink:
+      case ProcessorBehavior():
+      case CookerBehavior():
+      case StorageBehavior():
         _useStorageStation(p, st);
         break;
-      default:
+      case ConveyorBehavior():
+      case null:
         break;
     }
   }
@@ -864,7 +845,7 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
 
     // Pick up.
     if (heldItem == null && onStation != null) {
-      if (st.type == TileType.stove) {
+      if (st.behavior is CookerBehavior) {
         st.cooking = false;
         st.progress = 0;
       }
@@ -876,9 +857,11 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
 
     // Place.
     if (heldItem != null && onStation == null && st.canHoldItem) {
-      if (st.type == TileType.stove) {
-        // Only raw patties go on the stove.
-        if (heldItem.isPlate || heldItem.kind != ItemKind.pattyRaw) return;
+      if (st.behavior is CookerBehavior) {
+        // Only items with cook stages go on a cooker (e.g. raw patties).
+        if (heldItem.isPlate) return;
+        final def = ContentDatabase.instance?.items.maybe(heldItem.itemId!);
+        if (def == null || def.cookStages.isEmpty) return;
         st.item = heldItem;
         st.cooking = true;
         st.progress = 0;
@@ -886,9 +869,10 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
         AudioManager.instance.playSfx(AudioManager.sfxPlace);
         return;
       }
-      if (st.type == TileType.sink) {
-        // Sink only accepts dirty plates (washing station).
-        if (!heldItem.isPlate || !heldItem.dirty) return;
+      final processor = st.behavior;
+      if (processor is ProcessorBehavior && processor.accepts.isNotEmpty) {
+        // Restricted processors (e.g. the sink) only accept listed inputs.
+        if (!processor.accepts.contains(_inputKeyFor(heldItem))) return;
         st.item = heldItem;
         st.progress = 0;
         p.held = null;
@@ -908,6 +892,13 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
     }
   }
 
+  /// The key a processor looks up in `accepts` / `produces` for [item]:
+  /// the item id for ingredients, `plate` / `plate_dirty` for plates.
+  static String _inputKeyFor(Item item) {
+    if (!item.isPlate) return item.itemId!;
+    return item.dirty ? 'plate_dirty' : 'plate';
+  }
+
   bool _tryCombine(Player p, Station st) {
     final heldItem = p.held;
     final onStation = st.item;
@@ -920,11 +911,12 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
         plate.dirty ||
         food.isPlate ||
         plate.plateContents.length >= 3 ||
-        !isPlatable(food.kind!)) {
+        !(ContentDatabase.instance?.items.maybe(food.itemId!)?.platable ??
+            false)) {
       return false;
     }
 
-    plate.plateContents.add(food.kind!);
+    plate.plateContents.add(food.itemId!);
     if (food == onStation) {
       st.item = null;
       st.progress = 0;
@@ -935,7 +927,7 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
     return true;
   }
 
-  /// Held-key interactions: chopping (1.2 s), washing (1 s), fire (1 s).
+  /// Held-key interactions: processors (chopping, washing) and fire (1 s).
   bool _updateHoldInteraction(Player p, double dt, InputFrame frame) {
     if (!frame.interactHeld) return false;
     final t = p.facingTile;
@@ -953,27 +945,29 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
     final st = levelData.stationAt(t[0], t[1]);
     if (st == null || st.item == null) return false;
 
-    if (st.type == TileType.cuttingBoard &&
-        st.item!.kind == ItemKind.tomatoRaw) {
-      _markStationEffect(st, 'knife_cutting');
-      st.progress += dt / 1.2;
-      if (st.progress >= 1) {
-        st.item = Item.ingredient(ItemKind.tomatoChopped);
-        st.progress = 0;
-        AudioManager.instance.playSfx(AudioManager.sfxChopDone);
+    final behavior = st.behavior;
+    if (behavior is ProcessorBehavior) {
+      final output = behavior.produces[_inputKeyFor(st.item!)];
+      if (output != null) {
+        final effect = behavior.effect;
+        if (effect != null) _markStationEffect(st, effect);
+        st.progress += dt / behavior.holdSeconds;
+        if (st.progress >= 1) {
+          if (output == 'plate') {
+            st.item!.dirty = false;
+          } else {
+            st.item = Item.ingredient(output);
+          }
+          st.progress = 0;
+          final message = behavior.doneMessage;
+          if (message != null) showMessage(message);
+          final sfx = behavior.doneSfx;
+          if (sfx != null) AudioManager.instance.playSfx(sfx);
+        }
+        return true;
       }
-      return true;
-    } else if (st.type == TileType.sink && st.item!.isPlate && st.item!.dirty) {
-      _markStationEffect(st, 'wash_bubbles');
-      st.progress += dt / 1.0;
-      if (st.progress >= 1) {
-        st.item!.dirty = false;
-        st.progress = 0;
-        showMessage('Plate washed');
-        AudioManager.instance.playSfx(AudioManager.sfxWashDone);
-      }
-      return true;
-    } else if (!frame.interactPressed) {
+    }
+    if (!frame.interactPressed) {
       return _tryCombine(p, st);
     }
     return false;
@@ -1018,28 +1012,55 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
   }
 
   // ---------------------------------------------------------------
-  // Stoves (GDD 4.4): cooking 0-8s, done window 8-14s, burnt at 18s.
+  // Cookers (GDD 4.4): per-item cook stages drive the transformation
+  // timeline (patty: done at 8 s, warning window, burnt at 18 s).
   // ---------------------------------------------------------------
 
-  static const double cookDoneAt = 8.0;
-  static const double cookWindowEnd = 14.0;
-  static const double cookBurntAt = 18.0;
+  /// Cook stages governing the item currently on a cooker. Items transform
+  /// as they cook (patty_raw -> patty_cooked), so an item without its own
+  /// stages inherits the stages of whichever item transforms into it.
+  List<CookStage>? _cookStagesFor(String itemId) {
+    final items = ContentDatabase.instance?.items;
+    if (items == null) return null;
+    final own = items.maybe(itemId)?.cookStages;
+    if (own != null && own.isNotEmpty) return own;
+    for (final def in items.all) {
+      if (def.cookStages.any((stage) => stage.becomes == itemId)) {
+        return def.cookStages;
+      }
+    }
+    return null;
+  }
 
   void _updateStoves(double dt) {
     for (final st in stations) {
-      if (st.type != TileType.stove || !st.cooking || st.item == null) {
+      if (st.behavior is! CookerBehavior || !st.cooking || st.item == null) {
+        continue;
+      }
+      final item = st.item!;
+      if (item.isPlate || item.itemId == null) {
+        st.cooking = false;
+        continue;
+      }
+      final stages = _cookStagesFor(item.itemId!);
+      if (stages == null || stages.isEmpty) {
+        st.cooking = false;
         continue;
       }
       st.progress += dt;
-      if (st.progress >= cookBurntAt) {
-        st.item = Item.ingredient(ItemKind.pattyBurnt);
+      for (final stage in stages) {
+        if (st.progress >= stage.at && st.item!.itemId != stage.becomes) {
+          st.item = Item.ingredient(stage.becomes);
+          final sfx = stage.sfx;
+          if (sfx != null) AudioManager.instance.playSfx(sfx);
+          final message = stage.message;
+          if (message != null) showMessage(message);
+        }
+      }
+      // The final stage is terminal (e.g. burnt): stop the clock there.
+      final last = stages.last;
+      if (st.progress >= last.at && st.item!.itemId == last.becomes) {
         st.cooking = false;
-        showMessage('Burnt!');
-        AudioManager.instance.playSfx(AudioManager.sfxCookBurnt);
-      } else if (st.progress >= cookDoneAt &&
-          st.item!.kind == ItemKind.pattyRaw) {
-        st.item = Item.ingredient(ItemKind.pattyCooked);
-        AudioManager.instance.playSfx(AudioManager.sfxCookDone);
       }
     }
   }
@@ -1067,11 +1088,14 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
     final gx = ((t.position.x - worldOffsetX) / Grid.tileSize).floor();
     final gy = ((t.position.y - worldOffsetY) / Grid.tileSize).floor();
     final st = levelData.stationAt(gx, gy);
+    final behavior = st?.behavior;
+    // Cookers and restricted processors (stove, sink) reject thrown items.
+    final rejectsThrows = behavior is CookerBehavior ||
+        (behavior is ProcessorBehavior && behavior.accepts.isNotEmpty);
     if (st != null &&
         st.canHoldItem &&
         st.item == null &&
-        st.type != TileType.stove &&
-        st.type != TileType.sink) {
+        !rejectsThrows) {
       st.item = t.item;
       st.progress = 0;
       return;
@@ -1118,7 +1142,8 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
           : orders.active
               .map((o) => OrderView(
                     label: o.recipe.label,
-                    icons: o.recipe.iconNames,
+                    icons: o.recipe.iconNames(
+                        ContentDatabase.instance!.items.asMap),
                     fraction: o.fraction,
                     dishIcon: o.recipe.dishSpriteName,
                     reward: o.recipe.baseScore,
@@ -1143,92 +1168,6 @@ class KitchenRenderer extends PositionComponent
     ..style = PaintingStyle.stroke
     ..strokeWidth = 3;
 
-  static const Map<TileType, String> _tileSprites = {
-    TileType.floorA: 'floor_a',
-    TileType.floorB: 'floor_b',
-    TileType.wall: 'wall',
-    TileType.counter: 'counter',
-    TileType.cuttingBoard: 'cutting_board',
-    TileType.stove: 'stove',
-    TileType.sink: 'sink',
-    TileType.crateTomato: 'crate_tomato',
-    TileType.cratePatty: 'crate_patty',
-    TileType.crateBun: 'crate_bun',
-    TileType.plateStack: 'plate_stack',
-    TileType.servingWindow: 'serving_window',
-    TileType.trashBin: 'trash_bin',
-    TileType.dishCrateRamen: 'dish_crate_ramen',
-    TileType.dishCrateSushi: 'dish_crate_sushi',
-    TileType.dishCratePizza: 'dish_crate_pizza',
-    TileType.dishRack: 'dish_rack',
-    TileType.platingCounter: 'plating_counter',
-    TileType.servingCloche: 'serving_cloche',
-    TileType.sauceTray: 'sauce_tray',
-    TileType.coffeeMachine: 'coffee_machine',
-    TileType.latteStation: 'latte_station',
-    TileType.milkshakeBlender: 'milkshake_blender',
-    TileType.matchaStation: 'matcha_station',
-    TileType.register: 'register',
-    TileType.menuBoard: 'menu_board',
-    TileType.pastryCase: 'pastry_case',
-    TileType.shelf: 'shelf',
-    TileType.table: 'table',
-    TileType.chair: 'chair',
-    TileType.booth: 'booth',
-    TileType.plant: 'plant',
-    TileType.pendantLamp: 'pendant_lamp',
-    TileType.fridge: 'fridge',
-    TileType.oven: 'oven',
-    TileType.iceBin: 'ice_bin',
-    TileType.staffDoor: 'staff_door',
-    TileType.cafeDoor: 'cafe_door',
-    TileType.window: 'window',
-    TileType.coffeeBags: 'coffee_bags',
-  };
-
-  static const Map<TileType, Color> _tileFallback = {
-    TileType.floorA: Color(0xFF8D6E63),
-    TileType.floorB: Color(0xFF7B5E57),
-    TileType.wall: Color(0xFF37474F),
-    TileType.counter: Color(0xFF9E9E9E),
-    TileType.cuttingBoard: Color(0xFFBCAAA4),
-    TileType.stove: Color(0xFF546E7A),
-    TileType.sink: Color(0xFF4FC3F7),
-    TileType.crateTomato: Color(0xFFE57373),
-    TileType.cratePatty: Color(0xFFA1887F),
-    TileType.crateBun: Color(0xFFFFD54F),
-    TileType.plateStack: Color(0xFFECEFF1),
-    TileType.servingWindow: Color(0xFF81C784),
-    TileType.trashBin: Color(0xFF616161),
-    TileType.dishCrateRamen: Color(0xFFB87333),
-    TileType.dishCrateSushi: Color(0xFFB87333),
-    TileType.dishCratePizza: Color(0xFFB87333),
-    TileType.dishRack: Color(0xFF90A4AE),
-    TileType.platingCounter: Color(0xFF9E6A45),
-    TileType.servingCloche: Color(0xFFE8C98D),
-    TileType.sauceTray: Color(0xFF8A5A3D),
-    TileType.coffeeMachine: Color(0xFFD49B38),
-    TileType.latteStation: Color(0xFFB6C5C5),
-    TileType.milkshakeBlender: Color(0xFFE56D7D),
-    TileType.matchaStation: Color(0xFF9DBA4D),
-    TileType.register: Color(0xFF2E3A35),
-    TileType.menuBoard: Color(0xFF234538),
-    TileType.pastryCase: Color(0xFFE8C98D),
-    TileType.shelf: Color(0xFF9E6A45),
-    TileType.table: Color(0xFF9E6A45),
-    TileType.chair: Color(0xFF3F7772),
-    TileType.booth: Color(0xFF315E4D),
-    TileType.plant: Color(0xFF709B64),
-    TileType.pendantLamp: Color(0xFFEFC15C),
-    TileType.fridge: Color(0xFFB7C1BE),
-    TileType.oven: Color(0xFF4E514D),
-    TileType.iceBin: Color(0xFF5E9FBD),
-    TileType.staffDoor: Color(0xFF315E4D),
-    TileType.cafeDoor: Color(0xFF6E4933),
-    TileType.window: Color(0xFF5E9FBD),
-    TileType.coffeeBags: Color(0xFF9E6A45),
-  };
-
   @override
   int get priority => -10;
 
@@ -1237,24 +1176,32 @@ class KitchenRenderer extends PositionComponent
     super.render(canvas);
     final game = this.game;
     final grid = game.grid;
-    final sheet = game.manifest.tilesFor(game.level.tileset);
+    final db = ContentDatabase.instance;
     const ts = Grid.tileSize;
 
     // Tiles.
     for (var y = 0; y < grid.rows; y++) {
       for (var x = 0; x < grid.cols; x++) {
-        final t = grid.at(x, y);
+        final tileId = grid.at(x, y);
+        final def = db?.tiles.maybe(tileId);
         final rect = Rect.fromLTWH(
           ChaosKitchenGame.worldOffsetX + x * ts.toDouble(),
           ChaosKitchenGame.worldOffsetY + y * ts.toDouble(),
           ts.toDouble(),
           ts.toDouble(),
         );
-        final name = _tileSprites[t]!;
-        if (sheet.image != null && sheet.has(name)) {
+        final name = def?.sprite ?? tileId;
+        // Prefer the level's own tile sheet; fall back to any sheet that
+        // carries the sprite (item/plate sprites on station tiles etc.).
+        final themeSheet = game.manifest.tileSheetFor(game.level.tileset);
+        final sheet = (themeSheet != null && themeSheet.has(name))
+            ? themeSheet
+            : game.manifest.spriteSheetFor(name);
+        if (sheet != null && sheet.image != null && sheet.has(name)) {
           sheet.sprite(name).renderRect(canvas, rect);
         } else {
-          canvas.drawRect(rect, Paint()..color = _tileFallback[t]!);
+          canvas.drawRect(rect,
+              Paint()..color = Color(def?.fallbackColorArgb ?? 0xFF000000));
         }
       }
     }
@@ -1266,16 +1213,15 @@ class KitchenRenderer extends PositionComponent
       final it = st.item;
       if (it != null) {
         final dst = Rect.fromLTWH(baseX + 4, baseY + 4, ts - 8.0, ts - 8.0);
-        final items = game.manifest.itemsForSprite(it.spriteName);
-        if (items.image != null) {
-          items.sprite(it.spriteName).renderRect(canvas, dst);
+        final sheet = game.manifest.spriteSheetFor(it.spriteName);
+        if (sheet != null && sheet.image != null) {
+          sheet.sprite(it.spriteName).renderRect(canvas, dst);
         } else {
           canvas.drawRect(dst, Paint()..color = const Color(0xFFFFF176));
         }
       }
       // Chop / wash progress bar.
-      if ((st.type == TileType.cuttingBoard || st.type == TileType.sink) &&
-          st.progress > 0) {
+      if (st.behavior is ProcessorBehavior && st.progress > 0) {
         final frac = st.progress.clamp(0.0, 1.0);
         canvas.drawRect(
           Rect.fromLTWH(baseX + 2, baseY - 5, ts - 4.0, 4),
@@ -1286,22 +1232,27 @@ class KitchenRenderer extends PositionComponent
           _barFg,
         );
       }
-      // Stove progress ring (green -> yellow -> red by phase).
-      if (st.type == TileType.stove && st.cooking) {
-        final frac =
-            (st.progress / ChaosKitchenGame.cookBurntAt).clamp(0.0, 1.0);
-        final color = st.progress < ChaosKitchenGame.cookDoneAt
-            ? const Color(0xFF66BB6A)
-            : (st.progress < ChaosKitchenGame.cookWindowEnd
-                ? const Color(0xFFFFEE58)
-                : const Color(0xFFEF5350));
-        canvas.drawArc(
-          Rect.fromLTWH(baseX + 3, baseY + 3, ts - 6.0, ts - 6.0),
-          -pi / 2,
-          2 * pi * frac,
-          false,
-          _ringPaint..color = color,
-        );
+      // Cooker progress ring (green -> yellow -> red by cook stage).
+      if (st.behavior is CookerBehavior && st.cooking) {
+        final itemId = st.item?.itemId;
+        final stages = itemId == null ? null : game._cookStagesFor(itemId);
+        if (stages != null && stages.isNotEmpty) {
+          final frac = (st.progress / stages.last.at).clamp(0.0, 1.0);
+          final warned =
+              stages.any((stage) => stage.warn && st.progress >= stage.at);
+          final color = st.progress < stages.first.at
+              ? const Color(0xFF66BB6A)
+              : (warned
+                  ? const Color(0xFFEF5350)
+                  : const Color(0xFFFFEE58));
+          canvas.drawArc(
+            Rect.fromLTWH(baseX + 3, baseY + 3, ts - 6.0, ts - 6.0),
+            -pi / 2,
+            2 * pi * frac,
+            false,
+            _ringPaint..color = color,
+          );
+        }
       }
     }
 
@@ -1313,9 +1264,9 @@ class KitchenRenderer extends PositionComponent
         ts - 12.0,
         ts - 12.0,
       );
-      final items = game.manifest.itemsForSprite(f.item.spriteName);
-      if (items.image != null) {
-        items.sprite(f.item.spriteName).renderRect(canvas, dst);
+      final sheet = game.manifest.spriteSheetFor(f.item.spriteName);
+      if (sheet != null && sheet.image != null) {
+        sheet.sprite(f.item.spriteName).renderRect(canvas, dst);
       } else {
         canvas.drawRect(dst, Paint()..color = const Color(0xFFFFCC80));
       }

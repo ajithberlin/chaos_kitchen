@@ -3,49 +3,43 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:chaos_kitchen/game/level/grid.dart';
-import 'package:chaos_kitchen/game/level/level_def.dart';
 import 'package:chaos_kitchen/game/level/level_loader.dart';
 import 'package:chaos_kitchen/game/components/item.dart';
-import 'package:chaos_kitchen/game/recipes.dart';
+import 'package:chaos_kitchen/game/registry/content_database.dart';
 
 void main() {
   test('drink items map to platable recipes and unique sprites', () {
-    final drinks = <ItemKind, Map<String, String>>{
-      ItemKind.coffee: {'id': 'coffee', 'sprite': 'drink_coffee'},
-      ItemKind.latte: {'id': 'latte', 'sprite': 'drink_latte'},
-      ItemKind.milkshake: {
-        'id': 'milkshake',
-        'sprite': 'drink_milkshake',
-      },
-      ItemKind.matchaLatte: {
-        'id': 'matcha_latte',
-        'sprite': 'drink_matcha_latte',
-      },
+    final db = ContentDatabase.instance!;
+    final drinks = <String, String>{
+      'coffee': 'drink_coffee',
+      'latte': 'drink_latte',
+      'milkshake': 'drink_milkshake',
+      'matcha_latte': 'drink_matcha_latte',
     };
     for (final entry in drinks.entries) {
-      expect(Item.ingredient(entry.key).spriteName, entry.value['sprite']);
-      expect(Item.fromSpriteName(entry.value['sprite']!).kind, entry.key);
-      expect(isPlatable(entry.key), isTrue);
-      expect(Recipes.byId(entry.value['id']!).required, [entry.key]);
+      expect(Item.ingredient(entry.key).spriteName, entry.value);
+      expect(Item.fromNetId(entry.key).itemId, entry.key);
+      expect(Item.fromNetId(entry.key).spriteName, entry.value);
+      expect(db.items.byId(entry.key).platable, isTrue);
+      expect(db.recipes.byId(entry.key).required, [entry.key]);
     }
   });
 
   test('Café Service has a complete drink bar workflow', () {
-    final level = Levels.world1.firstWhere((l) => l.id == '1-6');
+    final level = ContentDatabase.instance!.levels.byId('1-6');
     final loaded = LevelLoader.load(level);
 
     expect(
       level.orderPool,
       containsAll(<String>['coffee', 'latte', 'milkshake', 'matcha_latte']),
     );
-    expect(loaded.stations.where((s) => s.type == TileType.coffeeMachine),
+    expect(loaded.stations.where((s) => s.tileDef.id == 'coffee_machine'),
         hasLength(1));
-    expect(loaded.stations.where((s) => s.type == TileType.latteStation),
+    expect(loaded.stations.where((s) => s.tileDef.id == 'latte_station'),
         hasLength(1));
-    expect(loaded.stations.where((s) => s.type == TileType.milkshakeBlender),
+    expect(loaded.stations.where((s) => s.tileDef.id == 'milkshake_blender'),
         hasLength(1));
-    expect(loaded.stations.where((s) => s.type == TileType.matchaStation),
+    expect(loaded.stations.where((s) => s.tileDef.id == 'matcha_station'),
         hasLength(1));
   });
 

@@ -164,28 +164,34 @@ void main() {
     });
   });
 
-  group('sprite reconstruction', () {
-    test('every item sprite name round-trips to itself', () {
-      const names = [
+  group('item net id reconstruction', () {
+    test('every content item id round-trips to itself', () {
+      const ids = [
         'tomato_raw',
         'tomato_chopped',
         'patty_raw',
         'patty_cooked',
         'patty_burnt',
         'bun',
-        'dish_ramen',
-        'dish_sushi',
-        'dish_pizza',
-        'plate_empty',
-        'plate_dirty',
-        'plate_salad',
-        'plate_burger',
-        'plate_full',
+        'ramen',
+        'sushi',
+        'pizza',
+        'coffee',
+        'latte',
+        'milkshake',
+        'matcha_latte',
       ];
-      for (final name in names) {
-        expect(Item.fromSpriteName(name).spriteName, name,
-            reason: 'sprite $name should survive a network round-trip');
+      for (final id in ids) {
+        expect(Item.fromNetId(id).netId, id,
+            reason: 'item id $id should survive a network round-trip');
       }
+    });
+
+    test('plate states round-trip through their net encoding', () {
+      expect(Item.fromNetId('plate_empty').netId, 'plate_empty');
+      expect(Item.fromNetId('plate_dirty').netId, 'plate_dirty');
+      expect(Item.fromNetId('plate:bun,patty_cooked').netId,
+          'plate:bun,patty_cooked');
     });
   });
 

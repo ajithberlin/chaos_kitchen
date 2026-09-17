@@ -7,7 +7,9 @@
 library;
 
 /// Bumped whenever the wire format changes incompatibly.
-const String kNetProtocolVersion = 'ck1';
+/// ck2: snapshot items carry content item ids (not sprite names) and the
+/// `start` message carries the host's content hash.
+const String kNetProtocolVersion = 'ck2';
 
 /// Maximum players in one room, host included.
 const int kMaxPlayers = 6;

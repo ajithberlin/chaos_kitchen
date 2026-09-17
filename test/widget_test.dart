@@ -10,7 +10,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:chaos_kitchen/main.dart';
-import 'package:chaos_kitchen/game/level/level_def.dart';
+import 'package:chaos_kitchen/game/registry/content_database.dart';
+import 'package:chaos_kitchen/ui/components/menu_action_card.dart';
 import 'package:chaos_kitchen/ui/hud.dart';
 import 'package:chaos_kitchen/ui/level_select.dart';
 import 'package:chaos_kitchen/ui/multiplayer/multiplayer_menu.dart';
@@ -48,7 +49,7 @@ void main() {
     expect(find.text('2 PLAYERS'), findsNothing);
     expect(find.text('MULTIPLAYER'), findsOneWidget);
     expect(find.byType(Scrollable), findsNothing);
-    expect(find.byType(PixelNineSlice), findsNWidgets(2));
+    expect(find.byType(PrimaryHeroButton), findsNWidgets(2));
     expect(find.byType(PixelFrame), findsNothing);
     expect(find.bySemanticsLabel('Start solo shift'), findsOneWidget);
     semantics.dispose();
@@ -98,7 +99,7 @@ void main() {
 
   test('maps every World 1 shift to dedicated kitchen artwork', () {
     expect(
-      Levels.world1.map(levelArtAsset).toList(),
+      ContentDatabase.instance!.levels.all.map(levelArtAsset).toList(),
       const [
         'assets/images/ui/generated/levels/world1_1_first_shift.png',
         'assets/images/ui/generated/levels/world1_2_lunch_rush.png',

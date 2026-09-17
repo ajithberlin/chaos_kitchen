@@ -5,8 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:chaos_kitchen/game/chaos_kitchen_game.dart';
 import 'package:chaos_kitchen/game/components/player.dart';
-import 'package:chaos_kitchen/game/level/grid.dart';
-import 'package:chaos_kitchen/game/level/level_def.dart';
+import 'package:chaos_kitchen/game/registry/content_database.dart';
 import 'package:chaos_kitchen/net/net_config.dart';
 import 'package:chaos_kitchen/net/network_bridge.dart';
 import 'package:chaos_kitchen/net/protocol.dart';
@@ -133,7 +132,7 @@ Future<void> loadGame(WidgetTester tester, ChaosKitchenGame game) async {
 
 ChaosKitchenGame buildGame(NetworkBridge bridge, List<LobbyPlayer> roster) =>
     ChaosKitchenGame(
-      level: Levels.world1.first,
+      level: ContentDatabase.instance!.levels.byId('1-1'),
       playerCount: roster.length,
       onFinished: (_) {},
       network: bridge,
@@ -212,7 +211,7 @@ void main() {
       expect(game.isClient, isTrue);
 
       final station =
-          game.stations.firstWhere((s) => s.type == TileType.counter);
+          game.stations.firstWhere((s) => s.tileDef.id == 'counter');
       final stationIndex = game.grid.index(station.gx, station.gy);
       final fireIndex = game.grid.index(1, 1);
 

@@ -4,14 +4,14 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:chaos_kitchen/game/chaos_kitchen_game.dart';
 import 'package:chaos_kitchen/game/components/item.dart';
-import 'package:chaos_kitchen/game/level/level_def.dart';
+import 'package:chaos_kitchen/game/registry/content_database.dart';
 
 /// Regression tests for interaction accuracy: the chef must target the tile
 /// they are actually looking at even when moving diagonally.
 void main() {
   Future<ChaosKitchenGame> loadGame(WidgetTester tester) async {
     final game = ChaosKitchenGame(
-      level: Levels.world1.first,
+      level: ContentDatabase.instance!.levels.byId('1-1'),
       playerCount: 1,
       onFinished: (_) {},
     );
@@ -35,7 +35,7 @@ void main() {
         Vector2(ChaosKitchenGame.worldOffsetX, ChaosKitchenGame.worldOffsetY);
     player.held = Item.plate();
     final counter = game.levelData.stationAt(7, 2)!;
-    counter.item = Item.ingredient(ItemKind.tomatoChopped);
+    counter.item = Item.ingredient('tomato_chopped');
 
     // Human-like diagonal facing (holding two directions at once).
     player.facing = Vector2(1, -1)..normalize();
@@ -45,7 +45,7 @@ void main() {
     await tester.sendKeyUpEvent(LogicalKeyboardKey.space);
 
     expect(player.facingTile, [7, 2]);
-    expect(player.held?.plateContents, [ItemKind.tomatoChopped]);
+    expect(player.held?.plateContents, ['tomato_chopped']);
     expect(counter.item, isNull);
   });
 

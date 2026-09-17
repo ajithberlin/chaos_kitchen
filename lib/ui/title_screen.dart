@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../game/systems/audio_manager.dart';
+import '../game/systems/profile_settings_service.dart';
+import 'components/game_top_bar.dart';
+import 'components/menu_action_card.dart';
+import 'components/pixel_icons.dart';
 import 'level_select.dart';
 import 'multiplayer/multiplayer_menu.dart';
 import 'pixel_ui.dart';
@@ -17,7 +21,10 @@ class _TitleScreenState extends State<TitleScreen> {
   @override
   void initState() {
     super.initState();
-    AudioManager.instance.playBgm(AudioManager.bgmMenu);
+    final service = ProfileSettingsService.instance;
+    if (!service.muted) {
+      AudioManager.instance.playBgm(AudioManager.bgmMenu, volume: service.bgmVolume);
+    }
   }
 
   @override
@@ -33,28 +40,38 @@ class _TitleScreenState extends State<TitleScreen> {
       body: Stack(
         fit: StackFit.expand,
         children: [
+          // High-resolution clean pixel background
           Image.asset(
-            'assets/images/hero/chaos_kitchen_hero.png',
+            'assets/images/hero/home_bg.png',
             fit: BoxFit.cover,
             alignment: Alignment.center,
             filterQuality: FilterQuality.none,
+            errorBuilder: (_, __, ___) => Image.asset(
+              'assets/images/hero/chaos_kitchen_hero.png',
+              fit: BoxFit.cover,
+              alignment: Alignment.center,
+              filterQuality: FilterQuality.none,
+            ),
           ),
+          // Dark gradient vignette on the left for contrast and readability
           const DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.centerLeft,
                 end: Alignment.centerRight,
                 colors: [
-                  Color(0xF2171527),
-                  Color(0xD4171527),
-                  Color(0x55171527),
-                  Color(0x99171527),
+                  Color(0xF5141224),
+                  Color(0xDC141224),
+                  Color(0x40141224),
+                  Color(0x80141224),
                 ],
-                stops: [0, 0.38, 0.72, 1],
+                stops: [0, 0.40, 0.75, 1],
               ),
             ),
           ),
+          // Subtle retro grid lines
           CustomPaint(painter: _BackdropTexturePainter()),
+          // Content layer
           SafeArea(
             child: LayoutBuilder(
               builder: (context, constraints) => _LandingContent(
@@ -83,21 +100,21 @@ class _LandingContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final compact = availableWidth < 820;
-    final horizontalPadding = compact ? 18.0 : 54.0;
+    final horizontalPadding = compact ? 18.0 : 44.0;
     final composition = compact
         ? const SizedBox(width: 460, height: 680, child: _CompactLanding())
-        : const SizedBox(width: 1120, height: 560, child: _WideLanding());
+        : const SizedBox(width: 1140, height: 580, child: _WideLanding());
 
     return Padding(
       padding: EdgeInsets.symmetric(
         horizontal: horizontalPadding,
-        vertical: 16,
+        vertical: 14,
       ),
       child: Center(
         child: ConstrainedBox(
           constraints: BoxConstraints(
             maxWidth: (availableWidth - horizontalPadding * 2).clamp(1, 1200),
-            maxHeight: (availableHeight - 32).clamp(1, 900),
+            maxHeight: (availableHeight - 28).clamp(1, 920),
           ),
           child: FittedBox(
             fit: BoxFit.scaleDown,
@@ -118,47 +135,87 @@ class _WideLanding extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const _TopRail(),
+        // Top Rail with Title/Subtitle on Left, Profile + Settings on Right
+        const GameTopBar(
+          title: 'CHAOS KITCHEN',
+          subtitle: 'COOK • SERVE • TOGETHER',
+        ),
         const Spacer(),
-        const _Logo(width: 330),
-        const SizedBox(height: 22),
-        const _CampaignLabel(),
-        const SizedBox(height: 10),
-        Row(
+        // Main Left Content Column
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
           children: [
-            PixelButton(
+            // Mascot Logo
+            const _Logo(width: 290),
+            const SizedBox(height: 10),
+            // Tagline
+            const Padding(
+              padding: EdgeInsets.only(left: 6),
+              child: Text(
+                'Good food is better together!',
+                style: TextStyle(
+                  color: Color(0xFFC7C5DD),
+                  fontFamily: 'monospace',
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.8,
+                ),
+              ),
+            ),
+            const SizedBox(height: 22),
+            // Solo Campaign Section Label
+            const _CampaignLabel(),
+            const SizedBox(height: 10),
+            // Start Shift Primary Button
+            PrimaryHeroButton(
               label: 'START SHIFT',
-              semanticLabel: 'Start solo shift',
-              icon: Icons.play_arrow_rounded,
-              width: 280,
-              height: 76,
+              icon: const PixelChefHatIcon(
+                size: 26,
+                color: Colors.white,
+                outlineColor: Color(0xFF1E1B2E),
+              ),
+              primary: true,
+              width: 320,
+              height: 62,
+              semanticsLabel: 'Start solo shift',
               onPressed: () => _startSoloShift(context),
             ),
-            const SizedBox(width: 14),
-            PixelButton(
+            const SizedBox(height: 12),
+            // Multiplayer Secondary Button
+            PrimaryHeroButton(
               label: 'MULTIPLAYER',
-              semanticLabel: 'Open multiplayer menu',
-              icon: Icons.groups_rounded,
+              icon: const PixelMultiplayerIcon(
+                size: 26,
+                color: Color(0xFFFFF1D0),
+                outlineColor: Color(0xFF161826),
+              ),
               primary: false,
-              width: 280,
-              height: 76,
+              width: 320,
+              height: 62,
+              semanticsLabel: 'Open multiplayer menu',
               onPressed: () => _openMultiplayer(context),
             ),
           ],
         ),
-        const SizedBox(height: 18),
-        const Text(
-          'WORLD 1  /  FIRST SHIFT',
-          style: TextStyle(
-            color: KitchenPalette.smoke,
-            fontFamily: 'monospace',
-            fontSize: 11,
-            fontWeight: FontWeight.w800,
-            letterSpacing: 1.2,
-          ),
-        ),
         const Spacer(),
-        const _ControlsRail(),
+        // Bottom Rail: Controls on Left, District on Right
+        const Row(
+          children: [
+            _ControlsRail(),
+            Spacer(),
+            Text(
+              'WORLD 1  |  KITCHEN DISTRICT',
+              style: TextStyle(
+                color: Color(0xFF8E8BA7),
+                fontFamily: 'monospace',
+                fontSize: 10,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 1.4,
+              ),
+            ),
+          ],
+        ),
       ],
     );
   }
@@ -172,31 +229,48 @@ class _CompactLanding extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const _TopRail(),
+        const GameTopBar(
+          title: 'CHAOS KITCHEN',
+          subtitle: 'COOK • SERVE • TOGETHER',
+          compact: true,
+        ),
         const Spacer(),
-        const Center(child: _Logo(width: 270)),
-        const SizedBox(height: 18),
-        const Center(child: _CampaignLabel()),
+        const Center(child: _Logo(width: 250)),
         const SizedBox(height: 8),
+        const Center(
+          child: Text(
+            'Good food is better together!',
+            style: TextStyle(
+              color: Color(0xFFC7C5DD),
+              fontFamily: 'monospace',
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+        const SizedBox(height: 20),
+        const Center(child: _CampaignLabel()),
+        const SizedBox(height: 10),
         Center(
-          child: PixelButton(
+          child: PrimaryHeroButton(
             label: 'START SHIFT',
-            semanticLabel: 'Start solo shift',
-            icon: Icons.play_arrow_rounded,
-            width: 350,
-            height: 70,
+            icon: const PixelChefHatIcon(size: 24),
+            primary: true,
+            width: 340,
+            height: 62,
+            semanticsLabel: 'Start solo shift',
             onPressed: () => _startSoloShift(context),
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
         Center(
-          child: PixelButton(
+          child: PrimaryHeroButton(
             label: 'MULTIPLAYER',
-            semanticLabel: 'Open multiplayer menu',
-            icon: Icons.groups_rounded,
+            icon: const PixelMultiplayerIcon(size: 24),
             primary: false,
-            width: 350,
-            height: 70,
+            width: 340,
+            height: 62,
+            semanticsLabel: 'Open multiplayer menu',
             onPressed: () => _openMultiplayer(context),
           ),
         ),
@@ -221,39 +295,6 @@ void _openMultiplayer(BuildContext context) {
       builder: (_) => const MultiplayerMenuScreen(),
     ),
   );
-}
-
-class _TopRail extends StatelessWidget {
-  const _TopRail();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Row(
-      children: [
-        Text(
-          'CHAOS KITCHEN',
-          style: TextStyle(
-            color: KitchenPalette.cream,
-            fontFamily: 'monospace',
-            fontSize: 13,
-            fontWeight: FontWeight.w900,
-            letterSpacing: 2.4,
-          ),
-        ),
-        Spacer(),
-        Text(
-          'WORLD 1',
-          style: TextStyle(
-            color: KitchenPalette.mint,
-            fontFamily: 'monospace',
-            fontSize: 11,
-            fontWeight: FontWeight.w800,
-            letterSpacing: 1.2,
-          ),
-        ),
-      ],
-    );
-  }
 }
 
 class _Logo extends StatelessWidget {
@@ -286,7 +327,7 @@ class _CampaignLabel extends StatelessWidget {
         fontFamily: 'monospace',
         fontSize: 11,
         fontWeight: FontWeight.w900,
-        letterSpacing: 1.5,
+        letterSpacing: 1.8,
       ),
     );
   }
@@ -300,9 +341,11 @@ class _ControlsRail extends StatelessWidget {
     return const Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _ControlHint(keyLabel: 'WASD', label: 'MOVE'),
-        SizedBox(width: 18),
+        _ControlHint(keyLabel: 'W A S D', label: 'MOVE'),
+        SizedBox(width: 14),
         _ControlHint(keyLabel: 'SPACE', label: 'USE'),
+        SizedBox(width: 14),
+        _ControlHint(keyLabel: 'ESC', label: 'MENU'),
       ],
     );
   }
@@ -319,24 +362,7 @@ class _ControlHint extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-          decoration: BoxDecoration(
-            color: KitchenPalette.ink.withValues(alpha: 0.86),
-            border:
-                Border.all(color: KitchenPalette.cream.withValues(alpha: 0.32)),
-            borderRadius: BorderRadius.circular(3),
-          ),
-          child: Text(
-            keyLabel,
-            style: const TextStyle(
-              color: KitchenPalette.cream,
-              fontFamily: 'monospace',
-              fontSize: 9,
-              fontWeight: FontWeight.w900,
-            ),
-          ),
-        ),
+        PixelKeycap(label: keyLabel, fontSize: 9),
         const SizedBox(width: 7),
         Text(
           label,
@@ -345,6 +371,7 @@ class _ControlHint extends StatelessWidget {
             fontFamily: 'monospace',
             fontSize: 10,
             fontWeight: FontWeight.w800,
+            letterSpacing: 0.8,
           ),
         ),
       ],
@@ -356,13 +383,13 @@ class _BackdropTexturePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = KitchenPalette.cream.withValues(alpha: 0.06)
+      ..color = KitchenPalette.cream.withValues(alpha: 0.04)
       ..strokeWidth = 1;
     for (var x = 0.0; x < size.width; x += 32) {
-      canvas.drawLine(Offset.zero + Offset(0, x), Offset(size.width, x), paint);
+      canvas.drawLine(Offset(x, 0), Offset(x, size.height), paint);
     }
     for (var y = 0.0; y < size.height; y += 32) {
-      canvas.drawLine(Offset(y, 0), Offset(y, size.height), paint);
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
     }
   }
 
