@@ -1,0 +1,162 @@
+{
+  "tile_size": 32,
+  "columns": 16,
+  "tiles": {
+    "burger_chair": [
+      0,
+      0
+    ],
+    "burger_cooked": [
+      1,
+      0
+    ],
+    "burger_cooker": [
+      2,
+      0
+    ],
+    "burger_cooker_0": [
+      3,
+      0
+    ],
+    "burger_cooker_1": [
+      4,
+      0
+    ],
+    "burger_cooker_2": [
+      5,
+      0
+    ],
+    "burger_cooker_3": [
+      6,
+      0
+    ],
+    "burger_crate_green": [
+      7,
+      0
+    ],
+    "burger_crate_green_food": [
+      8,
+      0
+    ],
+    "burger_crate_raw": [
+      9,
+      0
+    ],
+    "burger_crate_side": [
+      10,
+      0
+    ],
+    "burger_crate_side_food": [
+      11,
+      0
+    ],
+    "burger_dish_a": [
+      12,
+      0
+    ],
+    "burger_dish_b": [
+      13,
+      0
+    ],
+    "burger_dish_c": [
+      14,
+      0
+    ],
+    "burger_extra": [
+      15,
+      0
+    ],
+    "burger_lamp": [
+      0,
+      1
+    ],
+    "burger_lamp_0": [
+      1,
+      1
+    ],
+    "burger_lamp_1": [
+      2,
+      1
+    ],
+    "burger_lamp_2": [
+      3,
+      1
+    ],
+    "burger_lamp_3": [
+      4,
+      1
+    ],
+    "burger_plant": [
+      5,
+      1
+    ],
+    "burger_raw": [
+      6,
+      1
+    ],
+    "burger_sauce": [
+      7,
+      1
+    ],
+    "burger_sign": [
+      8,
+      1
+    ],
+    "burger_sign_0": [
+      9,
+      1
+    ],
+    "burger_sign_1": [
+      10,
+      1
+    ],
+    "burger_sign_2": [
+      11,
+      1
+    ],
+    "burger_sign_3": [
+      12,
+      1
+    ],
+    "burger_table": [
+      13,
+      1
+    ],
+    "counter": [
+      14,
+      1
+    ],
+    "floor_a": [
+      15,
+      1
+    ],
+    "floor_b": [
+      0,
+      2
+    ],
+    "plate_stack": [
+      1,
+      2
+    ],
+    "plating_counter": [
+      2,
+      2
+    ],
+    "serving_window": [
+      3,
+      2
+    ],
+    "sink": [
+      4,
+      2
+    ],
+    "trash_bin": [
+      5,
+      2
+    ],
+    "wall": [
+      6,
+      2
+    ]
+  }
+}

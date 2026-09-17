@@ -1,0 +1,162 @@
+{
+  "tile_size": 32,
+  "columns": 16,
+  "tiles": {
+    "counter": [
+      0,
+      0
+    ],
+    "floor_a": [
+      1,
+      0
+    ],
+    "floor_b": [
+      2,
+      0
+    ],
+    "plate_stack": [
+      3,
+      0
+    ],
+    "plating_counter": [
+      4,
+      0
+    ],
+    "serving_window": [
+      5,
+      0
+    ],
+    "singapore_chair": [
+      6,
+      0
+    ],
+    "singapore_cooked": [
+      7,
+      0
+    ],
+    "singapore_cooker": [
+      8,
+      0
+    ],
+    "singapore_cooker_0": [
+      9,
+      0
+    ],
+    "singapore_cooker_1": [
+      10,
+      0
+    ],
+    "singapore_cooker_2": [
+      11,
+      0
+    ],
+    "singapore_cooker_3": [
+      12,
+      0
+    ],
+    "singapore_crate_green": [
+      13,
+      0
+    ],
+    "singapore_crate_green_food": [
+      14,
+      0
+    ],
+    "singapore_crate_raw": [
+      15,
+      0
+    ],
+    "singapore_crate_side": [
+      0,
+      1
+    ],
+    "singapore_crate_side_food": [
+      1,
+      1
+    ],
+    "singapore_dish_a": [
+      2,
+      1
+    ],
+    "singapore_dish_b": [
+      3,
+      1
+    ],
+    "singapore_dish_c": [
+      4,
+      1
+    ],
+    "singapore_extra": [
+      5,
+      1
+    ],
+    "singapore_lamp": [
+      6,
+      1
+    ],
+    "singapore_lamp_0": [
+      7,
+      1
+    ],
+    "singapore_lamp_1": [
+      8,
+      1
+    ],
+    "singapore_lamp_2": [
+      9,
+      1
+    ],
+    "singapore_lamp_3": [
+      10,
+      1
+    ],
+    "singapore_plant": [
+      11,
+      1
+    ],
+    "singapore_raw": [
+      12,
+      1
+    ],
+    "singapore_sauce": [
+      13,
+      1
+    ],
+    "singapore_sign": [
+      14,
+      1
+    ],
+    "singapore_sign_0": [
+      15,
+      1
+    ],
+    "singapore_sign_1": [
+      0,
+      2
+    ],
+    "singapore_sign_2": [
+      1,
+      2
+    ],
+    "singapore_sign_3": [
+      2,
+      2
+    ],
+    "singapore_table": [
+      3,
+      2
+    ],
+    "sink": [
+      4,
+      2
+    ],
+    "trash_bin": [
+      5,
+      2
+    ],
+    "wall": [
+      6,
+      2
+    ]
+  }
+}

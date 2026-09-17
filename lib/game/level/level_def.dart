@@ -17,6 +17,7 @@ class LevelDef {
     required this.orderIntervalStart,
     required this.orderIntervalEnd,
     this.tileset = 'kitchen',
+    this.worldName = 'Kitchen district',
     this.fireEnabled = false,
     this.fireStartTime = 0,
     this.isBoss = false,
@@ -30,6 +31,9 @@ class LevelDef {
 
   /// Logical tileset family used by the level's art bundle.
   final String tileset;
+  final String worldName;
+
+  String get worldId => id.split('-').first;
 
   /// Maps every char used in [map] to a tile id from the tile registry.
   /// The special target `spawn` marks player spawn tiles (floor underneath).
@@ -83,8 +87,7 @@ class LevelDef {
         (json['orderInterval'] as Map?)?.cast<String, dynamic>() ?? const {};
     final hazards =
         (json['hazards'] as Map?)?.cast<String, dynamic>() ?? const {};
-    final fire =
-        (hazards['fire'] as Map?)?.cast<String, dynamic>() ?? const {};
+    final fire = (hazards['fire'] as Map?)?.cast<String, dynamic>() ?? const {};
     final boss = (json['boss'] as Map?)?.cast<String, dynamic>() ?? const {};
     final moversRaw = (json['movers'] as List?) ?? const [];
     final decorRaw = (json['decor'] as List?) ?? const [];
@@ -93,8 +96,8 @@ class LevelDef {
           (throw ContentParseException('level missing id')),
       name: json['name'] as String? ?? json['id'] as String? ?? '?',
       tileset: json['tileset'] as String? ?? 'kitchen',
-      legend:
-          legendRaw.map((key, value) => MapEntry(key, value.toString())),
+      worldName: json['worldName'] as String? ?? 'Kitchen district',
+      legend: legendRaw.map((key, value) => MapEntry(key, value.toString())),
       map: mapRaw.map((e) => e.toString()).toList(growable: false),
       orderPool: ((json['orderPool'] as List?) ?? const [])
           .map((e) => e.toString())
@@ -228,4 +231,3 @@ List<List<int>> _intPairList(Object? value) {
         [(e[0] as num).toInt(), (e[1] as num).toInt()],
   ];
 }
-

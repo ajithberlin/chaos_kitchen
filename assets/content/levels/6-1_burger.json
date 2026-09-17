@@ -1,0 +1,65 @@
+{
+  "id": "6-1",
+  "name": "Flame-Grilled Rush",
+  "worldName": "Crown Grill",
+  "tileset": "burger",
+  "legend": {
+    "#": "wall",
+    ".": "floor_a",
+    ",": "floor_b",
+    "1": "spawn",
+    "2": "spawn",
+    "C": "counter",
+    "K": "sink",
+    "L": "plate_stack",
+    "W": "serving_window",
+    "X": "trash_bin",
+    "p": "plating_counter",
+    "S": "burger_cooker",
+    "A": "burger_crate_raw",
+    "B": "burger_crate_side",
+    "D": "burger_crate_green",
+    "E": "burger_sauce",
+    "F": "burger_extra",
+    "O": "burger_table",
+    "H": "burger_chair",
+    "N": "burger_sign",
+    "q": "burger_plant",
+    "l": "burger_lamp"
+  },
+  "map": [
+    "########################",
+    "#,N,.,l,.,.N.,.,.l.,.q.#",
+    "#.,.,.,.,.,.,.,.,.,.,.,#",
+    "#,ACCBCCDCCECCFCCLCCK,.#",
+    "#.,.,.,.,.,.,.,.,.,.,.,#",
+    "#,.,.,.,.,.,.,.,.,.,.,.#",
+    "#.,.SC,SC.C.,pC.,.WC,.,#",
+    "#,.,.,.,.,.,.,.,.,.,.,.#",
+    "#.1.,.,.,.,.,.,.,.,.,2,#",
+    "#,.,.,.,.,.,.,.,.,.,.,.#",
+    "#.,.,.,.,.,.,.,.,.,.,q,#",
+    "#,.,OH.,.,OH.,.,.OH,.,.#",
+    "#.,.H.,.,.H.,.,.,H,.,.,#",
+    "#,q,.,.,q,.,.,.q.,.,.X.#",
+    "#.,.,.,.,.,.,.,.,.,.,.,#",
+    "########################"
+  ],
+  "duration": 210,
+  "starThresholds": [
+    160,
+    360,
+    600
+  ],
+  "orderPool": [
+    "burger_recipe_1",
+    "burger_recipe_2",
+    "burger_recipe_3"
+  ],
+  "orderInterval": {
+    "start": 18,
+    "end": 13
+  },
+  "movers": [],
+  "decor": []
+}

@@ -1,0 +1,68 @@
+[
+  {
+    "world": "pancake",
+    "sourceBytes": 1292132,
+    "atlasBytes": 8194,
+    "atlasSize": [
+      512,
+      128
+    ],
+    "alphaMode": true,
+    "recipes": 3
+  },
+  {
+    "world": "singapore",
+    "sourceBytes": 2001503,
+    "atlasBytes": 8153,
+    "atlasSize": [
+      512,
+      128
+    ],
+    "alphaMode": false,
+    "recipes": 3
+  },
+  {
+    "world": "chinese",
+    "sourceBytes": 1590215,
+    "atlasBytes": 7842,
+    "atlasSize": [
+      512,
+      128
+    ],
+    "alphaMode": true,
+    "recipes": 3
+  },
+  {
+    "world": "hotpot",
+    "sourceBytes": 1706729,
+    "atlasBytes": 8809,
+    "atlasSize": [
+      512,
+      128
+    ],
+    "alphaMode": true,
+    "recipes": 3
+  },
+  {
+    "world": "burger",
+    "sourceBytes": 1462967,
+    "atlasBytes": 8039,
+    "atlasSize": [
+      512,
+      128
+    ],
+    "alphaMode": true,
+    "recipes": 3
+  },
+  {
+    "world": "hawker",
+    "sourceBytes": 1613568,
+    "atlasBytes": 8790,
+    "atlasSize": [
+      512,
+      128
+    ],
+    "alphaMode": true,
+    "recipes": 3
+  }
+]

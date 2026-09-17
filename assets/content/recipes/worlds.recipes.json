@@ -1,0 +1,228 @@
+{
+  "recipes": [
+    {
+      "id": "pancake_recipe_1",
+      "label": "Strawberry Stack",
+      "requires": [
+        "pancakes",
+        "strawberries"
+      ],
+      "baseScore": 100,
+      "timeLimit": 100,
+      "weight": 3,
+      "plateSprite": "pancake_dish_a"
+    },
+    {
+      "id": "pancake_recipe_2",
+      "label": "Blueberry Stack",
+      "requires": [
+        "pancakes",
+        "blueberries"
+      ],
+      "baseScore": 100,
+      "timeLimit": 100,
+      "weight": 2,
+      "plateSprite": "pancake_dish_b"
+    },
+    {
+      "id": "pancake_recipe_3",
+      "label": "Maple Butter Stack",
+      "requires": [
+        "pancakes",
+        "maple_syrup",
+        "butter"
+      ],
+      "baseScore": 120,
+      "timeLimit": 100,
+      "weight": 1,
+      "plateSprite": "pancake_dish_c"
+    },
+    {
+      "id": "singapore_recipe_1",
+      "label": "Hainanese Chicken Rice",
+      "requires": [
+        "chicken_poached",
+        "fragrant_rice",
+        "cucumber"
+      ],
+      "baseScore": 120,
+      "timeLimit": 100,
+      "weight": 3,
+      "plateSprite": "singapore_dish_a"
+    },
+    {
+      "id": "singapore_recipe_2",
+      "label": "Kaya Toast",
+      "requires": [
+        "kaya_toast"
+      ],
+      "baseScore": 80,
+      "timeLimit": 100,
+      "weight": 2,
+      "plateSprite": "singapore_dish_b"
+    },
+    {
+      "id": "singapore_recipe_3",
+      "label": "Kopi Breakfast",
+      "requires": [
+        "kaya_toast",
+        "kopi"
+      ],
+      "baseScore": 100,
+      "timeLimit": 100,
+      "weight": 1,
+      "plateSprite": "singapore_dish_c"
+    },
+    {
+      "id": "chinese_recipe_1",
+      "label": "Garden Dumplings",
+      "requires": [
+        "dumplings_steamed",
+        "bok_choy"
+      ],
+      "baseScore": 100,
+      "timeLimit": 100,
+      "weight": 3,
+      "plateSprite": "chinese_dish_a"
+    },
+    {
+      "id": "chinese_recipe_2",
+      "label": "Chili Dumplings",
+      "requires": [
+        "dumplings_steamed",
+        "chili_oil"
+      ],
+      "baseScore": 100,
+      "timeLimit": 100,
+      "weight": 2,
+      "plateSprite": "chinese_dish_b"
+    },
+    {
+      "id": "chinese_recipe_3",
+      "label": "Dumpling Noodles",
+      "requires": [
+        "dumplings_steamed",
+        "noodles",
+        "bok_choy"
+      ],
+      "baseScore": 120,
+      "timeLimit": 100,
+      "weight": 1,
+      "plateSprite": "chinese_dish_c"
+    },
+    {
+      "id": "hotpot_recipe_1",
+      "label": "Mushroom Beef Pot",
+      "requires": [
+        "beef_cooked",
+        "mushrooms"
+      ],
+      "baseScore": 100,
+      "timeLimit": 100,
+      "weight": 3,
+      "plateSprite": "hotpot_dish_a"
+    },
+    {
+      "id": "hotpot_recipe_2",
+      "label": "Tofu Beef Pot",
+      "requires": [
+        "beef_cooked",
+        "tofu"
+      ],
+      "baseScore": 100,
+      "timeLimit": 100,
+      "weight": 2,
+      "plateSprite": "hotpot_dish_b"
+    },
+    {
+      "id": "hotpot_recipe_3",
+      "label": "Spicy Garden Pot",
+      "requires": [
+        "beef_cooked",
+        "napa_cabbage",
+        "chili_dip"
+      ],
+      "baseScore": 120,
+      "timeLimit": 100,
+      "weight": 1,
+      "plateSprite": "hotpot_dish_c"
+    },
+    {
+      "id": "burger_recipe_1",
+      "label": "Flame Classic",
+      "requires": [
+        "crown_patty_grilled",
+        "sesame_bun"
+      ],
+      "baseScore": 100,
+      "timeLimit": 100,
+      "weight": 3,
+      "plateSprite": "burger_dish_a"
+    },
+    {
+      "id": "burger_recipe_2",
+      "label": "Crown Cheeseburger",
+      "requires": [
+        "crown_patty_grilled",
+        "sesame_bun",
+        "cheddar"
+      ],
+      "baseScore": 120,
+      "timeLimit": 100,
+      "weight": 2,
+      "plateSprite": "burger_dish_b"
+    },
+    {
+      "id": "burger_recipe_3",
+      "label": "Pickle Crown",
+      "requires": [
+        "crown_patty_grilled",
+        "sesame_bun",
+        "cheddar",
+        "pickles"
+      ],
+      "baseScore": 140,
+      "timeLimit": 100,
+      "weight": 1,
+      "plateSprite": "burger_dish_c"
+    },
+    {
+      "id": "hawker_recipe_1",
+      "label": "Satay Rice",
+      "requires": [
+        "satay_grilled",
+        "hawker_rice"
+      ],
+      "baseScore": 100,
+      "timeLimit": 100,
+      "weight": 3,
+      "plateSprite": "hawker_dish_a"
+    },
+    {
+      "id": "hawker_recipe_2",
+      "label": "Peanut Satay",
+      "requires": [
+        "satay_grilled",
+        "hawker_cucumber",
+        "peanut_sauce"
+      ],
+      "baseScore": 120,
+      "timeLimit": 100,
+      "weight": 2,
+      "plateSprite": "hawker_dish_b"
+    },
+    {
+      "id": "hawker_recipe_3",
+      "label": "Sambal Satay",
+      "requires": [
+        "satay_grilled",
+        "hawker_rice",
+        "sambal"
+      ],
+      "baseScore": 120,
+      "timeLimit": 100,
+      "weight": 1,
+      "plateSprite": "hawker_dish_c"
+    }
+  ]
+}

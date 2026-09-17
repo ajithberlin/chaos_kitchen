@@ -1,0 +1,65 @@
+{
+  "id": "2-1",
+  "name": "Maple Morning",
+  "worldName": "Pancake Shop",
+  "tileset": "pancake",
+  "legend": {
+    "#": "wall",
+    ".": "floor_a",
+    ",": "floor_b",
+    "1": "spawn",
+    "2": "spawn",
+    "C": "counter",
+    "K": "sink",
+    "L": "plate_stack",
+    "W": "serving_window",
+    "X": "trash_bin",
+    "p": "plating_counter",
+    "S": "pancake_cooker",
+    "A": "pancake_crate_raw",
+    "B": "pancake_crate_side",
+    "D": "pancake_crate_green",
+    "E": "pancake_sauce",
+    "F": "pancake_extra",
+    "O": "pancake_table",
+    "H": "pancake_chair",
+    "N": "pancake_sign",
+    "q": "pancake_plant",
+    "l": "pancake_lamp"
+  },
+  "map": [
+    "########################",
+    "#,N,.,l,.,.N.,.,.l.,.q.#",
+    "#.,.,.,.,.,.,.,.,.,.,.,#",
+    "#,ACCBCCDCCECCFCCLCCK,.#",
+    "#.,.,.,.,.,.,.,.,.,.,.,#",
+    "#,.,.,.,.,.,.,.,.,.,.,.#",
+    "#.,.SC,.,pC.,SC.,WC.,.,#",
+    "#,.,.,.,.,.,.,.,.,.,.,.#",
+    "#.1.,.,.,.,.,.,.,.,.,2,#",
+    "#,.,.,.,.,.,.,.,.,.,.,.#",
+    "#.,.,.,.,.,.,.,.,.,.,q,#",
+    "#,.,OH.,.,OH.,.,.OH,.,.#",
+    "#.,.H.,.,.H.,.,.,H,.,.,#",
+    "#,q,.,.,q,.,.,.q.,.,.X.#",
+    "#.,.,.,.,.,.,.,.,.,.,.,#",
+    "########################"
+  ],
+  "duration": 210,
+  "starThresholds": [
+    160,
+    360,
+    600
+  ],
+  "orderPool": [
+    "pancake_recipe_1",
+    "pancake_recipe_2",
+    "pancake_recipe_3"
+  ],
+  "orderInterval": {
+    "start": 18,
+    "end": 13
+  },
+  "movers": [],
+  "decor": []
+}

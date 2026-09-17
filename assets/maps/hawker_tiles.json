@@ -1,0 +1,162 @@
+{
+  "tile_size": 32,
+  "columns": 16,
+  "tiles": {
+    "counter": [
+      0,
+      0
+    ],
+    "floor_a": [
+      1,
+      0
+    ],
+    "floor_b": [
+      2,
+      0
+    ],
+    "hawker_chair": [
+      3,
+      0
+    ],
+    "hawker_cooked": [
+      4,
+      0
+    ],
+    "hawker_cooker": [
+      5,
+      0
+    ],
+    "hawker_cooker_0": [
+      6,
+      0
+    ],
+    "hawker_cooker_1": [
+      7,
+      0
+    ],
+    "hawker_cooker_2": [
+      8,
+      0
+    ],
+    "hawker_cooker_3": [
+      9,
+      0
+    ],
+    "hawker_crate_green": [
+      10,
+      0
+    ],
+    "hawker_crate_green_food": [
+      11,
+      0
+    ],
+    "hawker_crate_raw": [
+      12,
+      0
+    ],
+    "hawker_crate_side": [
+      13,
+      0
+    ],
+    "hawker_crate_side_food": [
+      14,
+      0
+    ],
+    "hawker_dish_a": [
+      15,
+      0
+    ],
+    "hawker_dish_b": [
+      0,
+      1
+    ],
+    "hawker_dish_c": [
+      1,
+      1
+    ],
+    "hawker_extra": [
+      2,
+      1
+    ],
+    "hawker_lamp": [
+      3,
+      1
+    ],
+    "hawker_lamp_0": [
+      4,
+      1
+    ],
+    "hawker_lamp_1": [
+      5,
+      1
+    ],
+    "hawker_lamp_2": [
+      6,
+      1
+    ],
+    "hawker_lamp_3": [
+      7,
+      1
+    ],
+    "hawker_plant": [
+      8,
+      1
+    ],
+    "hawker_raw": [
+      9,
+      1
+    ],
+    "hawker_sauce": [
+      10,
+      1
+    ],
+    "hawker_sign": [
+      11,
+      1
+    ],
+    "hawker_sign_0": [
+      12,
+      1
+    ],
+    "hawker_sign_1": [
+      13,
+      1
+    ],
+    "hawker_sign_2": [
+      14,
+      1
+    ],
+    "hawker_sign_3": [
+      15,
+      1
+    ],
+    "hawker_table": [
+      0,
+      2
+    ],
+    "plate_stack": [
+      1,
+      2
+    ],
+    "plating_counter": [
+      2,
+      2
+    ],
+    "serving_window": [
+      3,
+      2
+    ],
+    "sink": [
+      4,
+      2
+    ],
+    "trash_bin": [
+      5,
+      2
+    ],
+    "wall": [
+      6,
+      2
+    ]
+  }
+}

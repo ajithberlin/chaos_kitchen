@@ -32,29 +32,106 @@
       "role": "ui",
       "image": "assets/images/ui/icons.png",
       "index": "assets/images/ui/icons.json"
+    },
+    {
+      "name": "pancake_tiles",
+      "role": "tiles",
+      "theme": "pancake",
+      "image": "assets/images/tiles/pancake_world.png",
+      "index": "assets/images/tiles/pancake_world.json"
+    },
+    {
+      "name": "singapore_tiles",
+      "role": "tiles",
+      "theme": "singapore",
+      "image": "assets/images/tiles/singapore_world.png",
+      "index": "assets/images/tiles/singapore_world.json"
+    },
+    {
+      "name": "chinese_tiles",
+      "role": "tiles",
+      "theme": "chinese",
+      "image": "assets/images/tiles/chinese_world.png",
+      "index": "assets/images/tiles/chinese_world.json"
+    },
+    {
+      "name": "hotpot_tiles",
+      "role": "tiles",
+      "theme": "hotpot",
+      "image": "assets/images/tiles/hotpot_world.png",
+      "index": "assets/images/tiles/hotpot_world.json"
+    },
+    {
+      "name": "burger_tiles",
+      "role": "tiles",
+      "theme": "burger",
+      "image": "assets/images/tiles/burger_world.png",
+      "index": "assets/images/tiles/burger_world.json"
+    },
+    {
+      "name": "hawker_tiles",
+      "role": "tiles",
+      "theme": "hawker",
+      "image": "assets/images/tiles/hawker_world.png",
+      "index": "assets/images/tiles/hawker_world.json"
     }
   ],
   "characters": [
-    { "id": "cat", "image": "assets/images/characters/cat.png", "index": "assets/images/characters/cat.json" },
-    { "id": "dog", "image": "assets/images/characters/dog.png", "index": "assets/images/characters/dog.json" },
-    { "id": "raccoon", "image": "assets/images/characters/raccoon.png", "index": "assets/images/characters/raccoon.json" },
-    { "id": "chicken", "image": "assets/images/characters/chicken.png", "index": "assets/images/characters/chicken.json" }
+    {
+      "id": "cat",
+      "image": "assets/images/characters/cat.png",
+      "index": "assets/images/characters/cat.json"
+    },
+    {
+      "id": "dog",
+      "image": "assets/images/characters/dog.png",
+      "index": "assets/images/characters/dog.json"
+    },
+    {
+      "id": "raccoon",
+      "image": "assets/images/characters/raccoon.png",
+      "index": "assets/images/characters/raccoon.json"
+    },
+    {
+      "id": "chicken",
+      "image": "assets/images/characters/chicken.png",
+      "index": "assets/images/characters/chicken.json"
+    }
   ],
   "effects": [
-    { "id": "knife_cutting", "image": "assets/images/effects/knife_cutting.png", "index": "assets/images/effects/knife_cutting.json" },
-    { "id": "wash_bubbles", "image": "assets/images/effects/wash_bubbles.png", "index": "assets/images/effects/wash_bubbles.json" },
-    { "id": "sprint_wind", "image": "assets/images/effects/sprint_wind.png", "index": "assets/images/effects/sprint_wind.json" },
-    { "id": "dirt_sprint", "image": "assets/images/effects/dirt_sprint.png", "index": "assets/images/effects/dirt_sprint.json" }
+    {
+      "id": "knife_cutting",
+      "image": "assets/images/effects/knife_cutting.png",
+      "index": "assets/images/effects/knife_cutting.json"
+    },
+    {
+      "id": "wash_bubbles",
+      "image": "assets/images/effects/wash_bubbles.png",
+      "index": "assets/images/effects/wash_bubbles.json"
+    },
+    {
+      "id": "sprint_wind",
+      "image": "assets/images/effects/sprint_wind.png",
+      "index": "assets/images/effects/sprint_wind.json"
+    },
+    {
+      "id": "dirt_sprint",
+      "image": "assets/images/effects/dirt_sprint.png",
+      "index": "assets/images/effects/dirt_sprint.json"
+    }
   ],
   "tileFiles": [
     "assets/content/tiles/kitchen.tiles.json",
-    "assets/content/tiles/cafe.tiles.json"
+    "assets/content/tiles/cafe.tiles.json",
+    "assets/content/tiles/worlds.tiles.json"
   ],
   "itemFiles": [
-    "assets/content/items/items.json"
+    "assets/content/items/items.json",
+    "assets/content/items/worlds.items.json"
   ],
   "recipeFiles": [
-    "assets/content/recipes/recipes.json"
+    "assets/content/recipes/recipes.json",
+    "assets/content/recipes/worlds.recipes.json"
   ],
   "levelFiles": [
     "assets/content/levels/1-1_first_shift.json",
@@ -63,6 +140,12 @@
     "assets/content/levels/1-4_double_shift.json",
     "assets/content/levels/1-5_dishes_kitchen.json",
     "assets/content/levels/1-6_cafe_service.json",
-    "assets/content/levels/1-boss_dinner_inferno.json"
+    "assets/content/levels/1-boss_dinner_inferno.json",
+    "assets/content/levels/2-1_pancake.json",
+    "assets/content/levels/3-1_singapore.json",
+    "assets/content/levels/4-1_chinese.json",
+    "assets/content/levels/5-1_hotpot.json",
+    "assets/content/levels/6-1_burger.json",
+    "assets/content/levels/7-1_hawker.json"
   ]
 }

@@ -1,0 +1,65 @@
+{
+  "id": "7-1",
+  "name": "Satay Street",
+  "worldName": "Hawker Center",
+  "tileset": "hawker",
+  "legend": {
+    "#": "wall",
+    ".": "floor_a",
+    ",": "floor_b",
+    "1": "spawn",
+    "2": "spawn",
+    "C": "counter",
+    "K": "sink",
+    "L": "plate_stack",
+    "W": "serving_window",
+    "X": "trash_bin",
+    "p": "plating_counter",
+    "S": "hawker_cooker",
+    "A": "hawker_crate_raw",
+    "B": "hawker_crate_side",
+    "D": "hawker_crate_green",
+    "E": "hawker_sauce",
+    "F": "hawker_extra",
+    "O": "hawker_table",
+    "H": "hawker_chair",
+    "N": "hawker_sign",
+    "q": "hawker_plant",
+    "l": "hawker_lamp"
+  },
+  "map": [
+    "########################",
+    "#,N,.,l,.,.N.,.,.l.,.q.#",
+    "#.,.,.,.,.,.,.,.,.,.,.,#",
+    "#,ACCBCCDCCECCFCCLCCK,.#",
+    "#.,.,.,.,.,.,.,.,.,.,.,#",
+    "#,.N.,.,.,N,.,.,.N.,.,.#",
+    "#.,SC.,.,.SpC.,.,SC.WC,#",
+    "#,.,.,.,.,.,.,.,.,.,.,.#",
+    "#.1.,.,.,.,.,.,.,.,.,2,#",
+    "#,.,.,.,.,.,.,.,.,.,.,.#",
+    "#.,.,.,.,.,.,.,.,.,.,q,#",
+    "#,.,OH.,.,OH.,.,.OH,.,.#",
+    "#.,.H.,.,.H.,.,.,H,.,.,#",
+    "#,q,.,.,q,.,.,.q.,.,.X.#",
+    "#.,.,.,.,.,.,.,.,.,.,.,#",
+    "########################"
+  ],
+  "duration": 210,
+  "starThresholds": [
+    160,
+    360,
+    600
+  ],
+  "orderPool": [
+    "hawker_recipe_1",
+    "hawker_recipe_2",
+    "hawker_recipe_3"
+  ],
+  "orderInterval": {
+    "start": 18,
+    "end": 13
+  },
+  "movers": [],
+  "decor": []
+}

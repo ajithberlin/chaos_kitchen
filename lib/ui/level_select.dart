@@ -8,6 +8,9 @@ import 'game_screen.dart';
 import 'pixel_ui.dart';
 
 String levelArtAsset(LevelDef level) {
+  if (level.worldId != '1') {
+    return 'assets/images/ui/generated/levels/${level.tileset}_preview.png';
+  }
   switch (level.id) {
     case '1-1':
       return 'assets/images/ui/generated/levels/world1_1_first_shift.png';
@@ -36,6 +39,9 @@ class Progress {
   static void record(LevelDef level, int starCount, List<LevelDef> all) {
     final prev = stars[level.id] ?? 0;
     if (starCount > prev) stars[level.id] = starCount;
+    // Destination worlds are open for exploration; their results must not
+    // advance the original district's sequential unlock counter.
+    if (level.worldId != '1') return;
     final idx = all.indexWhere((l) => l.id == level.id);
     if (idx >= 0 && idx + 2 > unlocked) {
       unlocked = (idx + 2).clamp(1, all.length);
@@ -52,15 +58,28 @@ class Progress {
 /// - Rail: Horizontal scrolling shifts with parchment active cards, pixel corner brackets,
 ///   cat chef mascot, and themed silhouettes for locked shifts.
 /// - Ground: Cobblestone trim with sitting calico kitten and chalkboard sign.
-class LevelSelectScreen extends StatelessWidget {
+class LevelSelectScreen extends StatefulWidget {
   const LevelSelectScreen({super.key, required this.playerCount});
 
   final int playerCount;
 
   @override
+  State<LevelSelectScreen> createState() => _LevelSelectScreenState();
+}
+
+class _LevelSelectScreenState extends State<LevelSelectScreen> {
+  String _worldId = '1';
+
+  @override
   Widget build(BuildContext context) {
-    final levels =
+    final allLevels =
         ContentDatabase.instance?.levels.all ?? const <LevelDef>[];
+    final worlds = <String, LevelDef>{};
+    for (final level in allLevels) {
+      worlds.putIfAbsent(level.worldId, () => level);
+    }
+    final levels = allLevels.where((l) => l.worldId == _worldId).toList();
+    final world = worlds[_worldId];
     return Scaffold(
       backgroundColor: KitchenPalette.ink,
       body: SafeArea(
@@ -86,7 +105,7 @@ class LevelSelectScreen extends StatelessWidget {
                     0,
                   ),
                   child: GameTopBar(
-                    title: 'WORLD 1',
+                    title: 'WORLD $_worldId',
                     subtitle: 'SERVICE BOARD',
                     compact: compact,
                     onBack: () => Navigator.of(context).pop(),
@@ -97,13 +116,38 @@ class LevelSelectScreen extends StatelessWidget {
                   padding: EdgeInsets.symmetric(horizontal: compact ? 14 : 28),
                   child: SizedBox(
                     height: bannerHeight,
-                    child: _WorldSummaryBanner(compact: compact),
+                    child: _WorldSummaryBanner(compact: compact, world: world),
                   ),
                 ),
                 SizedBox(height: isShort ? 5 : (compact ? 8 : 10)),
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: compact ? 14 : 28),
-                  child: _ShiftHeader(compact: compact),
+                  child: Row(children: [
+                    Expanded(
+                        child: _ShiftHeader(
+                            compact: compact,
+                            showHint: constraints.maxWidth >= 600)),
+                    const SizedBox(width: 12),
+                    DropdownButtonHideUnderline(
+                      child: DropdownButton<String>(
+                        key: const ValueKey('world-selector'),
+                        value: _worldId,
+                        isDense: true,
+                        dropdownColor: KitchenPalette.ink,
+                        style: const TextStyle(
+                            color: Color(0xFFFFF1D0), fontSize: 12),
+                        items: [
+                          for (final entry in worlds.entries)
+                            DropdownMenuItem(
+                                value: entry.key,
+                                child: Text(entry.value.worldName))
+                        ],
+                        onChanged: (value) {
+                          if (value != null) setState(() => _worldId = value);
+                        },
+                      ),
+                    ),
+                  ]),
                 ),
                 SizedBox(height: isShort ? 4 : 6),
                 Expanded(
@@ -112,7 +156,7 @@ class LevelSelectScreen extends StatelessWidget {
                         EdgeInsets.symmetric(horizontal: compact ? 14 : 28),
                     child: _LevelRail(
                       levels: levels,
-                      playerCount: playerCount,
+                      playerCount: widget.playerCount,
                       compact: compact,
                       cardHeight: railHeight,
                     ),
@@ -130,17 +174,20 @@ class LevelSelectScreen extends StatelessWidget {
 
 /// Middle panoramic district banner with parchment card overlay and action pills.
 class _WorldSummaryBanner extends StatelessWidget {
-  const _WorldSummaryBanner({this.compact = false});
+  const _WorldSummaryBanner({this.compact = false, this.world});
 
   final bool compact;
+  final LevelDef? world;
 
   @override
   Widget build(BuildContext context) {
-    final earned =
-        Progress.stars.values.fold<int>(0, (sum, value) => sum + value);
     final allLevels =
         ContentDatabase.instance?.levels.all ?? const <LevelDef>[];
-    final maxStars = allLevels.length * 3;
+    final worldLevels =
+        allLevels.where((l) => l.worldId == (world?.worldId ?? '1'));
+    final earned =
+        worldLevels.fold<int>(0, (sum, l) => sum + (Progress.stars[l.id] ?? 0));
+    final maxStars = worldLevels.length * 3;
 
     return Container(
       decoration: BoxDecoration(
@@ -162,7 +209,9 @@ class _WorldSummaryBanner extends StatelessWidget {
             // Full-width District Background Illustration
             Positioned.fill(
               child: Image.asset(
-                'assets/images/ui/generated/levels/world1_district_banner.png',
+                world != null && world!.worldId != '1'
+                    ? 'assets/images/ui/generated/levels/${world!.tileset}_preview.gif'
+                    : 'assets/images/ui/generated/levels/world1_district_banner.png',
                 fit: BoxFit.cover,
                 alignment: const Alignment(0.2, -0.22),
                 filterQuality: FilterQuality.none,
@@ -189,7 +238,7 @@ class _WorldSummaryBanner extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Kitchen district',
+                        world?.worldName ?? 'Kitchen district',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -202,7 +251,9 @@ class _WorldSummaryBanner extends StatelessWidget {
                       ),
                       SizedBox(height: compact ? 2 : 4),
                       Text(
-                        'The neighborhood is hungry.\nBuild your streak one order at a time.',
+                        world != null && world!.worldId != '1'
+                            ? '${world!.orderPool.length} signature recipes.\nCook, plate and serve together.'
+                            : 'The neighborhood is hungry.\nBuild your streak one order at a time.',
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -281,11 +332,13 @@ class _WorldSummaryBanner extends StatelessWidget {
               bottom: compact ? 8 : 10,
               right: compact ? 10 : 14,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                 decoration: BoxDecoration(
                   color: const Color(0xFF151426),
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: const Color(0xFFF4C542), width: 1.5),
+                  border:
+                      Border.all(color: const Color(0xFFF4C542), width: 1.5),
                   boxShadow: [
                     BoxShadow(
                       color: Colors.black.withValues(alpha: 0.5),
@@ -397,9 +450,10 @@ class _ParchmentClipper extends CustomClipper<Path> {
 
 /// Subheader row with "SHIFTS" and "DRAG TO EXPLORE >" indicator.
 class _ShiftHeader extends StatelessWidget {
-  const _ShiftHeader({this.compact = false});
+  const _ShiftHeader({this.compact = false, this.showHint = true});
 
   final bool compact;
+  final bool showHint;
 
   @override
   Widget build(BuildContext context) {
@@ -416,22 +470,24 @@ class _ShiftHeader extends StatelessWidget {
           ),
         ),
         const Spacer(),
-        Icon(
-          Icons.map_outlined,
-          color: const Color(0xFF7A7694),
-          size: compact ? 13 : 15,
-        ),
-        const SizedBox(width: 5),
-        Text(
-          'DRAG TO EXPLORE >',
-          style: TextStyle(
+        if (showHint)
+          Icon(
+            Icons.map_outlined,
             color: const Color(0xFF7A7694),
-            fontFamily: 'monospace',
-            fontSize: compact ? 8 : 9,
-            fontWeight: FontWeight.w800,
-            letterSpacing: 1.0,
+            size: compact ? 13 : 15,
           ),
-        ),
+        if (showHint) const SizedBox(width: 5),
+        if (showHint)
+          Text(
+            'DRAG TO EXPLORE >',
+            style: TextStyle(
+              color: const Color(0xFF7A7694),
+              fontFamily: 'monospace',
+              fontSize: compact ? 8 : 9,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 1.0,
+            ),
+          ),
       ],
     );
   }
@@ -495,7 +551,8 @@ class _LevelCardState extends State<_LevelCard> {
 
   @override
   Widget build(BuildContext context) {
-    final locked = widget.index >= Progress.unlocked;
+    final locked =
+        widget.level.worldId == '1' && widget.index >= Progress.unlocked;
     final starCount = Progress.stars[widget.level.id] ?? 0;
 
     return Semantics(
@@ -529,9 +586,8 @@ class _LevelCardState extends State<_LevelCard> {
                 widget.compact ? 10 : 12,
               ),
               decoration: BoxDecoration(
-                color: locked
-                    ? const Color(0xFF1E1D31)
-                    : const Color(0xFFFFF5DE),
+                color:
+                    locked ? const Color(0xFF1E1D31) : const Color(0xFFFFF5DE),
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(
                   color: locked
@@ -738,7 +794,9 @@ class _ShiftActiveMascot extends StatelessWidget {
     // 1-1 displays the cat chef badge holding spatula
     return ClipOval(
       child: Image.asset(
-        'assets/images/ui/generated/cat_chef_badge.png',
+        level.worldId == '1'
+            ? 'assets/images/ui/generated/cat_chef_badge.png'
+            : levelArtAsset(level),
         key: index == 0 ? const ValueKey('level-select-sticker') : null,
         width: compact ? 52 : 62,
         height: compact ? 52 : 62,
@@ -1197,7 +1255,8 @@ class _PixelCafeSilhouettePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _PixelCafeSilhouettePainter oldDelegate) => false;
+  bool shouldRepaint(covariant _PixelCafeSilhouettePainter oldDelegate) =>
+      false;
 }
 
 /// Boss Inferno cauldron / flame skull silhouette for 1-Boss.

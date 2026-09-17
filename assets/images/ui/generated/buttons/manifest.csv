@@ -1,0 +1,7 @@
+component,category,state,width,height,dimensions,suggested_filename,nine_slice,recommended_padding,scaling,file
+btn_primary,ui,default,64,32,64x32,btn_primary__default.png,True,10,stretch,btn_primary__default.png
+btn_primary,ui,hover,64,32,64x32,btn_primary__hover.png,True,10,stretch,btn_primary__hover.png
+btn_primary,ui,pressed,64,32,64x32,btn_primary__pressed.png,True,10,stretch,btn_primary__pressed.png
+btn_secondary,ui,default,64,32,64x32,btn_secondary__default.png,True,10,stretch,btn_secondary__default.png
+btn_secondary,ui,hover,64,32,64x32,btn_secondary__hover.png,True,10,stretch,btn_secondary__hover.png
+btn_secondary,ui,pressed,64,32,64x32,btn_secondary__pressed.png,True,10,stretch,btn_secondary__pressed.png

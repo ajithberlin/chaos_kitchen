@@ -1,0 +1,721 @@
+{
+  "cell": 32,
+  "weights": {
+    "grid": 25,
+    "format": 10,
+    "alpha": 20,
+    "palette": 15,
+    "silhouette": 15,
+    "pow2": 15
+  },
+  "average": 97.9,
+  "min_score": 80.0,
+  "passing": 39,
+  "count": 39,
+  "assets": [
+    {
+      "name": "plate_stack.png",
+      "kind": "object",
+      "size": [
+        32,
+        32
+      ],
+      "scores": {
+        "grid": 1.0,
+        "format": 1.0,
+        "alpha": 1.0,
+        "palette": 0.884,
+        "silhouette": 0.723,
+        "pow2": null
+      },
+      "notes": [
+        "silhouette split \u2014 largest blob only 72% of object (detached parts?)"
+      ],
+      "total": 93.1
+    },
+    {
+      "name": "burger_cooker.png",
+      "kind": "base",
+      "size": [
+        32,
+        32
+      ],
+      "scores": {
+        "grid": 1.0,
+        "format": 1.0,
+        "alpha": 1.0,
+        "palette": 0.857,
+        "silhouette": null,
+        "pow2": null
+      },
+      "notes": [],
+      "total": 96.9
+    },
+    {
+      "name": "burger_cooker_0.png",
+      "kind": "base",
+      "size": [
+        32,
+        32
+      ],
+      "scores": {
+        "grid": 1.0,
+        "format": 1.0,
+        "alpha": 1.0,
+        "palette": 0.857,
+        "silhouette": null,
+        "pow2": null
+      },
+      "notes": [],
+      "total": 96.9
+    },
+    {
+      "name": "burger_cooker_1.png",
+      "kind": "base",
+      "size": [
+        32,
+        32
+      ],
+      "scores": {
+        "grid": 1.0,
+        "format": 1.0,
+        "alpha": 1.0,
+        "palette": 0.857,
+        "silhouette": null,
+        "pow2": null
+      },
+      "notes": [],
+      "total": 96.9
+    },
+    {
+      "name": "burger_cooker_2.png",
+      "kind": "base",
+      "size": [
+        32,
+        32
+      ],
+      "scores": {
+        "grid": 1.0,
+        "format": 1.0,
+        "alpha": 1.0,
+        "palette": 0.857,
+        "silhouette": null,
+        "pow2": null
+      },
+      "notes": [],
+      "total": 96.9
+    },
+    {
+      "name": "burger_cooker_3.png",
+      "kind": "base",
+      "size": [
+        32,
+        32
+      ],
+      "scores": {
+        "grid": 1.0,
+        "format": 1.0,
+        "alpha": 1.0,
+        "palette": 0.857,
+        "silhouette": null,
+        "pow2": null
+      },
+      "notes": [],
+      "total": 96.9
+    },
+    {
+      "name": "burger_lamp.png",
+      "kind": "base",
+      "size": [
+        32,
+        32
+      ],
+      "scores": {
+        "grid": 1.0,
+        "format": 1.0,
+        "alpha": 1.0,
+        "palette": 0.857,
+        "silhouette": null,
+        "pow2": null
+      },
+      "notes": [],
+      "total": 96.9
+    },
+    {
+      "name": "burger_lamp_0.png",
+      "kind": "base",
+      "size": [
+        32,
+        32
+      ],
+      "scores": {
+        "grid": 1.0,
+        "format": 1.0,
+        "alpha": 1.0,
+        "palette": 0.857,
+        "silhouette": null,
+        "pow2": null
+      },
+      "notes": [],
+      "total": 96.9
+    },
+    {
+      "name": "burger_lamp_1.png",
+      "kind": "base",
+      "size": [
+        32,
+        32
+      ],
+      "scores": {
+        "grid": 1.0,
+        "format": 1.0,
+        "alpha": 1.0,
+        "palette": 0.857,
+        "silhouette": null,
+        "pow2": null
+      },
+      "notes": [],
+      "total": 96.9
+    },
+    {
+      "name": "burger_lamp_2.png",
+      "kind": "base",
+      "size": [
+        32,
+        32
+      ],
+      "scores": {
+        "grid": 1.0,
+        "format": 1.0,
+        "alpha": 1.0,
+        "palette": 0.857,
+        "silhouette": null,
+        "pow2": null
+      },
+      "notes": [],
+      "total": 96.9
+    },
+    {
+      "name": "burger_lamp_3.png",
+      "kind": "base",
+      "size": [
+        32,
+        32
+      ],
+      "scores": {
+        "grid": 1.0,
+        "format": 1.0,
+        "alpha": 1.0,
+        "palette": 0.857,
+        "silhouette": null,
+        "pow2": null
+      },
+      "notes": [],
+      "total": 96.9
+    },
+    {
+      "name": "burger_plant.png",
+      "kind": "base",
+      "size": [
+        32,
+        32
+      ],
+      "scores": {
+        "grid": 1.0,
+        "format": 1.0,
+        "alpha": 1.0,
+        "palette": 0.857,
+        "silhouette": null,
+        "pow2": null
+      },
+      "notes": [],
+      "total": 96.9
+    },
+    {
+      "name": "burger_sign.png",
+      "kind": "base",
+      "size": [
+        32,
+        32
+      ],
+      "scores": {
+        "grid": 1.0,
+        "format": 1.0,
+        "alpha": 1.0,
+        "palette": 0.866,
+        "silhouette": null,
+        "pow2": null
+      },
+      "notes": [],
+      "total": 97.1
+    },
+    {
+      "name": "burger_sign_0.png",
+      "kind": "base",
+      "size": [
+        32,
+        32
+      ],
+      "scores": {
+        "grid": 1.0,
+        "format": 1.0,
+        "alpha": 1.0,
+        "palette": 0.866,
+        "silhouette": null,
+        "pow2": null
+      },
+      "notes": [],
+      "total": 97.1
+    },
+    {
+      "name": "burger_sign_1.png",
+      "kind": "base",
+      "size": [
+        32,
+        32
+      ],
+      "scores": {
+        "grid": 1.0,
+        "format": 1.0,
+        "alpha": 1.0,
+        "palette": 0.866,
+        "silhouette": null,
+        "pow2": null
+      },
+      "notes": [],
+      "total": 97.1
+    },
+    {
+      "name": "burger_sign_2.png",
+      "kind": "base",
+      "size": [
+        32,
+        32
+      ],
+      "scores": {
+        "grid": 1.0,
+        "format": 1.0,
+        "alpha": 1.0,
+        "palette": 0.866,
+        "silhouette": null,
+        "pow2": null
+      },
+      "notes": [],
+      "total": 97.1
+    },
+    {
+      "name": "burger_sign_3.png",
+      "kind": "base",
+      "size": [
+        32,
+        32
+      ],
+      "scores": {
+        "grid": 1.0,
+        "format": 1.0,
+        "alpha": 1.0,
+        "palette": 0.866,
+        "silhouette": null,
+        "pow2": null
+      },
+      "notes": [],
+      "total": 97.1
+    },
+    {
+      "name": "burger_crate_raw.png",
+      "kind": "base",
+      "size": [
+        32,
+        32
+      ],
+      "scores": {
+        "grid": 1.0,
+        "format": 1.0,
+        "alpha": 1.0,
+        "palette": 0.875,
+        "silhouette": null,
+        "pow2": null
+      },
+      "notes": [],
+      "total": 97.3
+    },
+    {
+      "name": "burger_dish_a.png",
+      "kind": "object",
+      "size": [
+        32,
+        32
+      ],
+      "scores": {
+        "grid": 1.0,
+        "format": 1.0,
+        "alpha": 1.0,
+        "palette": 0.862,
+        "silhouette": 1.0,
+        "pow2": null
+      },
+      "notes": [],
+      "total": 97.6
+    },
+    {
+      "name": "burger_dish_b.png",
+      "kind": "object",
+      "size": [
+        32,
+        32
+      ],
+      "scores": {
+        "grid": 1.0,
+        "format": 1.0,
+        "alpha": 1.0,
+        "palette": 0.862,
+        "silhouette": 1.0,
+        "pow2": null
+      },
+      "notes": [],
+      "total": 97.6
+    },
+    {
+      "name": "burger_dish_c.png",
+      "kind": "object",
+      "size": [
+        32,
+        32
+      ],
+      "scores": {
+        "grid": 1.0,
+        "format": 1.0,
+        "alpha": 1.0,
+        "palette": 0.862,
+        "silhouette": 1.0,
+        "pow2": null
+      },
+      "notes": [],
+      "total": 97.6
+    },
+    {
+      "name": "burger_extra.png",
+      "kind": "object",
+      "size": [
+        32,
+        32
+      ],
+      "scores": {
+        "grid": 1.0,
+        "format": 1.0,
+        "alpha": 1.0,
+        "palette": 0.862,
+        "silhouette": 1.0,
+        "pow2": null
+      },
+      "notes": [],
+      "total": 97.6
+    },
+    {
+      "name": "burger_sauce.png",
+      "kind": "object",
+      "size": [
+        32,
+        32
+      ],
+      "scores": {
+        "grid": 1.0,
+        "format": 1.0,
+        "alpha": 1.0,
+        "palette": 0.862,
+        "silhouette": 1.0,
+        "pow2": null
+      },
+      "notes": [],
+      "total": 97.6
+    },
+    {
+      "name": "burger_crate_side.png",
+      "kind": "base",
+      "size": [
+        32,
+        32
+      ],
+      "scores": {
+        "grid": 1.0,
+        "format": 1.0,
+        "alpha": 1.0,
+        "palette": 0.897,
+        "silhouette": null,
+        "pow2": null
+      },
+      "notes": [],
+      "total": 97.8
+    },
+    {
+      "name": "burger_raw.png",
+      "kind": "object",
+      "size": [
+        32,
+        32
+      ],
+      "scores": {
+        "grid": 1.0,
+        "format": 1.0,
+        "alpha": 1.0,
+        "palette": 0.888,
+        "silhouette": 1.0,
+        "pow2": null
+      },
+      "notes": [],
+      "total": 98.0
+    },
+    {
+      "name": "burger_crate_green.png",
+      "kind": "base",
+      "size": [
+        32,
+        32
+      ],
+      "scores": {
+        "grid": 1.0,
+        "format": 1.0,
+        "alpha": 1.0,
+        "palette": 0.915,
+        "silhouette": null,
+        "pow2": null
+      },
+      "notes": [],
+      "total": 98.2
+    },
+    {
+      "name": "burger_chair.png",
+      "kind": "base",
+      "size": [
+        32,
+        32
+      ],
+      "scores": {
+        "grid": 1.0,
+        "format": 1.0,
+        "alpha": 1.0,
+        "palette": 0.933,
+        "silhouette": null,
+        "pow2": null
+      },
+      "notes": [],
+      "total": 98.6
+    },
+    {
+      "name": "burger_cooked.png",
+      "kind": "object",
+      "size": [
+        32,
+        32
+      ],
+      "scores": {
+        "grid": 1.0,
+        "format": 1.0,
+        "alpha": 1.0,
+        "palette": 0.929,
+        "silhouette": 1.0,
+        "pow2": null
+      },
+      "notes": [],
+      "total": 98.7
+    },
+    {
+      "name": "burger_table.png",
+      "kind": "base",
+      "size": [
+        32,
+        32
+      ],
+      "scores": {
+        "grid": 1.0,
+        "format": 1.0,
+        "alpha": 1.0,
+        "palette": 0.955,
+        "silhouette": null,
+        "pow2": null
+      },
+      "notes": [],
+      "total": 99.0
+    },
+    {
+      "name": "burger_crate_side_food.png",
+      "kind": "object",
+      "size": [
+        32,
+        32
+      ],
+      "scores": {
+        "grid": 1.0,
+        "format": 1.0,
+        "alpha": 1.0,
+        "palette": 0.946,
+        "silhouette": 1.0,
+        "pow2": null
+      },
+      "notes": [],
+      "total": 99.1
+    },
+    {
+      "name": "burger_crate_green_food.png",
+      "kind": "object",
+      "size": [
+        32,
+        32
+      ],
+      "scores": {
+        "grid": 1.0,
+        "format": 1.0,
+        "alpha": 1.0,
+        "palette": 0.96,
+        "silhouette": 1.0,
+        "pow2": null
+      },
+      "notes": [],
+      "total": 99.3
+    },
+    {
+      "name": "counter.png",
+      "kind": "object",
+      "size": [
+        32,
+        32
+      ],
+      "scores": {
+        "grid": 1.0,
+        "format": 1.0,
+        "alpha": 1.0,
+        "palette": 1.0,
+        "silhouette": 1.0,
+        "pow2": null
+      },
+      "notes": [],
+      "total": 100.0
+    },
+    {
+      "name": "floor_a.png",
+      "kind": "base",
+      "size": [
+        32,
+        32
+      ],
+      "scores": {
+        "grid": 1.0,
+        "format": 1.0,
+        "alpha": 1.0,
+        "palette": 1.0,
+        "silhouette": null,
+        "pow2": null
+      },
+      "notes": [],
+      "total": 100.0
+    },
+    {
+      "name": "floor_b.png",
+      "kind": "base",
+      "size": [
+        32,
+        32
+      ],
+      "scores": {
+        "grid": 1.0,
+        "format": 1.0,
+        "alpha": 1.0,
+        "palette": 1.0,
+        "silhouette": null,
+        "pow2": null
+      },
+      "notes": [],
+      "total": 100.0
+    },
+    {
+      "name": "plating_counter.png",
+      "kind": "object",
+      "size": [
+        32,
+        32
+      ],
+      "scores": {
+        "grid": 1.0,
+        "format": 1.0,
+        "alpha": 1.0,
+        "palette": 1.0,
+        "silhouette": 1.0,
+        "pow2": null
+      },
+      "notes": [],
+      "total": 100.0
+    },
+    {
+      "name": "serving_window.png",
+      "kind": "object",
+      "size": [
+        32,
+        32
+      ],
+      "scores": {
+        "grid": 1.0,
+        "format": 1.0,
+        "alpha": 1.0,
+        "palette": 1.0,
+        "silhouette": 1.0,
+        "pow2": null
+      },
+      "notes": [],
+      "total": 100.0
+    },
+    {
+      "name": "sink.png",
+      "kind": "object",
+      "size": [
+        32,
+        32
+      ],
+      "scores": {
+        "grid": 1.0,
+        "format": 1.0,
+        "alpha": 1.0,
+        "palette": 1.0,
+        "silhouette": 1.0,
+        "pow2": null
+      },
+      "notes": [],
+      "total": 100.0
+    },
+    {
+      "name": "trash_bin.png",
+      "kind": "object",
+      "size": [
+        32,
+        32
+      ],
+      "scores": {
+        "grid": 1.0,
+        "format": 1.0,
+        "alpha": 1.0,
+        "palette": 1.0,
+        "silhouette": 1.0,
+        "pow2": null
+      },
+      "notes": [],
+      "total": 100.0
+    },
+    {
+      "name": "wall.png",
+      "kind": "base",
+      "size": [
+        32,
+        32
+      ],
+      "scores": {
+        "grid": 1.0,
+        "format": 1.0,
+        "alpha": 1.0,
+        "palette": 1.0,
+        "silhouette": null,
+        "pow2": null
+      },
+      "notes": [],
+      "total": 100.0
+    }
+  ]
+}

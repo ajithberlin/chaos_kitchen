@@ -1,0 +1,65 @@
+{
+  "id": "3-1",
+  "name": "Kopitiam Corner",
+  "worldName": "Singapore Shops",
+  "tileset": "singapore",
+  "legend": {
+    "#": "wall",
+    ".": "floor_a",
+    ",": "floor_b",
+    "1": "spawn",
+    "2": "spawn",
+    "C": "counter",
+    "K": "sink",
+    "L": "plate_stack",
+    "W": "serving_window",
+    "X": "trash_bin",
+    "p": "plating_counter",
+    "S": "singapore_cooker",
+    "A": "singapore_crate_raw",
+    "B": "singapore_crate_side",
+    "D": "singapore_crate_green",
+    "E": "singapore_sauce",
+    "F": "singapore_extra",
+    "O": "singapore_table",
+    "H": "singapore_chair",
+    "N": "singapore_sign",
+    "q": "singapore_plant",
+    "l": "singapore_lamp"
+  },
+  "map": [
+    "########################",
+    "#,N,.,l,.,.N.,.,.l.,.q.#",
+    "#.,.,.,.,.,.,.,.,.,.,.,#",
+    "#,ACCBCCDCCECCFCCLCCK,.#",
+    "#.,.,.,.,.,.,.,.,.,.,.,#",
+    "#,.,.,.,.,.,.,.,.,.,.,.#",
+    "#.,SC.,.pC,.,.SC,.,WC.,#",
+    "#,.C.,.,.,.,.,.,.,.,.,.#",
+    "#.1.,.,.,.,.,.,.,.,.,2,#",
+    "#,.,.,.,.,.,.,.,.,.,.,.#",
+    "#.,.,.,.,.,.,.,.,.,.,q,#",
+    "#,.,OH.,.,OH.,.,.OH,.,.#",
+    "#.,.H.,.,.H.,.,.,H,.,.,#",
+    "#,q,.,.,q,.,.,.q.,.,.X.#",
+    "#.,.,.,.,.,.,.,.,.,.,.,#",
+    "########################"
+  ],
+  "duration": 210,
+  "starThresholds": [
+    160,
+    360,
+    600
+  ],
+  "orderPool": [
+    "singapore_recipe_1",
+    "singapore_recipe_2",
+    "singapore_recipe_3"
+  ],
+  "orderInterval": {
+    "start": 18,
+    "end": 13
+  },
+  "movers": [],
+  "decor": []
+}

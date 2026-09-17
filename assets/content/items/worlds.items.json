@@ -1,0 +1,322 @@
+{
+  "items": [
+    {
+      "id": "pancake_batter",
+      "sprite": "pancake_raw",
+      "platable": false,
+      "cook": {
+        "stages": [
+          {
+            "at": 7,
+            "becomes": "pancakes"
+          },
+          {
+            "at": 13,
+            "becomes": "pancakes",
+            "warn": true
+          },
+          {
+            "at": 18,
+            "becomes": "pancake_burnt",
+            "message": "Burnt!"
+          }
+        ]
+      }
+    },
+    {
+      "id": "strawberries",
+      "sprite": "pancake_crate_side_food",
+      "platable": true
+    },
+    {
+      "id": "blueberries",
+      "sprite": "pancake_crate_green_food",
+      "platable": true
+    },
+    {
+      "id": "maple_syrup",
+      "sprite": "pancake_sauce",
+      "platable": true
+    },
+    {
+      "id": "butter",
+      "sprite": "pancake_extra",
+      "platable": true
+    },
+    {
+      "id": "pancakes",
+      "sprite": "pancake_cooked",
+      "platable": true
+    },
+    {
+      "id": "pancake_burnt",
+      "sprite": "patty_burnt",
+      "platable": false
+    },
+    {
+      "id": "chicken_raw",
+      "sprite": "singapore_raw",
+      "platable": false,
+      "cook": {
+        "stages": [
+          {
+            "at": 5,
+            "becomes": "chicken_poached"
+          },
+          {
+            "at": 13,
+            "becomes": "chicken_poached",
+            "warn": true
+          },
+          {
+            "at": 18,
+            "becomes": "singapore_burnt",
+            "message": "Burnt!"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fragrant_rice",
+      "sprite": "singapore_crate_side_food",
+      "platable": true
+    },
+    {
+      "id": "cucumber",
+      "sprite": "singapore_crate_green_food",
+      "platable": true
+    },
+    {
+      "id": "kaya_toast",
+      "sprite": "singapore_sauce",
+      "platable": true
+    },
+    {
+      "id": "kopi",
+      "sprite": "singapore_extra",
+      "platable": true
+    },
+    {
+      "id": "chicken_poached",
+      "sprite": "singapore_cooked",
+      "platable": true
+    },
+    {
+      "id": "singapore_burnt",
+      "sprite": "patty_burnt",
+      "platable": false
+    },
+    {
+      "id": "dumplings_raw",
+      "sprite": "chinese_raw",
+      "platable": false,
+      "cook": {
+        "stages": [
+          {
+            "at": 6,
+            "becomes": "dumplings_steamed"
+          },
+          {
+            "at": 13,
+            "becomes": "dumplings_steamed",
+            "warn": true
+          },
+          {
+            "at": 18,
+            "becomes": "chinese_burnt",
+            "message": "Burnt!"
+          }
+        ]
+      }
+    },
+    {
+      "id": "noodles",
+      "sprite": "chinese_crate_side_food",
+      "platable": true
+    },
+    {
+      "id": "bok_choy",
+      "sprite": "chinese_crate_green_food",
+      "platable": true
+    },
+    {
+      "id": "soy_sauce",
+      "sprite": "chinese_sauce",
+      "platable": true
+    },
+    {
+      "id": "chili_oil",
+      "sprite": "chinese_extra",
+      "platable": true
+    },
+    {
+      "id": "dumplings_steamed",
+      "sprite": "chinese_cooked",
+      "platable": true
+    },
+    {
+      "id": "chinese_burnt",
+      "sprite": "patty_burnt",
+      "platable": false
+    },
+    {
+      "id": "beef_raw",
+      "sprite": "hotpot_raw",
+      "platable": false,
+      "cook": {
+        "stages": [
+          {
+            "at": 7,
+            "becomes": "beef_cooked"
+          },
+          {
+            "at": 13,
+            "becomes": "beef_cooked",
+            "warn": true
+          },
+          {
+            "at": 18,
+            "becomes": "hotpot_burnt",
+            "message": "Burnt!"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mushrooms",
+      "sprite": "hotpot_crate_side_food",
+      "platable": true
+    },
+    {
+      "id": "napa_cabbage",
+      "sprite": "hotpot_crate_green_food",
+      "platable": true
+    },
+    {
+      "id": "tofu",
+      "sprite": "hotpot_sauce",
+      "platable": true
+    },
+    {
+      "id": "chili_dip",
+      "sprite": "hotpot_extra",
+      "platable": true
+    },
+    {
+      "id": "beef_cooked",
+      "sprite": "hotpot_cooked",
+      "platable": true
+    },
+    {
+      "id": "hotpot_burnt",
+      "sprite": "patty_burnt",
+      "platable": false
+    },
+    {
+      "id": "crown_patty_raw",
+      "sprite": "burger_raw",
+      "platable": false,
+      "cook": {
+        "stages": [
+          {
+            "at": 5,
+            "becomes": "crown_patty_grilled"
+          },
+          {
+            "at": 13,
+            "becomes": "crown_patty_grilled",
+            "warn": true
+          },
+          {
+            "at": 18,
+            "becomes": "burger_burnt",
+            "message": "Burnt!"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sesame_bun",
+      "sprite": "burger_crate_side_food",
+      "platable": true
+    },
+    {
+      "id": "cheddar",
+      "sprite": "burger_crate_green_food",
+      "platable": true
+    },
+    {
+      "id": "pickles",
+      "sprite": "burger_sauce",
+      "platable": true
+    },
+    {
+      "id": "fries",
+      "sprite": "burger_extra",
+      "platable": true
+    },
+    {
+      "id": "crown_patty_grilled",
+      "sprite": "burger_cooked",
+      "platable": true
+    },
+    {
+      "id": "burger_burnt",
+      "sprite": "patty_burnt",
+      "platable": false
+    },
+    {
+      "id": "satay_raw",
+      "sprite": "hawker_raw",
+      "platable": false,
+      "cook": {
+        "stages": [
+          {
+            "at": 6,
+            "becomes": "satay_grilled"
+          },
+          {
+            "at": 13,
+            "becomes": "satay_grilled",
+            "warn": true
+          },
+          {
+            "at": 18,
+            "becomes": "hawker_burnt",
+            "message": "Burnt!"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hawker_rice",
+      "sprite": "hawker_crate_side_food",
+      "platable": true
+    },
+    {
+      "id": "hawker_cucumber",
+      "sprite": "hawker_crate_green_food",
+      "platable": true
+    },
+    {
+      "id": "peanut_sauce",
+      "sprite": "hawker_sauce",
+      "platable": true
+    },
+    {
+      "id": "sambal",
+      "sprite": "hawker_extra",
+      "platable": true
+    },
+    {
+      "id": "satay_grilled",
+      "sprite": "hawker_cooked",
+      "platable": true
+    },
+    {
+      "id": "hawker_burnt",
+      "sprite": "patty_burnt",
+      "platable": false
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "id": "5-1",
+  "name": "Bubbling Courtyard",
+  "worldName": "Hotpot",
+  "tileset": "hotpot",
+  "legend": {
+    "#": "wall",
+    ".": "floor_a",
+    ",": "floor_b",
+    "1": "spawn",
+    "2": "spawn",
+    "C": "counter",
+    "K": "sink",
+    "L": "plate_stack",
+    "W": "serving_window",
+    "X": "trash_bin",
+    "p": "plating_counter",
+    "S": "hotpot_cooker",
+    "A": "hotpot_crate_raw",
+    "B": "hotpot_crate_side",
+    "D": "hotpot_crate_green",
+    "E": "hotpot_sauce",
+    "F": "hotpot_extra",
+    "O": "hotpot_table",
+    "H": "hotpot_chair",
+    "N": "hotpot_sign",
+    "q": "hotpot_plant",
+    "l": "hotpot_lamp"
+  },
+  "map": [
+    "########################",
+    "#,N,.,l,.,.N.,.,.l.,.q.#",
+    "#.,.,.,.,.,.,.,.,.,.,.,#",
+    "#,ACCBCCDCCECCFCCLCCK,.#",
+    "#.,.,.,.,.,.,.,.,.,.,.,#",
+    "#,.,.,.,.,.,.,.,.,.,.,.#",
+    "#.,.,SC.,.,SC.,.,SC.,.,#",
+    "#,.,.,.,.,.,.,.,.,.,.,.#",
+    "#.1.,.,.pC,.,.,.,.,.W2,#",
+    "#,.,.,.,.,.,.,.,.,.,.,.#",
+    "#.,.,.,.,.,.,.,.,.,.,q,#",
+    "#,.,OH.,.,OH.,.,.OH,.,.#",
+    "#.,.H.,.,.H.,.,.,H,.,.,#",
+    "#,q,.,.,q,.,.,.q.,.,.X.#",
+    "#.,.,.,.,.,.,.,.,.,.,.,#",
+    "########################"
+  ],
+  "duration": 210,
+  "starThresholds": [
+    160,
+    360,
+    600
+  ],
+  "orderPool": [
+    "hotpot_recipe_1",
+    "hotpot_recipe_2",
+    "hotpot_recipe_3"
+  ],
+  "orderInterval": {
+    "start": 18,
+    "end": 13
+  },
+  "movers": [],
+  "decor": []
+}

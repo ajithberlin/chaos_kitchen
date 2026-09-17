@@ -1,0 +1,284 @@
+{
+  "tilewidth": 32,
+  "tileheight": 32,
+  "columns": 16,
+  "tilecount": 64,
+  "imagewidth": 512,
+  "imageheight": 128,
+  "pow2": true,
+  "tiles": {
+    "chinese_chair": {
+      "gid": 1,
+      "w_cells": 1,
+      "h_cells": 1,
+      "col": 0,
+      "row": 0
+    },
+    "chinese_cooked": {
+      "gid": 2,
+      "w_cells": 1,
+      "h_cells": 1,
+      "col": 1,
+      "row": 0
+    },
+    "chinese_cooker": {
+      "gid": 3,
+      "w_cells": 1,
+      "h_cells": 1,
+      "col": 2,
+      "row": 0
+    },
+    "chinese_cooker_0": {
+      "gid": 4,
+      "w_cells": 1,
+      "h_cells": 1,
+      "col": 3,
+      "row": 0
+    },
+    "chinese_cooker_1": {
+      "gid": 5,
+      "w_cells": 1,
+      "h_cells": 1,
+      "col": 4,
+      "row": 0
+    },
+    "chinese_cooker_2": {
+      "gid": 6,
+      "w_cells": 1,
+      "h_cells": 1,
+      "col": 5,
+      "row": 0
+    },
+    "chinese_cooker_3": {
+      "gid": 7,
+      "w_cells": 1,
+      "h_cells": 1,
+      "col": 6,
+      "row": 0
+    },
+    "chinese_crate_green": {
+      "gid": 8,
+      "w_cells": 1,
+      "h_cells": 1,
+      "col": 7,
+      "row": 0
+    },
+    "chinese_crate_green_food": {
+      "gid": 9,
+      "w_cells": 1,
+      "h_cells": 1,
+      "col": 8,
+      "row": 0
+    },
+    "chinese_crate_raw": {
+      "gid": 10,
+      "w_cells": 1,
+      "h_cells": 1,
+      "col": 9,
+      "row": 0
+    },
+    "chinese_crate_side": {
+      "gid": 11,
+      "w_cells": 1,
+      "h_cells": 1,
+      "col": 10,
+      "row": 0
+    },
+    "chinese_crate_side_food": {
+      "gid": 12,
+      "w_cells": 1,
+      "h_cells": 1,
+      "col": 11,
+      "row": 0
+    },
+    "chinese_dish_a": {
+      "gid": 13,
+      "w_cells": 1,
+      "h_cells": 1,
+      "col": 12,
+      "row": 0
+    },
+    "chinese_dish_b": {
+      "gid": 14,
+      "w_cells": 1,
+      "h_cells": 1,
+      "col": 13,
+      "row": 0
+    },
+    "chinese_dish_c": {
+      "gid": 15,
+      "w_cells": 1,
+      "h_cells": 1,
+      "col": 14,
+      "row": 0
+    },
+    "chinese_extra": {
+      "gid": 16,
+      "w_cells": 1,
+      "h_cells": 1,
+      "col": 15,
+      "row": 0
+    },
+    "chinese_lamp": {
+      "gid": 17,
+      "w_cells": 1,
+      "h_cells": 1,
+      "col": 0,
+      "row": 1
+    },
+    "chinese_lamp_0": {
+      "gid": 18,
+      "w_cells": 1,
+      "h_cells": 1,
+      "col": 1,
+      "row": 1
+    },
+    "chinese_lamp_1": {
+      "gid": 19,
+      "w_cells": 1,
+      "h_cells": 1,
+      "col": 2,
+      "row": 1
+    },
+    "chinese_lamp_2": {
+      "gid": 20,
+      "w_cells": 1,
+      "h_cells": 1,
+      "col": 3,
+      "row": 1
+    },
+    "chinese_lamp_3": {
+      "gid": 21,
+      "w_cells": 1,
+      "h_cells": 1,
+      "col": 4,
+      "row": 1
+    },
+    "chinese_plant": {
+      "gid": 22,
+      "w_cells": 1,
+      "h_cells": 1,
+      "col": 5,
+      "row": 1
+    },
+    "chinese_raw": {
+      "gid": 23,
+      "w_cells": 1,
+      "h_cells": 1,
+      "col": 6,
+      "row": 1
+    },
+    "chinese_sauce": {
+      "gid": 24,
+      "w_cells": 1,
+      "h_cells": 1,
+      "col": 7,
+      "row": 1
+    },
+    "chinese_sign": {
+      "gid": 25,
+      "w_cells": 1,
+      "h_cells": 1,
+      "col": 8,
+      "row": 1
+    },
+    "chinese_sign_0": {
+      "gid": 26,
+      "w_cells": 1,
+      "h_cells": 1,
+      "col": 9,
+      "row": 1
+    },
+    "chinese_sign_1": {
+      "gid": 27,
+      "w_cells": 1,
+      "h_cells": 1,
+      "col": 10,
+      "row": 1
+    },
+    "chinese_sign_2": {
+      "gid": 28,
+      "w_cells": 1,
+      "h_cells": 1,
+      "col": 11,
+      "row": 1
+    },
+    "chinese_sign_3": {
+      "gid": 29,
+      "w_cells": 1,
+      "h_cells": 1,
+      "col": 12,
+      "row": 1
+    },
+    "chinese_table": {
+      "gid": 30,
+      "w_cells": 1,
+      "h_cells": 1,
+      "col": 13,
+      "row": 1
+    },
+    "counter": {
+      "gid": 31,
+      "w_cells": 1,
+      "h_cells": 1,
+      "col": 14,
+      "row": 1
+    },
+    "floor_a": {
+      "gid": 32,
+      "w_cells": 1,
+      "h_cells": 1,
+      "col": 15,
+      "row": 1
+    },
+    "floor_b": {
+      "gid": 33,
+      "w_cells": 1,
+      "h_cells": 1,
+      "col": 0,
+      "row": 2
+    },
+    "plate_stack": {
+      "gid": 34,
+      "w_cells": 1,
+      "h_cells": 1,
+      "col": 1,
+      "row": 2
+    },
+    "plating_counter": {
+      "gid": 35,
+      "w_cells": 1,
+      "h_cells": 1,
+      "col": 2,
+      "row": 2
+    },
+    "serving_window": {
+      "gid": 36,
+      "w_cells": 1,
+      "h_cells": 1,
+      "col": 3,
+      "row": 2
+    },
+    "sink": {
+      "gid": 37,
+      "w_cells": 1,
+      "h_cells": 1,
+      "col": 4,
+      "row": 2
+    },
+    "trash_bin": {
+      "gid": 38,
+      "w_cells": 1,
+      "h_cells": 1,
+      "col": 5,
+      "row": 2
+    },
+    "wall": {
+      "gid": 39,
+      "w_cells": 1,
+      "h_cells": 1,
+      "col": 6,
+      "row": 2
+    }
+  }
+}

@@ -1,0 +1,640 @@
+{
+  "tiles": [
+    {
+      "id": "pancake_cooker",
+      "sprite": "pancake_cooker_0",
+      "walkable": false,
+      "animation": {
+        "frames": [
+          "pancake_cooker_0",
+          "pancake_cooker_1",
+          "pancake_cooker_2",
+          "pancake_cooker_3"
+        ],
+        "fps": 4
+      },
+      "canHoldItem": true,
+      "station": {
+        "type": "cooker"
+      }
+    },
+    {
+      "id": "pancake_lamp",
+      "sprite": "pancake_lamp_0",
+      "walkable": false,
+      "animation": {
+        "frames": [
+          "pancake_lamp_0",
+          "pancake_lamp_1",
+          "pancake_lamp_2",
+          "pancake_lamp_3"
+        ],
+        "fps": 4
+      }
+    },
+    {
+      "id": "pancake_sign",
+      "sprite": "pancake_sign_0",
+      "walkable": false,
+      "animation": {
+        "frames": [
+          "pancake_sign_0",
+          "pancake_sign_1",
+          "pancake_sign_2",
+          "pancake_sign_3"
+        ],
+        "fps": 4
+      }
+    },
+    {
+      "id": "pancake_crate_raw",
+      "sprite": "pancake_crate_raw",
+      "walkable": false,
+      "station": {
+        "type": "dispenser",
+        "item": "pancake_batter"
+      }
+    },
+    {
+      "id": "pancake_crate_side",
+      "sprite": "pancake_crate_side",
+      "walkable": false,
+      "station": {
+        "type": "dispenser",
+        "item": "strawberries"
+      }
+    },
+    {
+      "id": "pancake_crate_green",
+      "sprite": "pancake_crate_green",
+      "walkable": false,
+      "station": {
+        "type": "dispenser",
+        "item": "blueberries"
+      }
+    },
+    {
+      "id": "pancake_sauce",
+      "sprite": "pancake_sauce",
+      "walkable": false,
+      "station": {
+        "type": "dispenser",
+        "item": "maple_syrup"
+      }
+    },
+    {
+      "id": "pancake_extra",
+      "sprite": "pancake_extra",
+      "walkable": false,
+      "station": {
+        "type": "dispenser",
+        "item": "butter"
+      }
+    },
+    {
+      "id": "pancake_table",
+      "sprite": "pancake_table",
+      "walkable": false
+    },
+    {
+      "id": "pancake_chair",
+      "sprite": "pancake_chair",
+      "walkable": false
+    },
+    {
+      "id": "pancake_plant",
+      "sprite": "pancake_plant",
+      "walkable": false
+    },
+    {
+      "id": "singapore_cooker",
+      "sprite": "singapore_cooker_0",
+      "walkable": false,
+      "animation": {
+        "frames": [
+          "singapore_cooker_0",
+          "singapore_cooker_1",
+          "singapore_cooker_2",
+          "singapore_cooker_3"
+        ],
+        "fps": 4
+      },
+      "canHoldItem": true,
+      "station": {
+        "type": "cooker"
+      }
+    },
+    {
+      "id": "singapore_lamp",
+      "sprite": "singapore_lamp_0",
+      "walkable": false,
+      "animation": {
+        "frames": [
+          "singapore_lamp_0",
+          "singapore_lamp_1",
+          "singapore_lamp_2",
+          "singapore_lamp_3"
+        ],
+        "fps": 4
+      }
+    },
+    {
+      "id": "singapore_sign",
+      "sprite": "singapore_sign_0",
+      "walkable": false,
+      "animation": {
+        "frames": [
+          "singapore_sign_0",
+          "singapore_sign_1",
+          "singapore_sign_2",
+          "singapore_sign_3"
+        ],
+        "fps": 4
+      }
+    },
+    {
+      "id": "singapore_crate_raw",
+      "sprite": "singapore_crate_raw",
+      "walkable": false,
+      "station": {
+        "type": "dispenser",
+        "item": "chicken_raw"
+      }
+    },
+    {
+      "id": "singapore_crate_side",
+      "sprite": "singapore_crate_side",
+      "walkable": false,
+      "station": {
+        "type": "dispenser",
+        "item": "fragrant_rice"
+      }
+    },
+    {
+      "id": "singapore_crate_green",
+      "sprite": "singapore_crate_green",
+      "walkable": false,
+      "station": {
+        "type": "dispenser",
+        "item": "cucumber"
+      }
+    },
+    {
+      "id": "singapore_sauce",
+      "sprite": "singapore_sauce",
+      "walkable": false,
+      "station": {
+        "type": "dispenser",
+        "item": "kaya_toast"
+      }
+    },
+    {
+      "id": "singapore_extra",
+      "sprite": "singapore_extra",
+      "walkable": false,
+      "station": {
+        "type": "dispenser",
+        "item": "kopi"
+      }
+    },
+    {
+      "id": "singapore_table",
+      "sprite": "singapore_table",
+      "walkable": false
+    },
+    {
+      "id": "singapore_chair",
+      "sprite": "singapore_chair",
+      "walkable": false
+    },
+    {
+      "id": "singapore_plant",
+      "sprite": "singapore_plant",
+      "walkable": false
+    },
+    {
+      "id": "chinese_cooker",
+      "sprite": "chinese_cooker_0",
+      "walkable": false,
+      "animation": {
+        "frames": [
+          "chinese_cooker_0",
+          "chinese_cooker_1",
+          "chinese_cooker_2",
+          "chinese_cooker_3"
+        ],
+        "fps": 4
+      },
+      "canHoldItem": true,
+      "station": {
+        "type": "cooker"
+      }
+    },
+    {
+      "id": "chinese_lamp",
+      "sprite": "chinese_lamp_0",
+      "walkable": false,
+      "animation": {
+        "frames": [
+          "chinese_lamp_0",
+          "chinese_lamp_1",
+          "chinese_lamp_2",
+          "chinese_lamp_3"
+        ],
+        "fps": 4
+      }
+    },
+    {
+      "id": "chinese_sign",
+      "sprite": "chinese_sign_0",
+      "walkable": false,
+      "animation": {
+        "frames": [
+          "chinese_sign_0",
+          "chinese_sign_1",
+          "chinese_sign_2",
+          "chinese_sign_3"
+        ],
+        "fps": 4
+      }
+    },
+    {
+      "id": "chinese_crate_raw",
+      "sprite": "chinese_crate_raw",
+      "walkable": false,
+      "station": {
+        "type": "dispenser",
+        "item": "dumplings_raw"
+      }
+    },
+    {
+      "id": "chinese_crate_side",
+      "sprite": "chinese_crate_side",
+      "walkable": false,
+      "station": {
+        "type": "dispenser",
+        "item": "noodles"
+      }
+    },
+    {
+      "id": "chinese_crate_green",
+      "sprite": "chinese_crate_green",
+      "walkable": false,
+      "station": {
+        "type": "dispenser",
+        "item": "bok_choy"
+      }
+    },
+    {
+      "id": "chinese_sauce",
+      "sprite": "chinese_sauce",
+      "walkable": false,
+      "station": {
+        "type": "dispenser",
+        "item": "soy_sauce"
+      }
+    },
+    {
+      "id": "chinese_extra",
+      "sprite": "chinese_extra",
+      "walkable": false,
+      "station": {
+        "type": "dispenser",
+        "item": "chili_oil"
+      }
+    },
+    {
+      "id": "chinese_table",
+      "sprite": "chinese_table",
+      "walkable": false
+    },
+    {
+      "id": "chinese_chair",
+      "sprite": "chinese_chair",
+      "walkable": false
+    },
+    {
+      "id": "chinese_plant",
+      "sprite": "chinese_plant",
+      "walkable": false
+    },
+    {
+      "id": "hotpot_cooker",
+      "sprite": "hotpot_cooker_0",
+      "walkable": false,
+      "animation": {
+        "frames": [
+          "hotpot_cooker_0",
+          "hotpot_cooker_1",
+          "hotpot_cooker_2",
+          "hotpot_cooker_3"
+        ],
+        "fps": 4
+      },
+      "canHoldItem": true,
+      "station": {
+        "type": "cooker"
+      }
+    },
+    {
+      "id": "hotpot_lamp",
+      "sprite": "hotpot_lamp_0",
+      "walkable": false,
+      "animation": {
+        "frames": [
+          "hotpot_lamp_0",
+          "hotpot_lamp_1",
+          "hotpot_lamp_2",
+          "hotpot_lamp_3"
+        ],
+        "fps": 4
+      }
+    },
+    {
+      "id": "hotpot_sign",
+      "sprite": "hotpot_sign_0",
+      "walkable": false,
+      "animation": {
+        "frames": [
+          "hotpot_sign_0",
+          "hotpot_sign_1",
+          "hotpot_sign_2",
+          "hotpot_sign_3"
+        ],
+        "fps": 4
+      }
+    },
+    {
+      "id": "hotpot_crate_raw",
+      "sprite": "hotpot_crate_raw",
+      "walkable": false,
+      "station": {
+        "type": "dispenser",
+        "item": "beef_raw"
+      }
+    },
+    {
+      "id": "hotpot_crate_side",
+      "sprite": "hotpot_crate_side",
+      "walkable": false,
+      "station": {
+        "type": "dispenser",
+        "item": "mushrooms"
+      }
+    },
+    {
+      "id": "hotpot_crate_green",
+      "sprite": "hotpot_crate_green",
+      "walkable": false,
+      "station": {
+        "type": "dispenser",
+        "item": "napa_cabbage"
+      }
+    },
+    {
+      "id": "hotpot_sauce",
+      "sprite": "hotpot_sauce",
+      "walkable": false,
+      "station": {
+        "type": "dispenser",
+        "item": "tofu"
+      }
+    },
+    {
+      "id": "hotpot_extra",
+      "sprite": "hotpot_extra",
+      "walkable": false,
+      "station": {
+        "type": "dispenser",
+        "item": "chili_dip"
+      }
+    },
+    {
+      "id": "hotpot_table",
+      "sprite": "hotpot_table",
+      "walkable": false
+    },
+    {
+      "id": "hotpot_chair",
+      "sprite": "hotpot_chair",
+      "walkable": false
+    },
+    {
+      "id": "hotpot_plant",
+      "sprite": "hotpot_plant",
+      "walkable": false
+    },
+    {
+      "id": "burger_cooker",
+      "sprite": "burger_cooker_0",
+      "walkable": false,
+      "animation": {
+        "frames": [
+          "burger_cooker_0",
+          "burger_cooker_1",
+          "burger_cooker_2",
+          "burger_cooker_3"
+        ],
+        "fps": 4
+      },
+      "canHoldItem": true,
+      "station": {
+        "type": "cooker"
+      }
+    },
+    {
+      "id": "burger_lamp",
+      "sprite": "burger_lamp_0",
+      "walkable": false,
+      "animation": {
+        "frames": [
+          "burger_lamp_0",
+          "burger_lamp_1",
+          "burger_lamp_2",
+          "burger_lamp_3"
+        ],
+        "fps": 4
+      }
+    },
+    {
+      "id": "burger_sign",
+      "sprite": "burger_sign_0",
+      "walkable": false,
+      "animation": {
+        "frames": [
+          "burger_sign_0",
+          "burger_sign_1",
+          "burger_sign_2",
+          "burger_sign_3"
+        ],
+        "fps": 4
+      }
+    },
+    {
+      "id": "burger_crate_raw",
+      "sprite": "burger_crate_raw",
+      "walkable": false,
+      "station": {
+        "type": "dispenser",
+        "item": "crown_patty_raw"
+      }
+    },
+    {
+      "id": "burger_crate_side",
+      "sprite": "burger_crate_side",
+      "walkable": false,
+      "station": {
+        "type": "dispenser",
+        "item": "sesame_bun"
+      }
+    },
+    {
+      "id": "burger_crate_green",
+      "sprite": "burger_crate_green",
+      "walkable": false,
+      "station": {
+        "type": "dispenser",
+        "item": "cheddar"
+      }
+    },
+    {
+      "id": "burger_sauce",
+      "sprite": "burger_sauce",
+      "walkable": false,
+      "station": {
+        "type": "dispenser",
+        "item": "pickles"
+      }
+    },
+    {
+      "id": "burger_extra",
+      "sprite": "burger_extra",
+      "walkable": false,
+      "station": {
+        "type": "dispenser",
+        "item": "fries"
+      }
+    },
+    {
+      "id": "burger_table",
+      "sprite": "burger_table",
+      "walkable": false
+    },
+    {
+      "id": "burger_chair",
+      "sprite": "burger_chair",
+      "walkable": false
+    },
+    {
+      "id": "burger_plant",
+      "sprite": "burger_plant",
+      "walkable": false
+    },
+    {
+      "id": "hawker_cooker",
+      "sprite": "hawker_cooker_0",
+      "walkable": false,
+      "animation": {
+        "frames": [
+          "hawker_cooker_0",
+          "hawker_cooker_1",
+          "hawker_cooker_2",
+          "hawker_cooker_3"
+        ],
+        "fps": 4
+      },
+      "canHoldItem": true,
+      "station": {
+        "type": "cooker"
+      }
+    },
+    {
+      "id": "hawker_lamp",
+      "sprite": "hawker_lamp_0",
+      "walkable": false,
+      "animation": {
+        "frames": [
+          "hawker_lamp_0",
+          "hawker_lamp_1",
+          "hawker_lamp_2",
+          "hawker_lamp_3"
+        ],
+        "fps": 4
+      }
+    },
+    {
+      "id": "hawker_sign",
+      "sprite": "hawker_sign_0",
+      "walkable": false,
+      "animation": {
+        "frames": [
+          "hawker_sign_0",
+          "hawker_sign_1",
+          "hawker_sign_2",
+          "hawker_sign_3"
+        ],
+        "fps": 4
+      }
+    },
+    {
+      "id": "hawker_crate_raw",
+      "sprite": "hawker_crate_raw",
+      "walkable": false,
+      "station": {
+        "type": "dispenser",
+        "item": "satay_raw"
+      }
+    },
+    {
+      "id": "hawker_crate_side",
+      "sprite": "hawker_crate_side",
+      "walkable": false,
+      "station": {
+        "type": "dispenser",
+        "item": "hawker_rice"
+      }
+    },
+    {
+      "id": "hawker_crate_green",
+      "sprite": "hawker_crate_green",
+      "walkable": false,
+      "station": {
+        "type": "dispenser",
+        "item": "hawker_cucumber"
+      }
+    },
+    {
+      "id": "hawker_sauce",
+      "sprite": "hawker_sauce",
+      "walkable": false,
+      "station": {
+        "type": "dispenser",
+        "item": "peanut_sauce"
+      }
+    },
+    {
+      "id": "hawker_extra",
+      "sprite": "hawker_extra",
+      "walkable": false,
+      "station": {
+        "type": "dispenser",
+        "item": "sambal"
+      }
+    },
+    {
+      "id": "hawker_table",
+      "sprite": "hawker_table",
+      "walkable": false
+    },
+    {
+      "id": "hawker_chair",
+      "sprite": "hawker_chair",
+      "walkable": false
+    },
+    {
+      "id": "hawker_plant",
+      "sprite": "hawker_plant",
+      "walkable": false
+    }
+  ]
+}

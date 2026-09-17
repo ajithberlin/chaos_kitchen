@@ -469,20 +469,24 @@ class _Bot {
         if (crate == null || board == null) return null;
         if (!_fetchPlace(actions, crate, board)) return null;
         final bf = _faceTo(board);
-        actions.add(_HoldUntil(
-            bf, () => board.item?.itemId == 'tomato_chopped', 8));
+        actions.add(
+            _HoldUntil(bf, () => board.item?.itemId == 'tomato_chopped', 8));
         prepared.add(_Prepared(board, bf));
-      } else if (itemId == 'patty_cooked') {
-        final crate = _dispenserFor('patty_raw');
-        final stove = _first('stove');
+      } else if (ContentDatabase.instance!.items.all.any(
+          (item) => item.cookStages.any((stage) => stage.becomes == itemId))) {
+        final raw = ContentDatabase.instance!.items.all.firstWhere(
+            (item) => item.cookStages.any((stage) => stage.becomes == itemId));
+        final crate = _dispenserFor(raw.id);
+        final cookers =
+            game.stations.where((s) => s.behavior is CookerBehavior);
+        final stove = cookers.isEmpty ? null : cookers.first;
         if (crate == null || stove == null) return null;
         final counter = _emptyCounter(used);
         if (counter == null) return null;
         used.add(counter);
         if (!_fetchPlace(actions, crate, stove)) return null;
         final sf = _faceTo(stove);
-        actions.add(
-            _WaitUntil(() => stove.item?.itemId == 'patty_cooked', 15));
+        actions.add(_WaitUntil(() => stove.item?.itemId == itemId, 15));
         actions.add(_Tap(sf));
         final ca = approach(counter);
         if (ca == null) return null;

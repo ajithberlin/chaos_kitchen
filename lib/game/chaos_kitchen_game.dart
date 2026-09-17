@@ -764,8 +764,7 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
     switch (st.behavior) {
       case DispenserBehavior(item: final itemId):
         if (p.held == null) {
-          p.held =
-              itemId == 'plate' ? Item.plate() : Item.ingredient(itemId);
+          p.held = itemId == 'plate' ? Item.plate() : Item.ingredient(itemId);
           AudioManager.instance.playSfx(AudioManager.sfxPickup);
         }
         break;
@@ -1092,10 +1091,7 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
     // Cookers and restricted processors (stove, sink) reject thrown items.
     final rejectsThrows = behavior is CookerBehavior ||
         (behavior is ProcessorBehavior && behavior.accepts.isNotEmpty);
-    if (st != null &&
-        st.canHoldItem &&
-        st.item == null &&
-        !rejectsThrows) {
+    if (st != null && st.canHoldItem && st.item == null && !rejectsThrows) {
       st.item = t.item;
       st.progress = 0;
       return;
@@ -1142,8 +1138,8 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
           : orders.active
               .map((o) => OrderView(
                     label: o.recipe.label,
-                    icons: o.recipe.iconNames(
-                        ContentDatabase.instance!.items.asMap),
+                    icons: o.recipe
+                        .iconNames(ContentDatabase.instance!.items.asMap),
                     fraction: o.fraction,
                     dishIcon: o.recipe.dishSpriteName,
                     reward: o.recipe.baseScore,
@@ -1190,10 +1186,21 @@ class KitchenRenderer extends PositionComponent
           ts.toDouble(),
           ts.toDouble(),
         );
-        final name = def?.sprite ?? tileId;
+        final animation = def?.animation;
+        final name = animation != null &&
+                animation.frames.isNotEmpty &&
+                animation.fps > 0 &&
+                animation.fps.isFinite
+            ? animation.frames[(game.elapsed * animation.fps).floor() %
+                animation.frames.length]
+            : def?.sprite ?? tileId;
         // Prefer the level's own tile sheet; fall back to any sheet that
         // carries the sprite (item/plate sprites on station tiles etc.).
         final themeSheet = game.manifest.tileSheetFor(game.level.tileset);
+        // Transparent food dispensers and props need the theme floor below.
+        if (themeSheet?.image != null && themeSheet!.has('floor_a')) {
+          themeSheet.sprite('floor_a').renderRect(canvas, rect);
+        }
         final sheet = (themeSheet != null && themeSheet.has(name))
             ? themeSheet
             : game.manifest.spriteSheetFor(name);
@@ -1242,9 +1249,7 @@ class KitchenRenderer extends PositionComponent
               stages.any((stage) => stage.warn && st.progress >= stage.at);
           final color = st.progress < stages.first.at
               ? const Color(0xFF66BB6A)
-              : (warned
-                  ? const Color(0xFFEF5350)
-                  : const Color(0xFFFFEE58));
+              : (warned ? const Color(0xFFEF5350) : const Color(0xFFFFEE58));
           canvas.drawArc(
             Rect.fromLTWH(baseX + 3, baseY + 3, ts - 6.0, ts - 6.0),
             -pi / 2,

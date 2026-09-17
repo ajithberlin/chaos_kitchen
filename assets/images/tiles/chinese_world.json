@@ -1,0 +1,162 @@
+{
+  "tile_size": 32,
+  "columns": 16,
+  "tiles": {
+    "chinese_chair": [
+      0,
+      0
+    ],
+    "chinese_cooked": [
+      1,
+      0
+    ],
+    "chinese_cooker": [
+      2,
+      0
+    ],
+    "chinese_cooker_0": [
+      3,
+      0
+    ],
+    "chinese_cooker_1": [
+      4,
+      0
+    ],
+    "chinese_cooker_2": [
+      5,
+      0
+    ],
+    "chinese_cooker_3": [
+      6,
+      0
+    ],
+    "chinese_crate_green": [
+      7,
+      0
+    ],
+    "chinese_crate_green_food": [
+      8,
+      0
+    ],
+    "chinese_crate_raw": [
+      9,
+      0
+    ],
+    "chinese_crate_side": [
+      10,
+      0
+    ],
+    "chinese_crate_side_food": [
+      11,
+      0
+    ],
+    "chinese_dish_a": [
+      12,
+      0
+    ],
+    "chinese_dish_b": [
+      13,
+      0
+    ],
+    "chinese_dish_c": [
+      14,
+      0
+    ],
+    "chinese_extra": [
+      15,
+      0
+    ],
+    "chinese_lamp": [
+      0,
+      1
+    ],
+    "chinese_lamp_0": [
+      1,
+      1
+    ],
+    "chinese_lamp_1": [
+      2,
+      1
+    ],
+    "chinese_lamp_2": [
+      3,
+      1
+    ],
+    "chinese_lamp_3": [
+      4,
+      1
+    ],
+    "chinese_plant": [
+      5,
+      1
+    ],
+    "chinese_raw": [
+      6,
+      1
+    ],
+    "chinese_sauce": [
+      7,
+      1
+    ],
+    "chinese_sign": [
+      8,
+      1
+    ],
+    "chinese_sign_0": [
+      9,
+      1
+    ],
+    "chinese_sign_1": [
+      10,
+      1
+    ],
+    "chinese_sign_2": [
+      11,
+      1
+    ],
+    "chinese_sign_3": [
+      12,
+      1
+    ],
+    "chinese_table": [
+      13,
+      1
+    ],
+    "counter": [
+      14,
+      1
+    ],
+    "floor_a": [
+      15,
+      1
+    ],
+    "floor_b": [
+      0,
+      2
+    ],
+    "plate_stack": [
+      1,
+      2
+    ],
+    "plating_counter": [
+      2,
+      2
+    ],
+    "serving_window": [
+      3,
+      2
+    ],
+    "sink": [
+      4,
+      2
+    ],
+    "trash_bin": [
+      5,
+      2
+    ],
+    "wall": [
+      6,
+      2
+    ]
+  }
+}

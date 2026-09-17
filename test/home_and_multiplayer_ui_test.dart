@@ -326,7 +326,8 @@ void main() {
       expect(find.byType(SettingsButton), findsOneWidget);
 
       // District Banner & Parchment
-      expect(find.text('Kitchen district'), findsOneWidget);
+      // The active district appears in both the banner and world selector.
+      expect(find.text('Kitchen district'), findsNWidgets(2));
       expect(find.text('The neighborhood is hungry.\nBuild your streak one order at a time.'), findsOneWidget);
       expect(find.text('COOK'), findsOneWidget);
       expect(find.text('SERVE'), findsOneWidget);

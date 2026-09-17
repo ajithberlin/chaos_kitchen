@@ -99,7 +99,10 @@ void main() {
 
   test('maps every World 1 shift to dedicated kitchen artwork', () {
     expect(
-      ContentDatabase.instance!.levels.all.map(levelArtAsset).toList(),
+      ContentDatabase.instance!.levels.all
+          .where((level) => level.worldId == '1')
+          .map(levelArtAsset)
+          .toList(),
       const [
         'assets/images/ui/generated/levels/world1_1_first_shift.png',
         'assets/images/ui/generated/levels/world1_2_lunch_rush.png',
