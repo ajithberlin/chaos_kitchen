@@ -9,6 +9,7 @@ import 'package:chaos_kitchen/ui/components/profile_pill.dart';
 import 'package:chaos_kitchen/ui/components/settings_button.dart';
 import 'package:chaos_kitchen/ui/dialogs/profile_dialog.dart';
 import 'package:chaos_kitchen/ui/dialogs/settings_dialog.dart';
+import 'package:chaos_kitchen/ui/level_select.dart';
 import 'package:chaos_kitchen/ui/multiplayer/multiplayer_menu.dart';
 import 'package:chaos_kitchen/ui/title_screen.dart';
 
@@ -130,20 +131,40 @@ void main() {
       expect(find.text('MULTIPLAYER'), findsOneWidget);
       expect(find.text('WORLD 1  |  KITCHEN DISTRICT'), findsOneWidget);
 
-      // Keycaps
-      expect(find.text('W A S D'), findsOneWidget);
-      expect(find.text('MOVE'), findsOneWidget);
-      expect(find.text('SPACE'), findsOneWidget);
-      expect(find.text('USE'), findsOneWidget);
-      expect(find.text('ESC'), findsOneWidget);
-      expect(find.text('MENU'), findsOneWidget);
+      // In mobile view (default in test environment), laptop keyboard controls are removed
+      expect(find.text('W A S D'), findsNothing);
+      expect(find.text('MOVE'), findsNothing);
+      expect(find.text('SPACE'), findsNothing);
+      expect(find.text('USE'), findsNothing);
 
       // Top bar widgets
       expect(find.byType(ProfilePill), findsOneWidget);
       expect(find.byType(SettingsButton), findsOneWidget);
     });
 
-    testWidgets('tapping SettingsButton opens SettingsDialog', (tester) async {
+    testWidgets('renders desktop keyboard controls when on desktop platform',
+        (tester) async {
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() => tester.view.resetPhysicalSize());
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(platform: TargetPlatform.macOS),
+          home: const TitleScreen(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('W A S D'), findsOneWidget);
+      expect(find.text('MOVE'), findsOneWidget);
+      expect(find.text('SPACE'), findsOneWidget);
+      expect(find.text('USE'), findsOneWidget);
+      expect(find.text('ESC'), findsOneWidget);
+      expect(find.text('MENU'), findsOneWidget);
+    });
+
+    testWidgets('tapping SettingsButton opens SettingsDialog with touch controls on mobile', (tester) async {
       tester.view.physicalSize = const Size(1280, 800);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(() => tester.view.resetPhysicalSize());
@@ -163,7 +184,39 @@ void main() {
       expect(find.text('AUDIO & SOUND'), findsOneWidget);
       expect(find.text('BGM Music'), findsOneWidget);
       expect(find.text('Sound Effects (SFX)'), findsOneWidget);
-      expect(find.text('CONTROLS CHEAT SHEET'), findsOneWidget);
+      // Mobile view shows Touch Controls Guide and no keyboard keycaps
+      expect(find.text('TOUCH CONTROLS GUIDE'), findsOneWidget);
+      expect(find.text('VIRTUAL JOYSTICK'), findsOneWidget);
+      expect(find.text('W A S D'), findsNothing);
+    });
+
+    testWidgets('SettingsDialog shows keyboard controls on desktop platform', (tester) async {
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() => tester.view.resetPhysicalSize());
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(platform: TargetPlatform.macOS),
+          home: const TitleScreen(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byType(SettingsButton));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(SettingsDialog), findsOneWidget);
+      expect(find.text('KEYBOARD CONTROLS'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(SettingsDialog),
+          matching: find.text('W A S D'),
+        ),
+        findsOneWidget,
+      );
+      // Both the background TitleScreen controls rail and the SettingsDialog have WASD on desktop
+      expect(find.text('W A S D'), findsNWidgets(2));
     });
 
     testWidgets('tapping ProfilePill opens ProfileDialog', (tester) async {
@@ -213,6 +266,7 @@ void main() {
       expect(find.text('How it works'), findsOneWidget);
       expect(find.text('COOK  •  SERVE  •  HAVE FUN  •  TOGETHER'), findsOneWidget);
       expect(find.text('Good food\nis better\ntogether!'), findsOneWidget);
+      expect(find.byType(PixelCharacterSprite), findsOneWidget);
 
       // Confirm raccoon sticker is completely removed
       expect(find.byKey(const ValueKey('multiplayer-sticker')), findsNothing);
@@ -244,6 +298,54 @@ void main() {
       await tester.tap(find.text('GOT IT!'));
       await tester.pumpAndSettle();
       expect(find.text('HOW IT WORKS'), findsNothing);
+    });
+  });
+
+  group('LevelSelectScreen UI', () {
+    testWidgets('renders top bar, district banner, shift rail, silhouettes, and ground trim',
+        (tester) async {
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() => tester.view.resetPhysicalSize());
+
+      Progress.stars.clear();
+      Progress.unlocked = 1;
+
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: LevelSelectScreen(playerCount: 1),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Top bar & Header
+      expect(find.text('WORLD 1'), findsOneWidget);
+      expect(find.text('SERVICE BOARD'), findsOneWidget);
+      expect(find.byType(GameTopBar), findsOneWidget);
+      expect(find.byType(ProfilePill), findsOneWidget);
+      expect(find.byType(SettingsButton), findsOneWidget);
+
+      // District Banner & Parchment
+      expect(find.text('Kitchen district'), findsOneWidget);
+      expect(find.text('The neighborhood is hungry.\nBuild your streak one order at a time.'), findsOneWidget);
+      expect(find.text('COOK'), findsOneWidget);
+      expect(find.text('SERVE'), findsOneWidget);
+      expect(find.text('EXPLORE'), findsOneWidget);
+      expect(find.text('BEST RUN'), findsOneWidget);
+
+      // Shifts Subheader
+      expect(find.text('SHIFTS'), findsOneWidget);
+      expect(find.text('DRAG TO EXPLORE >'), findsOneWidget);
+
+      // Unlocked First Shift Card (1-1) with Cat Chef Mascot badge
+      expect(find.text('1-1'), findsOneWidget);
+      expect(find.text('First Shift'), findsOneWidget);
+      expect(find.byKey(const ValueKey('level-select-sticker')), findsOneWidget);
+
+      // Locked Shift Cards
+      expect(find.text('1-2'), findsOneWidget);
+      expect(find.text('Lunch Rush'), findsOneWidget);
+      expect(find.byIcon(Icons.lock_rounded), findsWidgets);
     });
   });
 }

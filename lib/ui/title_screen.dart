@@ -199,12 +199,15 @@ class _WideLanding extends StatelessWidget {
           ],
         ),
         const Spacer(),
-        // Bottom Rail: Controls on Left, District on Right
-        const Row(
+        // Bottom Rail: Controls on Left (desktop views only), District on Right
+        Row(
           children: [
-            _ControlsRail(),
-            Spacer(),
-            Text(
+            if (!isMobileView(context)) ...[
+              const _ControlsRail(),
+              const Spacer(),
+            ],
+            if (isMobileView(context)) const Spacer(),
+            const Text(
               'WORLD 1  |  KITCHEN DISTRICT',
               style: TextStyle(
                 color: Color(0xFF8E8BA7),

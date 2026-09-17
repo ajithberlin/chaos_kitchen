@@ -285,20 +285,19 @@ class _SittingKittenSpeechBubble extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        // Sitting kitten
+        // Standing cat chef mascot (no outer circle, larger sprite)
         const Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            PixelHeartIcon(size: 14),
-            SizedBox(height: 2),
-            PixelAvatarWidget(
+            PixelHeartIcon(size: 16),
+            SizedBox(height: 3),
+            PixelCharacterSprite(
               avatarId: 'cat',
-              size: 34,
-              showBorder: false,
+              height: 58,
             ),
           ],
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: 10),
         // Speech bubble
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),

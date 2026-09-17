@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../game/systems/profile_settings_service.dart';
 import '../components/pixel_icons.dart';
+import '../pixel_ui.dart';
 
 /// Game settings modal dialog.
 class SettingsDialog extends StatefulWidget {
@@ -86,9 +87,7 @@ class _SettingsDialogState extends State<SettingsDialog> {
                         const SizedBox(height: 12),
                         _buildTouchModeRow(settings),
                         const SizedBox(height: 20),
-                        _buildSectionHeader('CONTROLS CHEAT SHEET'),
-                        const SizedBox(height: 10),
-                        _buildControlsSummary(),
+                        _buildControlsSection(context),
                         const SizedBox(height: 24),
                         _buildDangerZone(context, settings),
                       ],
@@ -371,6 +370,72 @@ class _SettingsDialogState extends State<SettingsDialog> {
     );
   }
 
+  Widget _buildControlsSection(BuildContext context) {
+    final isMobile = isMobileView(context);
+
+    if (isMobile) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildSectionHeader('TOUCH CONTROLS GUIDE'),
+          const SizedBox(height: 10),
+          _buildTouchControlsSummary(),
+        ],
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildSectionHeader('KEYBOARD CONTROLS'),
+        const SizedBox(height: 10),
+        _buildControlsSummary(),
+      ],
+    );
+  }
+
+  Widget _buildTouchControlsSummary() {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: const Color(0xFF121422),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: const Color(0xFF282F45)),
+      ),
+      child: const Column(
+        children: [
+          _TouchGuideRow(
+            icon: Icons.sports_esports_rounded,
+            title: 'VIRTUAL JOYSTICK',
+            desc: 'Drag on left screen to steer chef',
+            accentColor: Color(0xFF52B788),
+          ),
+          SizedBox(height: 8),
+          _TouchGuideRow(
+            icon: Icons.restaurant_rounded,
+            title: 'ACTION BUTTON',
+            desc: 'Tap right button to chop, wash, cook & plate',
+            accentColor: Color(0xFFF9C74F),
+          ),
+          SizedBox(height: 8),
+          _TouchGuideRow(
+            icon: Icons.bolt_rounded,
+            title: 'SPRINT / DASH',
+            desc: 'Hold or tap dash button for speed burst',
+            accentColor: Color(0xFF38B6FF),
+          ),
+          SizedBox(height: 8),
+          _TouchGuideRow(
+            icon: Icons.pause_circle_outline_rounded,
+            title: 'PAUSE MENU',
+            desc: 'Tap pause icon at top to pause shift & open menu',
+            accentColor: Color(0xFFE76F51),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildControlsSummary() {
     return Container(
       padding: const EdgeInsets.all(12),
@@ -528,6 +593,72 @@ class _ControlGuideRow extends StatelessWidget {
               fontFamily: 'monospace',
               fontSize: 10,
             ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _TouchGuideRow extends StatelessWidget {
+  const _TouchGuideRow({
+    required this.icon,
+    required this.title,
+    required this.desc,
+    required this.accentColor,
+  });
+
+  final IconData icon;
+  final String title;
+  final String desc;
+  final Color accentColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Container(
+          width: 32,
+          height: 32,
+          decoration: BoxDecoration(
+            color: accentColor.withValues(alpha: 0.15),
+            borderRadius: BorderRadius.circular(6),
+            border: Border.all(
+              color: accentColor.withValues(alpha: 0.5),
+              width: 1.2,
+            ),
+          ),
+          child: Center(
+            child: Icon(icon, color: accentColor, size: 17),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                title,
+                style: TextStyle(
+                  color: accentColor,
+                  fontFamily: 'monospace',
+                  fontSize: 10,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 0.8,
+                ),
+              ),
+              const SizedBox(height: 1),
+              Text(
+                desc,
+                style: const TextStyle(
+                  color: Color(0xFFCBD5E1),
+                  fontFamily: 'monospace',
+                  fontSize: 9.5,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
           ),
         ),
       ],

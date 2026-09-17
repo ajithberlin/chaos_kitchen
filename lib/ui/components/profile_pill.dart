@@ -37,7 +37,7 @@ class _ProfilePillState extends State<ProfilePill> {
             },
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 140),
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              padding: const EdgeInsets.fromLTRB(6, 4, 12, 4),
               decoration: BoxDecoration(
                 color: const Color(0xFF1B1E30).withValues(alpha: 0.92),
                 borderRadius: BorderRadius.circular(8),
@@ -66,7 +66,7 @@ class _ProfilePillState extends State<ProfilePill> {
                 children: [
                   PixelAvatarWidget(
                     avatarId: profile.avatar.id,
-                    size: 26,
+                    size: 32,
                     showBorder: false,
                   ),
                   const SizedBox(width: 8),

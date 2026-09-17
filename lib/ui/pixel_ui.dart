@@ -16,6 +16,15 @@ abstract final class KitchenPalette {
   static const smoke = Color(0xFF9C9AB4);
 }
 
+/// Returns true if running in a mobile/touch environment where physical keyboards are absent.
+bool isMobileView(BuildContext context) {
+  final platform = Theme.of(context).platform;
+  final isMobilePlatform =
+      platform == TargetPlatform.android || platform == TargetPlatform.iOS;
+  final isSmallScreen = MediaQuery.sizeOf(context).shortestSide < 600;
+  return isMobilePlatform || isSmallScreen;
+}
+
 /// Cropped regions from the AI-generated transparent sticker sheet.
 abstract final class PixelStickers {
   static const asset =

@@ -34,7 +34,6 @@ import 'dart:io';
 /// Gameplay fields (duration, orderPool, ...) are filled with defaults and a
 /// `_todo` marker so a human finishes tuning them; the content validator will
 /// still pass on the generated file.
-library;
 
 const _layerPrecedence = ['Structures', 'Overhead', 'Decor', 'Ground'];
 
@@ -236,7 +235,7 @@ void main(List<String> args) {
 
   final legend = <String, dynamic>{};
   final map = <String>[];
-  final spawnChars = '123456789';
+  const spawnChars = '123456789';
   for (var y = 0; y < height; y++) {
     final row = StringBuffer();
     for (var x = 0; x < width; x++) {

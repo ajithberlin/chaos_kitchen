@@ -624,7 +624,61 @@ class PixelKeycap extends StatelessWidget {
   }
 }
 
-/// Avatar portrait thumbnail that supports both animal sprite sheets and human boy chef.
+/// Uncontained full-body character sprite without circular frame or background.
+class PixelCharacterSprite extends StatelessWidget {
+  const PixelCharacterSprite({
+    super.key,
+    required this.avatarId,
+    this.height = 58,
+  });
+
+  final String avatarId;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    if (avatarId == 'human') {
+      return SizedBox(
+        width: height * 0.85,
+        height: height,
+        child: _HumanChefAvatar(size: height),
+      );
+    }
+
+    // In assets/images/characters/$avatarId.png, cell [0, 0] is 48x48.
+    // The character body occupies x: 8..38 (w=30) and y: 9..48 (h=39).
+    const spriteW = 30.0;
+    const spriteH = 39.0;
+    final scale = height / spriteH;
+    final width = spriteW * scale;
+
+    return SizedBox(
+      width: width,
+      height: height,
+      child: ClipRect(
+        child: Stack(
+          children: [
+            Positioned(
+              left: -8.0 * scale,
+              top: -9.0 * scale,
+              width: 192.0 * scale,
+              height: 288.0 * scale,
+              child: Image.asset(
+                'assets/images/characters/$avatarId.png',
+                width: 192.0 * scale,
+                height: 288.0 * scale,
+                fit: BoxFit.fill,
+                filterQuality: FilterQuality.none,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Avatar portrait thumbnail that crops tightly on the character's face, ears, and chef hat.
 class PixelAvatarWidget extends StatelessWidget {
   const PixelAvatarWidget({
     super.key,
@@ -649,6 +703,7 @@ class PixelAvatarWidget extends StatelessWidget {
         content = _CharacterSpriteAvatar(
           asset: 'assets/images/characters/$avatarId.png',
           size: size,
+          avatarId: avatarId,
         );
         break;
       case 'human':
@@ -674,33 +729,64 @@ class PixelAvatarWidget extends StatelessWidget {
 }
 
 class _CharacterSpriteAvatar extends StatelessWidget {
-  const _CharacterSpriteAvatar({required this.asset, required this.size});
+  const _CharacterSpriteAvatar({
+    required this.asset,
+    required this.size,
+    required this.avatarId,
+  });
 
   final String asset;
   final double size;
+  final String avatarId;
 
   @override
   Widget build(BuildContext context) {
-    // 192x288 sheet: 4 cols (48px) x 6 rows (48px).
-    // The top-left cell [0, 0] is 48x48: the front-facing idle chef.
-    final scale = size / 48.0;
+    // Zoom in on the portrait (head, chef hat, face, ears, whiskers) of the character.
+    // In cell [0,0] (48x48) of the 192x288 sprite sheet:
+    // - Chef hat top is at y ~ 9..11
+    // - Eyes, face, cheeks are at y ~ 16..28
+    // - Neck/collar is at y ~ 31..33
+    // - Horizontal center is at x = 23.0
+    // A 24x24 crop window centered at (23.0, 21.0) captures the portrait
+    // so it fills the circular avatar edge-to-edge as a true portrait.
+    const cropSize = 24.0;
+    final scale = size / cropSize;
+    final sheetW = 192.0 * scale;
+    final sheetH = 288.0 * scale;
+
+    double centerX = 23.0;
+    double centerY = 21.0;
+    if (avatarId == 'raccoon') {
+      centerX = 23.0;
+      centerY = 20.0;
+    } else if (avatarId == 'chicken') {
+      centerX = 23.0;
+      centerY = 19.5;
+    }
+
+    final dx = (size / 2.0) - (centerX * scale);
+    final dy = (size / 2.0) - (centerY * scale);
+
     return SizedBox(
       width: size,
       height: size,
       child: ClipRect(
-        child: OverflowBox(
-          alignment: Alignment.topLeft,
-          minWidth: 192.0 * scale,
-          maxWidth: 192.0 * scale,
-          minHeight: 288.0 * scale,
-          maxHeight: 288.0 * scale,
-          child: Image.asset(
-            asset,
-            width: 192.0 * scale,
-            height: 288.0 * scale,
-            fit: BoxFit.fill,
-            filterQuality: FilterQuality.none,
-          ),
+        child: Stack(
+          children: [
+            Positioned(
+              left: dx,
+              top: dy,
+              width: sheetW,
+              height: sheetH,
+              child: Image.asset(
+                asset,
+                width: sheetW,
+                height: sheetH,
+                fit: BoxFit.fill,
+                filterQuality: FilterQuality.none,
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -731,22 +817,34 @@ class _HumanAvatarPainter extends CustomPainter {
 
     // Brown hair
     final hairPaint = Paint()..color = const Color(0xFF5A3825);
-    canvas.drawCircle(Offset(w * 0.5, h * 0.44), w * 0.36, hairPaint);
+    canvas.drawCircle(Offset(w * 0.5, h * 0.48), w * 0.40, hairPaint);
 
     // Skin face
     final skinPaint = Paint()..color = const Color(0xFFFFDBAC);
-    canvas.drawCircle(Offset(w * 0.5, h * 0.54), w * 0.28, skinPaint);
+    canvas.drawCircle(Offset(w * 0.5, h * 0.56), w * 0.32, skinPaint);
 
     // Hair bangs
     canvas.drawRect(
-      Rect.fromLTWH(w * 0.26, h * 0.28, w * 0.48, h * 0.18),
+      Rect.fromLTWH(w * 0.22, h * 0.32, w * 0.56, h * 0.20),
       hairPaint,
     );
 
     // Eyes
     final eyePaint = Paint()..color = const Color(0xFF1E1B2E);
-    canvas.drawRect(Rect.fromLTWH(w * 0.38, h * 0.50, w * 0.08, h * 0.10), eyePaint);
-    canvas.drawRect(Rect.fromLTWH(w * 0.54, h * 0.50, w * 0.08, h * 0.10), eyePaint);
+    canvas.drawRect(
+      Rect.fromLTWH(w * 0.35, h * 0.54, w * 0.09, h * 0.12),
+      eyePaint,
+    );
+    canvas.drawRect(
+      Rect.fromLTWH(w * 0.56, h * 0.54, w * 0.09, h * 0.12),
+      eyePaint,
+    );
+
+    // Blush
+    final blushPaint = Paint()
+      ..color = const Color(0xFFFF8B8B).withValues(alpha: 0.6);
+    canvas.drawCircle(Offset(w * 0.28, h * 0.64), w * 0.06, blushPaint);
+    canvas.drawCircle(Offset(w * 0.72, h * 0.64), w * 0.06, blushPaint);
 
     // Chef hat top
     final hatPaint = Paint()..color = Colors.white;
@@ -756,7 +854,13 @@ class _HumanAvatarPainter extends CustomPainter {
       ..strokeWidth = math.max(1.0, w * 0.06);
 
     final hatPath = Path()
-      ..addOval(Rect.fromCenter(center: Offset(w * 0.5, h * 0.18), width: w * 0.50, height: h * 0.26));
+      ..addOval(
+        Rect.fromCenter(
+          center: Offset(w * 0.5, h * 0.20),
+          width: w * 0.58,
+          height: h * 0.32,
+        ),
+      );
     canvas.drawPath(hatPath, hatPaint);
     canvas.drawPath(hatPath, hatOutline);
   }

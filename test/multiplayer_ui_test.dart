@@ -152,7 +152,7 @@ void main() {
         ),
         findsNothing,
       );
-      expect(find.byKey(const ValueKey('multiplayer-sticker')), findsOneWidget);
+      expect(find.byKey(const ValueKey('multiplayer-sticker')), findsNothing);
     });
 
     testWidgets('JOIN GAME opens the join screen', (tester) async {
