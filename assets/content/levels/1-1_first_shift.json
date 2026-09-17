@@ -1,0 +1,59 @@
+{
+  "id": "1-1",
+  "name": "First Shift",
+  "tileset": "kitchen",
+  "legend": {
+    "#": "wall",
+    ".": "floor_a",
+    "C": "counter",
+    "B": "cutting_board",
+    "S": "stove",
+    "K": "sink",
+    "T": "crate_tomato",
+    "P": "crate_patty",
+    "U": "crate_bun",
+    "L": "plate_stack",
+    "W": "serving_window",
+    "X": "trash_bin",
+    "1": "spawn",
+    "2": "spawn"
+  },
+  "map": [
+    "################",
+    "#..............#",
+    "#.T....CC....L.#",
+    "#.B....CC....W.#",
+    "#......CC......#",
+    "#.1..........2.#",
+    "#......CC......#",
+    "#.P....CC....X.#",
+    "#.U....SS....K.#",
+    "################"
+  ],
+  "duration": 150,
+  "starThresholds": [
+    100,
+    220,
+    360
+  ],
+  "orderPool": [
+    "salad",
+    "burger"
+  ],
+  "orderInterval": {
+    "start": 14.0,
+    "end": 9.0
+  },
+  "hazards": {
+    "fire": {
+      "enabled": false,
+      "startTime": 0.0
+    }
+  },
+  "boss": {
+    "isBoss": false,
+    "rushTime": 150.0
+  },
+  "movers": [],
+  "decor": []
+}

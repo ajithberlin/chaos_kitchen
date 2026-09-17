@@ -43,11 +43,118 @@ class OrderView {
     required this.label,
     required this.icons,
     required this.fraction,
+    this.dishIcon,
+    this.reward,
   });
 
   final String label;
   final List<String> icons;
   final double fraction;
+  final String? dishIcon;
+  final int? reward;
+
+  /// Finished dish sprite for the header/plate preview.
+  String get resolvedDishIcon {
+    if (dishIcon != null && dishIcon!.isNotEmpty) return dishIcon!;
+    return defaultDishIconFor(label);
+  }
+
+  /// Score points for the recipe badge.
+  int get resolvedReward {
+    if (reward != null && reward! > 0) return reward!;
+    return defaultRewardFor(label);
+  }
+
+  /// Required ingredients to prepare (excludes redundant plate_empty).
+  List<String> get ingredientIcons {
+    final list = icons.where((i) => i != 'plate_empty').toList();
+    if (list.isNotEmpty) return list;
+    return defaultIngredientsFor(label);
+  }
+
+  static String defaultDishIconFor(String label) {
+    switch (label.toLowerCase()) {
+      case 'salad':
+        return 'plate_salad';
+      case 'burger':
+        return 'plate_burger';
+      case 'deluxe':
+        return 'plate_full';
+      case 'ramen':
+        return 'dish_ramen';
+      case 'sushi':
+        return 'dish_sushi';
+      case 'pizza':
+        return 'dish_pizza';
+      case 'coffee':
+        return 'drink_coffee';
+      case 'latte':
+        return 'drink_latte';
+      case 'milkshake':
+        return 'drink_milkshake';
+      case 'matcha latte':
+      case 'matcha_latte':
+        return 'drink_matcha_latte';
+      default:
+        return 'plate_empty';
+    }
+  }
+
+  static int defaultRewardFor(String label) {
+    switch (label.toLowerCase()) {
+      case 'salad':
+        return 40;
+      case 'burger':
+        return 70;
+      case 'deluxe':
+        return 110;
+      case 'ramen':
+        return 65;
+      case 'sushi':
+        return 75;
+      case 'pizza':
+        return 85;
+      case 'coffee':
+        return 55;
+      case 'latte':
+        return 65;
+      case 'milkshake':
+        return 75;
+      case 'matcha latte':
+      case 'matcha_latte':
+        return 80;
+      default:
+        return 50;
+    }
+  }
+
+  static List<String> defaultIngredientsFor(String label) {
+    switch (label.toLowerCase()) {
+      case 'salad':
+        return const ['tomato_chopped'];
+      case 'burger':
+        return const ['bun', 'patty_cooked'];
+      case 'deluxe':
+        return const ['bun', 'patty_cooked', 'tomato_chopped'];
+      case 'ramen':
+        return const ['dish_ramen'];
+      case 'sushi':
+        return const ['dish_sushi'];
+      case 'pizza':
+        return const ['dish_pizza'];
+      case 'coffee':
+        return const ['drink_coffee'];
+      case 'latte':
+        return const ['drink_latte'];
+      case 'milkshake':
+        return const ['drink_milkshake'];
+      case 'matcha latte':
+      case 'matcha_latte':
+        return const ['drink_matcha_latte'];
+      default:
+        return const [];
+    }
+  }
 }
 
 /// Flutter overlay HUD: a ticket rail for orders and compact service telemetry.
@@ -396,23 +503,35 @@ class _OrderCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final urgent = view.fraction < 0.25;
-    final accent = urgent ? KitchenPalette.tomato : KitchenPalette.butter;
+    final warning = view.fraction < 0.5;
+    final meterColor = urgent
+        ? KitchenPalette.tomato
+        : (warning ? KitchenPalette.butter : const Color(0xFF48BB78));
+
+    final ingredients = view.ingredientIcons;
+    final isCompactIngredients = ingredients.length >= 3;
+    final ingredientSize = isCompactIngredients ? 18.0 : 20.0;
+    final ingredientSpacing = isCompactIngredients ? 2.0 : 3.0;
+
     return Semantics(
-      label: '${view.label} order',
+      label: '${view.label} order, ${view.resolvedReward} points',
       container: true,
       child: SizedBox(
-        width: 154,
+        width: 158,
         height: 70,
         child: Stack(
           fit: StackFit.expand,
           children: [
             const PixelSticker(
-                source: PixelStickers.ticket, size: Size(154, 70)),
+              source: PixelStickers.ticket,
+              size: Size(158, 70),
+            ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(38, 10, 10, 8),
+              padding: const EdgeInsets.fromLTRB(40, 9, 12, 8),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  // --- Header Row: Dish Name & Score Bounty Badge ---
                   Row(
                     children: [
                       Expanded(
@@ -425,22 +544,141 @@ class _OrderCard extends StatelessWidget {
                             fontFamily: 'monospace',
                             fontSize: 10,
                             fontWeight: FontWeight.w900,
+                            letterSpacing: 0.5,
                           ),
                         ),
                       ),
-                      for (final icon in view.icons.take(2))
-                        Padding(
-                          padding: const EdgeInsets.only(left: 2),
-                          child: _KitchenHudState._sheetIcon(
-                            manifest?.itemsForSprite(icon),
-                            icon,
-                            15,
+                      const SizedBox(width: 4),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 4, vertical: 1),
+                        decoration: BoxDecoration(
+                          color: KitchenPalette.ink,
+                          borderRadius: BorderRadius.circular(3),
+                          border: Border.all(
+                            color: urgent
+                                ? KitchenPalette.tomato
+                                : KitchenPalette.butter.withValues(alpha: 0.5),
+                            width: 0.8,
                           ),
                         ),
+                        child: Text(
+                          '+${view.resolvedReward}',
+                          style: TextStyle(
+                            color: urgent
+                                ? KitchenPalette.tomato
+                                : KitchenPalette.butter,
+                            fontFamily: 'monospace',
+                            fontSize: 7.5,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                   const Spacer(),
-                  PixelMeter(value: view.fraction, color: accent, height: 5),
+                  // --- Body Row: Finished Dish Preview + Required Ingredients ---
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      // Plated Dish Preview Box
+                      Container(
+                        width: 26,
+                        height: 26,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF6EAD2),
+                          borderRadius: BorderRadius.circular(4),
+                          border: Border.all(
+                            color: const Color(0xFFD4B88E),
+                            width: 1,
+                          ),
+                          boxShadow: const [
+                            BoxShadow(
+                              color: Color(0x18000000),
+                              offset: Offset(0, 1),
+                              blurRadius: 1,
+                            ),
+                          ],
+                        ),
+                        alignment: Alignment.center,
+                        child: _KitchenHudState._sheetIcon(
+                          manifest?.itemsForSprite(view.resolvedDishIcon),
+                          view.resolvedDishIcon,
+                          22,
+                        ),
+                      ),
+                      const Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 3),
+                        child: Text(
+                          ':',
+                          style: TextStyle(
+                            color: Color(0xFFB89B7A),
+                            fontWeight: FontWeight.w900,
+                            fontSize: 11,
+                          ),
+                        ),
+                      ),
+                      // Ingredient Chips
+                      Expanded(
+                        child: SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          physics: const NeverScrollableScrollPhysics(),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              for (int i = 0; i < ingredients.length; i++) ...[
+                                if (i > 0) SizedBox(width: ingredientSpacing),
+                                Container(
+                                  width: ingredientSize,
+                                  height: ingredientSize,
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withValues(alpha: 0.75),
+                                    borderRadius: BorderRadius.circular(3.5),
+                                    border: Border.all(
+                                      color: const Color(0xFFDECBAC),
+                                      width: 0.8,
+                                    ),
+                                  ),
+                                  alignment: Alignment.center,
+                                  child: _KitchenHudState._sheetIcon(
+                                    manifest?.itemsForSprite(ingredients[i]),
+                                    ingredients[i],
+                                    ingredientSize - 4,
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const Spacer(),
+                  // --- Customer Patience / Timer Progress Meter ---
+                  Container(
+                    height: 5,
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF2C241E),
+                      borderRadius: BorderRadius.circular(2),
+                      border: Border.all(
+                        color: urgent
+                            ? KitchenPalette.tomato
+                            : const Color(0xFF5A493B),
+                        width: 0.8,
+                      ),
+                    ),
+                    alignment: Alignment.centerLeft,
+                    child: FractionallySizedBox(
+                      widthFactor: view.fraction.clamp(0.0, 1.0),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: meterColor,
+                          borderRadius: BorderRadius.circular(1.5),
+                        ),
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),

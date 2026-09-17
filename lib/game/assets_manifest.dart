@@ -5,6 +5,8 @@ import 'package:flame/components.dart';
 import 'package:flame/flame.dart';
 import 'package:flutter/services.dart' show rootBundle;
 
+import 'registry/content_database.dart';
+
 /// A sprite sheet whose cells are addressable by logical name.
 ///
 /// JSON contract (e.g. kitchen_tiles.json):
@@ -63,22 +65,24 @@ class EffectSheet {
 }
 
 /// Central, fault-tolerant loader for every art asset in the game.
+///
+/// The inventory (which sheets / characters / effects exist) comes from
+/// `content_index.json` via the [ContentDatabase]; this class only turns that
+/// inventory into images + cell maps.
 class AssetManifest {
   AssetManifest({
-    required this.tiles,
-    required this.cafeTiles,
-    required this.items,
-    required this.cafeItems,
-    required this.icons,
+    required this.sheets,
+    required this.tileSheetsByTheme,
     required this.characters,
     required this.effects,
-  });
+    required Map<String, IndexedSpriteSheet> spriteToSheet,
+  }) : _spriteToSheet = spriteToSheet;
 
-  final IndexedSpriteSheet tiles;
-  final IndexedSpriteSheet cafeTiles;
-  final IndexedSpriteSheet items;
-  final IndexedSpriteSheet cafeItems;
-  final IndexedSpriteSheet icons;
+  /// All sheets from the content index, keyed by sheet name.
+  final Map<String, IndexedSpriteSheet> sheets;
+
+  /// Tile sheets keyed by level tileset theme (`kitchen`, `cafe`).
+  final Map<String, IndexedSpriteSheet> tileSheetsByTheme;
 
   /// Character id -> animal sheet, e.g. 'cat', 'dog', or 'raccoon'.
   final Map<String, CharacterSheet> characters;
@@ -86,135 +90,145 @@ class AssetManifest {
   /// Shared effect id -> standalone animation strip.
   final Map<String, EffectSheet> effects;
 
-  IndexedSpriteSheet tilesFor(String theme) =>
-      theme == 'cafe' ? cafeTiles : tiles;
+  /// Global spriteName -> sheet resolution built from every sheet sidecar.
+  final Map<String, IndexedSpriteSheet> _spriteToSheet;
 
-  IndexedSpriteSheet itemsForSprite(String spriteName) =>
-      spriteName.startsWith('drink_') ? cafeItems : items;
+  /// The sheet containing sprite [name], regardless of which file defines it.
+  IndexedSpriteSheet? spriteSheetFor(String name) => _spriteToSheet[name];
 
-  // ---- Hardcoded fallback orders (match the asset contract) ----
-  static const List<String> tileOrder = [
-    'floor_a',
-    'floor_b',
-    'wall',
-    'counter',
-    'cutting_board',
-    'stove',
-    'sink',
-    'crate_tomato',
-    'crate_patty',
-    'crate_bun',
-    'plate_stack',
-    'serving_window',
-    'trash_bin',
-    'fire',
-    'dish_rack',
-    'dish_crate_ramen',
-    'dish_crate_sushi',
-    'dish_crate_pizza',
-    'plating_counter',
-    'serving_cloche',
-    'sauce_tray',
-  ];
-  static const List<String> cafeTileOrder = [
-    'coffee_machine',
-    'counter',
-    'crate_bun',
-    'crate_patty',
-    'crate_tomato',
-    'cup_stack',
-    'cutting_board',
-    'dish_crate_pizza',
-    'dish_crate_ramen',
-    'dish_crate_sushi',
-    'dish_rack',
-    'drink_crate_coffee',
-    'drink_crate_latte',
-    'drink_crate_matcha',
-    'drink_crate_milkshake',
-    'fire',
-    'floor_a',
-    'floor_b',
-    'latte_station',
-    'matcha_station',
-    'milkshake_blender',
-    'menu_board',
-    'pastry_case',
-    'plate_stack',
-    'plating_counter',
-    'sauce_tray',
-    'serving_cloche',
-    'serving_window',
-    'sink',
-    'stove',
-    'trash_bin',
-    'wall',
-    'register',
-    'shelf',
-    'table',
-    'chair',
-    'booth',
-    'plant',
-    'pendant_lamp',
-    'fridge',
-    'oven',
-    'ice_bin',
-    'staff_door',
-    'cafe_door',
-    'window',
-    'coffee_bags',
-    'grinder',
-    'milk_steamer',
-    'syrup_bottles',
-    'mugs_cups',
-    'display_case',
-    'food_croissant',
-    'food_muffin',
-    'food_cookie',
-    'food_brownie',
-    'food_cheesecake',
-    'food_donut',
-    'food_sandwich',
-    'drink_coffee',
-    'drink_latte',
-    'drink_iced_coffee',
-    'drink_matcha_latte',
-    'drink_frappe',
-    'drink_hot_chocolate',
-  ];
-  static const List<String> itemOrder = [
-    'tomato_raw',
-    'tomato_chopped',
-    'patty_raw',
-    'patty_cooked',
-    'patty_burnt',
-    'bun',
-    'plate_empty',
-    'plate_burger',
-    'plate_salad',
-    'plate_full',
-    'plate_dirty',
-    'key_icon',
-    'dish_ramen',
-    'dish_sushi',
-    'dish_pizza',
-    'dish_curry',
-    'dish_bento',
-    'dish_dumplings',
-  ];
-  static const List<String> cafeItemOrder = [
-    'drink_coffee',
-    'drink_latte',
-    'drink_milkshake',
-    'drink_matcha_latte',
-  ];
-  static const List<String> iconOrder = [
-    'coin',
-    'star',
-    'timer',
-    'flame',
-    'heart',
-  ];
+  /// The tile sheet for a level tileset theme.
+  IndexedSpriteSheet? tileSheetFor(String theme) => tileSheetsByTheme[theme];
+
+  static AssetManifest? _instance;
+
+  /// Loaded manifest (after [load]).
+  static AssetManifest? get instance => _instance;
+
+  // ---- Hardcoded fallback orders (used only when a sidecar is absent) ----
+  static const Map<String, List<String>> _fallbackOrders = {
+    'kitchen_tiles': [
+      'floor_a',
+      'floor_b',
+      'wall',
+      'counter',
+      'cutting_board',
+      'stove',
+      'sink',
+      'crate_tomato',
+      'crate_patty',
+      'crate_bun',
+      'plate_stack',
+      'serving_window',
+      'trash_bin',
+      'fire',
+      'dish_rack',
+      'dish_crate_ramen',
+      'dish_crate_sushi',
+      'dish_crate_pizza',
+      'plating_counter',
+      'serving_cloche',
+      'sauce_tray',
+    ],
+    'cafe_tiles': [
+      'coffee_machine',
+      'counter',
+      'crate_bun',
+      'crate_patty',
+      'crate_tomato',
+      'cup_stack',
+      'cutting_board',
+      'dish_crate_pizza',
+      'dish_crate_ramen',
+      'dish_crate_sushi',
+      'dish_rack',
+      'drink_crate_coffee',
+      'drink_crate_latte',
+      'drink_crate_matcha',
+      'drink_crate_milkshake',
+      'fire',
+      'floor_a',
+      'floor_b',
+      'latte_station',
+      'matcha_station',
+      'milkshake_blender',
+      'menu_board',
+      'pastry_case',
+      'plate_stack',
+      'plating_counter',
+      'sauce_tray',
+      'serving_cloche',
+      'serving_window',
+      'sink',
+      'stove',
+      'trash_bin',
+      'wall',
+      'register',
+      'shelf',
+      'table',
+      'chair',
+      'booth',
+      'plant',
+      'pendant_lamp',
+      'fridge',
+      'oven',
+      'ice_bin',
+      'staff_door',
+      'cafe_door',
+      'window',
+      'coffee_bags',
+      'grinder',
+      'milk_steamer',
+      'syrup_bottles',
+      'mugs_cups',
+      'display_case',
+      'food_croissant',
+      'food_muffin',
+      'food_cookie',
+      'food_brownie',
+      'food_cheesecake',
+      'food_donut',
+      'food_sandwich',
+      'drink_coffee',
+      'drink_latte',
+      'drink_iced_coffee',
+      'drink_matcha_latte',
+      'drink_frappe',
+      'drink_hot_chocolate',
+    ],
+    'items': [
+      'tomato_raw',
+      'tomato_chopped',
+      'patty_raw',
+      'patty_cooked',
+      'patty_burnt',
+      'bun',
+      'plate_empty',
+      'plate_burger',
+      'plate_salad',
+      'plate_full',
+      'plate_dirty',
+      'key_icon',
+      'dish_ramen',
+      'dish_sushi',
+      'dish_pizza',
+      'dish_curry',
+      'dish_bento',
+      'dish_dumplings',
+    ],
+    'cafe_items': [
+      'drink_coffee',
+      'drink_latte',
+      'drink_milkshake',
+      'drink_matcha_latte',
+    ],
+    'ui_icons': [
+      'coin',
+      'star',
+      'timer',
+      'flame',
+      'heart',
+    ],
+  };
   static const List<String> characterRows = [
     'idle_down',
     'idle_left',
@@ -228,9 +242,16 @@ class AssetManifest {
   static const int effectCell = 48;
   static const int effectFramesPerRow = 4;
 
-  static Future<Image?> _tryLoadImage(String path) async {
+  /// Flame's image cache is rooted at `assets/images/`, while the content
+  /// index stores full asset paths.
+  static String _flameImagePath(String assetPath) =>
+      assetPath.startsWith('assets/images/')
+          ? assetPath.substring('assets/images/'.length)
+          : assetPath;
+
+  static Future<Image?> _tryLoadImage(String assetPath) async {
     try {
-      return await Flame.images.load(path);
+      return await Flame.images.load(_flameImagePath(assetPath));
     } catch (_) {
       return null; // renderer falls back to flat colors
     }
@@ -360,91 +381,49 @@ class AssetManifest {
     return EffectSheet(image: image, animation: animation);
   }
 
-  static Future<AssetManifest> load() async {
-    final tiles = await _loadSheet(
-      imagePath: 'tiles/kitchen_dishes_tiles.png',
-      jsonPath: 'assets/images/tiles/kitchen_dishes_tiles.json',
-      fallbackOrder: tileOrder,
-      fallbackCell: 32,
+  /// Loads every sheet / character / effect listed in the content index.
+  /// Idempotent: later calls return the cached manifest.
+  static Future<AssetManifest> load(ContentDatabase db) async {
+    final cached = _instance;
+    if (cached != null) return cached;
+
+    final sheets = <String, IndexedSpriteSheet>{};
+    final tileSheetsByTheme = <String, IndexedSpriteSheet>{};
+    final spriteToSheet = <String, IndexedSpriteSheet>{};
+    for (final ref in db.index.sheets) {
+      final sheet = await _loadSheet(
+        imagePath: ref.image,
+        jsonPath: ref.index,
+        fallbackOrder: _fallbackOrders[ref.name] ?? const [],
+        fallbackCell: 32,
+      );
+      sheets[ref.name] = sheet;
+      if (ref.role == 'tiles' && ref.theme != null) {
+        tileSheetsByTheme[ref.theme!] = sheet;
+      }
+      for (final name in sheet.rects.keys) {
+        spriteToSheet.putIfAbsent(name, () => sheet);
+      }
+    }
+
+    final characters = <String, CharacterSheet>{};
+    for (final ref in db.index.characters) {
+      characters[ref.id] = await _loadCharacter(ref.image, ref.index);
+    }
+
+    final effects = <String, EffectSheet>{};
+    for (final ref in db.index.effects) {
+      effects[ref.id] = await _loadEffect(ref.image, ref.index, ref.id);
+    }
+
+    final manifest = AssetManifest(
+      sheets: sheets,
+      tileSheetsByTheme: tileSheetsByTheme,
+      characters: characters,
+      effects: effects,
+      spriteToSheet: spriteToSheet,
     );
-    final items = await _loadSheet(
-      imagePath: 'items/dishes_items.png',
-      jsonPath: 'assets/images/items/dishes_items.json',
-      fallbackOrder: itemOrder,
-      fallbackCell: 32,
-    );
-    final cafeItems = await _loadSheet(
-      imagePath: 'items/cafe_drinks.png',
-      jsonPath: 'assets/images/items/cafe_drinks.json',
-      fallbackOrder: cafeItemOrder,
-      fallbackCell: 32,
-    );
-    final cafeTiles = await _loadSheet(
-      imagePath: 'tiles/cafe_dishes_tiles.png',
-      jsonPath: 'assets/images/tiles/cafe_dishes_tiles.json',
-      fallbackOrder: cafeTileOrder,
-      fallbackCell: 32,
-    );
-    final icons = await _loadSheet(
-      imagePath: 'ui/icons.png',
-      jsonPath: 'assets/images/ui/icons.json',
-      fallbackOrder: iconOrder,
-      fallbackCell: 32,
-    );
-    final cat = await _loadCharacter(
-      'characters/cat.png',
-      'assets/images/characters/cat.json',
-    );
-    final dog = await _loadCharacter(
-      'characters/dog.png',
-      'assets/images/characters/dog.json',
-    );
-    final raccoon = await _loadCharacter(
-      'characters/raccoon.png',
-      'assets/images/characters/raccoon.json',
-    );
-    final chicken = await _loadCharacter(
-      'characters/chicken.png',
-      'assets/images/characters/chicken.json',
-    );
-    final knifeCutting = await _loadEffect(
-      'effects/knife_cutting.png',
-      'assets/images/effects/knife_cutting.json',
-      'knife_cutting',
-    );
-    final washBubbles = await _loadEffect(
-      'effects/wash_bubbles.png',
-      'assets/images/effects/wash_bubbles.json',
-      'wash_bubbles',
-    );
-    final sprintWind = await _loadEffect(
-      'effects/sprint_wind.png',
-      'assets/images/effects/sprint_wind.json',
-      'sprint_wind',
-    );
-    final sprintDirt = await _loadEffect(
-      'effects/dirt_sprint.png',
-      'assets/images/effects/dirt_sprint.json',
-      'dirt_sprint',
-    );
-    return AssetManifest(
-      tiles: tiles,
-      cafeTiles: cafeTiles,
-      items: items,
-      cafeItems: cafeItems,
-      icons: icons,
-      characters: {
-        'cat': cat,
-        'dog': dog,
-        'raccoon': raccoon,
-        'chicken': chicken,
-      },
-      effects: {
-        'knife_cutting': knifeCutting,
-        'wash_bubbles': washBubbles,
-        'sprint_wind': sprintWind,
-        'dirt_sprint': sprintDirt,
-      },
-    );
+    _instance = manifest;
+    return manifest;
   }
 }

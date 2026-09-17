@@ -1,0 +1,32 @@
+{
+  "tiles": [
+    { "id": "coffee_machine", "sprite": "coffee_machine", "walkable": false,
+      "fallbackColor": "#D49B38",
+      "station": { "type": "dispenser", "item": "coffee" } },
+    { "id": "latte_station", "sprite": "latte_station", "walkable": false,
+      "fallbackColor": "#B6C5C5",
+      "station": { "type": "dispenser", "item": "latte" } },
+    { "id": "milkshake_blender", "sprite": "milkshake_blender", "walkable": false,
+      "fallbackColor": "#E56D7D",
+      "station": { "type": "dispenser", "item": "milkshake" } },
+    { "id": "matcha_station", "sprite": "matcha_station", "walkable": false,
+      "fallbackColor": "#9DBA4D",
+      "station": { "type": "dispenser", "item": "matcha_latte" } },
+    { "id": "register", "sprite": "register", "walkable": false, "fallbackColor": "#2E3A35" },
+    { "id": "menu_board", "sprite": "menu_board", "walkable": false, "fallbackColor": "#234538" },
+    { "id": "pastry_case", "sprite": "pastry_case", "walkable": false, "fallbackColor": "#E8C98D" },
+    { "id": "shelf", "sprite": "shelf", "walkable": false, "fallbackColor": "#9E6A45" },
+    { "id": "table", "sprite": "table", "walkable": false, "fallbackColor": "#9E6A45" },
+    { "id": "chair", "sprite": "chair", "walkable": false, "fallbackColor": "#3F7772" },
+    { "id": "booth", "sprite": "booth", "walkable": false, "fallbackColor": "#315E4D" },
+    { "id": "plant", "sprite": "plant", "walkable": false, "fallbackColor": "#709B64" },
+    { "id": "pendant_lamp", "sprite": "pendant_lamp", "walkable": false, "fallbackColor": "#EFC15C" },
+    { "id": "fridge", "sprite": "fridge", "walkable": false, "fallbackColor": "#B7C1BE" },
+    { "id": "oven", "sprite": "oven", "walkable": false, "fallbackColor": "#4E514D" },
+    { "id": "ice_bin", "sprite": "ice_bin", "walkable": false, "fallbackColor": "#5E9FBD" },
+    { "id": "staff_door", "sprite": "staff_door", "walkable": false, "fallbackColor": "#315E4D" },
+    { "id": "cafe_door", "sprite": "cafe_door", "walkable": false, "fallbackColor": "#6E4933" },
+    { "id": "window", "sprite": "window", "walkable": false, "fallbackColor": "#5E9FBD" },
+    { "id": "coffee_bags", "sprite": "coffee_bags", "walkable": false, "fallbackColor": "#9E6A45" }
+  ]
+}

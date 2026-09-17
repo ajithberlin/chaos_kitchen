@@ -1,0 +1,60 @@
+{
+  "id": "1-2",
+  "name": "Lunch Rush",
+  "tileset": "kitchen",
+  "legend": {
+    "#": "wall",
+    ".": "floor_a",
+    "C": "counter",
+    "B": "cutting_board",
+    "S": "stove",
+    "K": "sink",
+    "T": "crate_tomato",
+    "P": "crate_patty",
+    "U": "crate_bun",
+    "L": "plate_stack",
+    "W": "serving_window",
+    "X": "trash_bin",
+    "1": "spawn",
+    "2": "spawn"
+  },
+  "map": [
+    "################",
+    "#..............#",
+    "#.T....CC....L.#",
+    "#.B....CC....W.#",
+    "#......CC......#",
+    "#.1..........2.#",
+    "#......CC......#",
+    "#.P....CC....X.#",
+    "#.U....SS....K.#",
+    "################"
+  ],
+  "duration": 180,
+  "starThresholds": [
+    180,
+    340,
+    520
+  ],
+  "orderPool": [
+    "salad",
+    "burger",
+    "deluxe"
+  ],
+  "orderInterval": {
+    "start": 12.0,
+    "end": 8.0
+  },
+  "hazards": {
+    "fire": {
+      "enabled": false,
+      "startTime": 0.0
+    }
+  },
+  "boss": {
+    "isBoss": false,
+    "rushTime": 150.0
+  },
+  "movers": [],
+  "decor": []
+}

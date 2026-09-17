@@ -24,7 +24,7 @@ abstract final class PixelStickers {
   static const primary = Rect.fromLTWH(12, 156, 575, 288);
   static const secondary = Rect.fromLTWH(600, 175, 345, 275);
   static const action = Rect.fromLTWH(936, 135, 318, 330);
-  static const ticket = Rect.fromLTWH(8, 482, 595, 280);
+  static const ticket = Rect.fromLTWH(11, 488, 594, 261);
   static const chip = Rect.fromLTWH(590, 480, 380, 282);
   static const star = Rect.fromLTWH(970, 480, 275, 285);
   static const pin = Rect.fromLTWH(190, 755, 300, 405);
@@ -456,19 +456,29 @@ class PixelMeter extends StatelessWidget {
     required this.value,
     required this.color,
     this.height = 8,
+    this.width = double.infinity,
+    this.borderColor,
+    this.backgroundColor = KitchenPalette.ink,
   });
 
   final double value;
   final Color color;
   final double height;
+  final double width;
+  final Color? borderColor;
+  final Color backgroundColor;
 
   @override
   Widget build(BuildContext context) {
     return Container(
+      width: width,
       height: height,
       decoration: BoxDecoration(
-        color: KitchenPalette.ink,
-        border: Border.all(color: KitchenPalette.cream.withValues(alpha: 0.4)),
+        color: backgroundColor,
+        border: Border.all(
+          color: borderColor ?? KitchenPalette.cream.withValues(alpha: 0.4),
+          width: 1,
+        ),
       ),
       alignment: Alignment.centerLeft,
       child: FractionallySizedBox(

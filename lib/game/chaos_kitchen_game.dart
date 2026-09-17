@@ -1118,8 +1118,10 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
           : orders.active
               .map((o) => OrderView(
                     label: o.recipe.label,
-                    icons: ['plate_empty', ...o.recipe.iconNames],
+                    icons: o.recipe.iconNames,
                     fraction: o.fraction,
+                    dishIcon: o.recipe.dishSpriteName,
+                    reward: o.recipe.baseScore,
                   ))
               .toList(growable: false),
       message: elapsed < _messageUntil ? _message : '',

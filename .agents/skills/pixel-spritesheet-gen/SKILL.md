@@ -12,7 +12,8 @@ description: >
   into an atlas". AI sheets are never grid-clean: prompts MINIMIZE extraction
   pain, a script scores each attempt 0-100 (count, identity, motion) with
   corrective reprompt hints so retries keep the best candidate, and two pack
-  scripts: chroma_key_pack.py for grid sheets (keys out chroma green,
+  scripts: chroma_key_pack.py for grid sheets (preserves real alpha first,
+  then keys opaque green/magenta fallback backgrounds,
   normalizes frames into identical cells with aligned pivots, emits one
   atlas PNG + one JSON) and freeform_pack.py for IRREGULAR scattered-layout
   sheets (poses at arbitrary positions, mixed sizes, multi-part sprites
@@ -58,12 +59,13 @@ Every sheet this skill produces — and every atlas it packs — obeys:
    SAME action name — `chroma_key_pack.py` concatenates same-named rows,
    in order, into one action.
 
-**Background is ALWAYS chroma green for sheets YOU generate.** Every prompt
-requests a flat solid chroma-green background (`#00FF00`); never dark,
-never white, never a gradient. Removal is done in code — never by hand.
-For sheets the user ALREADY HAS, any near-flat background is acceptable:
-`freeform_pack.py` samples it from the border automatically (white,
-green, etc.) — do not demand a regeneration just to change backdrop color.
+**Background contract — alpha first.** When the image generator supports
+transparent PNG output, every empty pixel must be real RGBA transparency
+(`alpha == 0`), not a checkerboard or a painted “transparent” pattern. The
+packers preserve that alpha channel directly. If the generator cannot emit
+alpha, use a flat opaque fallback — chroma green `#00FF00` or magenta
+`#FF00FF` — and clear it with `scripts/clear_background.py` before packing.
+Never convert an RGBA input to RGB while deciding which path to use.
 
 ## Bundled resources
 
@@ -77,14 +79,16 @@ green, etc.) — do not demand a regeneration just to change backdrop color.
   verbatim into the next prompt. Give it several attempts and it names the
   best candidate. Run BEFORE packing; prefer it over eyeballing. Tested.
 - `scripts/chroma_key_pack.py` — GRID sheets only: remove the chroma-green
-  background (corner-sampled key + tolerance + edge despill that protects
-  green clothing), detect each row's frames, normalize them into uniform
-  cells with a bottom-center pivot, and pack ALL frames from one or more
-  sheets into ONE transparent PNG atlas + ONE JSON (cell size, padding,
-  pivot, per-action frame rects). Tested.
+  background when the input is opaque; alpha-native sheets use alpha == 0
+  directly. For opaque inputs it supports corner-sampled or explicit green /
+  magenta keys with tolerance and edge despill, then detects each row's
+  frames, normalizes them into uniform cells with a bottom-center pivot, and
+  packs ALL frames from one or more sheets into ONE transparent PNG atlas +
+  ONE JSON (cell size, padding, pivot, per-action frame rects). Tested.
 - `scripts/freeform_pack.py` — IRREGULAR / scattered-layout sheets (the
-  ones chroma_key_pack.py mangles): auto-detects ANY flat background
-  (white, green, …) from the border; strips grid/cell divider lines
+  ones chroma_key_pack.py mangles): uses genuine alpha == 0 directly or
+  auto-detects an opaque flat background (including green or magenta) from
+  the border; strips grid/cell divider lines
   (directional opening: only long, thin, axis-aligned runs — thin artwork
   like weapons and speed wisps is untouched); finds sprites as
   pixel-proximity clusters of connected components (a character + its
@@ -100,6 +104,10 @@ green, etc.) — do not demand a regeneration just to change backdrop color.
   artwork itself (drawn on top of each other over wide regions) cannot
   be separated by any pixel method — the script warns and keeps them
   fused; split manually or regenerate with gaps.
+- `scripts/clear_background.py` — standalone cleanup for an opaque fallback:
+  preserves a genuine alpha-zero source, or border-keys a flat green /
+  magenta background into transparent RGBA PNG. Run this before slicing or
+  inserting a generated object that came back opaque.
 - `references/prompt-playbook.md` — copy-paste prompt templates per generator
   (Midjourney / DALL-E / SD) for: 4-direction walk sheets, action grids
   (idle/walk/run/talk), NPC sheets, plus negative prompts and the exact
@@ -133,13 +141,19 @@ on them:
 
 ### 2. Generate with an extraction-friendly prompt
 Use `references/prompt-playbook.md`. Non-negotiable clauses:
-- "flat solid chroma green background (#00FF00)" (one color, no gradient,
-  no shadow) — ALWAYS chroma green
+- "transparent background, PNG/RGBA output, alpha == 0 in every empty pixel,
+  no checkerboard" — first choice. If the selected generator cannot return
+  alpha, use exactly one flat opaque fallback: chroma green `#00FF00` or
+  magenta `#FF00FF`, with no gradient, lighting, or cast shadow.
 - "evenly spaced in a strict grid, generous gaps between frames"
 - "no text, no labels, no watermark, no border, no frame lines"
 - "consistent character size across all frames, feet at bottom of each cell"
 Regenerate rather than fix a bad sheet — reprompting is 10x cheaper than
-hand-extraction.
+hand-extraction. For a fallback sheet, run the cleaner before packing:
+```bash
+python3 scripts/clear_background.py raw.png clean.png --key 0,255,0
+# or: --key 255,0,255 for magenta
+```
 
 ### 3. Score BEFORE packing — the closed loop
 ```bash
@@ -175,7 +189,7 @@ Only proceed to packing when the report is clean or has warnings you accept.
 
 | Sheet looks like… | Use |
 |---|---|
-| strict rows of similar-size frames on chroma green | `chroma_key_pack.py` (4a) |
+| strict rows of similar-size frames on alpha == 0 or a flat fallback key | `chroma_key_pack.py` (4a) |
 | poses scattered at arbitrary positions, mixed sizes, white/other flat bg, sprites with detached parts (weapons, clouds, effects), bounding boxes that would overlap | `freeform_pack.py` (4b) |
 
 Never force a scattered sheet through the grid packer: row-band slicing
@@ -225,8 +239,9 @@ python3 scripts/freeform_pack.py poses.png --actions "fly,fly,land" \
 python3 scripts/freeform_pack.py fly_a.png fly_b.png \
     --actions "auto;auto" --out-image atlas.png --out-json atlas.json
 ```
-- **Background is auto-detected from the border** — white, chroma green,
-  or any near-flat color works; `--key R,G,B` overrides, `--tol` widens it.
+- **Background is alpha-first** — genuine alpha == 0 is used directly. An
+  opaque green, magenta, white, or other near-flat color is border-keyed;
+  `--key R,G,B` overrides and `--tol` widens it.
 - **Grid/cell divider lines are stripped automatically** (`--strip-lines`,
   auto on). Without this they key out as foreground and fuse the whole
   sheet into one cluster. Only long thin axis-aligned runs are removed —
@@ -272,7 +287,8 @@ python3 scripts/freeform_pack.py fly_a.png fly_b.png \
 - Sheet scores ≥ 85 (excellent) on sheet_score.py — or 70-84 (good) with
   warnings you explicitly accept. Never ship poor (< 50); if 3 attempts
   stay poor, change the prompt/layout, don't keep re-rolling.
-- Sheet passes sheet_report.py with bg spread < 30, one band per row, and
+- Sheet passes sheet_report.py with either genuine alpha == 0 background or,
+  for opaque fallback input, bg spread < 30; it has one band per row and
   pivot drift within tolerance.
 - Identity holds: dHash similarity ≥ 0.55 and histogram similarity ≥ 0.5
   across consecutive frames (sheet_score.py reports both), and every row

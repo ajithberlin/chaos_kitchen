@@ -1,0 +1,25 @@
+{
+  "recipes": [
+    { "id": "salad", "label": "Salad", "requires": ["tomato_chopped"],
+      "baseScore": 40, "timeLimit": 45, "weight": 3, "plateSprite": "plate_salad" },
+    { "id": "burger", "label": "Burger", "requires": ["patty_cooked", "bun"],
+      "baseScore": 70, "timeLimit": 60, "weight": 2, "plateSprite": "plate_burger" },
+    { "id": "deluxe", "label": "Deluxe",
+      "requires": ["tomato_chopped", "patty_cooked", "bun"],
+      "baseScore": 110, "timeLimit": 75, "weight": 1, "plateSprite": "plate_full" },
+    { "id": "ramen", "label": "Ramen", "requires": ["ramen"],
+      "baseScore": 65, "timeLimit": 55, "weight": 3, "plateSprite": "dish_ramen" },
+    { "id": "sushi", "label": "Sushi", "requires": ["sushi"],
+      "baseScore": 75, "timeLimit": 55, "weight": 2, "plateSprite": "dish_sushi" },
+    { "id": "pizza", "label": "Pizza", "requires": ["pizza"],
+      "baseScore": 85, "timeLimit": 55, "weight": 1, "plateSprite": "dish_pizza" },
+    { "id": "coffee", "label": "Coffee", "requires": ["coffee"],
+      "baseScore": 55, "timeLimit": 45, "weight": 3, "plateSprite": "drink_coffee" },
+    { "id": "latte", "label": "Latte", "requires": ["latte"],
+      "baseScore": 65, "timeLimit": 50, "weight": 3, "plateSprite": "drink_latte" },
+    { "id": "milkshake", "label": "Milkshake", "requires": ["milkshake"],
+      "baseScore": 75, "timeLimit": 50, "weight": 2, "plateSprite": "drink_milkshake" },
+    { "id": "matcha_latte", "label": "Matcha Latte", "requires": ["matcha_latte"],
+      "baseScore": 80, "timeLimit": 55, "weight": 2, "plateSprite": "drink_matcha_latte" }
+  ]
+}

@@ -29,8 +29,8 @@
 - The test creates synthetic RGBA PNGs with noisy RGB values under alpha-zero pixels and exercises the grid packer, freeform packer, and spritesheet extractor.
 - The test also checks that the project skill text contains the alpha-first/fallback contract and no longer declares generated sheets chroma-green-only.
 
-- [ ] Write the failing test for alpha preservation and contract wording.
-- [ ] Run `python3 -m unittest test/skill_transparency_contract_test.py -v` and confirm it fails because current scripts convert transparent inputs to RGB and the current skill contract is chroma-green-only.
+- [x] Write the failing test for alpha preservation and contract wording.
+- [x] Run `python3 -m unittest test/skill_transparency_contract_test.py -v` and confirm it fails because current scripts convert transparent inputs to RGB and the current skill contract is chroma-green-only.
 
 ### Task 2: Make spritesheet tools alpha-first
 
@@ -45,9 +45,9 @@
 - `clear_background.py INPUT OUTPUT [--key R,G,B] [--tol N]` preserves real alpha and border-clears an opaque fallback to transparent RGBA.
 - The existing command-line flags remain compatible.
 
-- [ ] Implement the smallest alpha-preserving loader/key fallback needed by the failing test.
-- [ ] Run the regression test and the three affected scripts on synthetic alpha, green, and magenta fixtures.
-- [ ] Update the docs and usage strings for the new mode selection.
+- [x] Implement the smallest alpha-preserving loader/key fallback needed by the failing test.
+- [x] Run the regression test and the three affected scripts on synthetic alpha, green, and magenta fixtures.
+- [x] Update the docs and usage strings for the new mode selection.
 
 ### Task 3: Update project skill contracts and references
 
@@ -66,16 +66,15 @@
 - Every relevant workflow has an explicit opaque fallback: flat #00FF00 or #FF00FF, then the Python cleanup command, then verification on a contrasting background.
 - Alpha-native inputs select direct-alpha extraction; opaque inputs select keying.
 
-- [ ] Patch one skill/reference family at a time, preserving unrelated guidance.
-- [ ] Run the regression test after each family and grep for stale chroma-green-only rules.
+- [x] Patch one skill/reference family at a time, preserving unrelated guidance.
+- [x] Run the regression test after each family and grep for stale chroma-green-only rules.
 
 ### Task 4: Final verification
 
 **Files:**
 - Test: `test/skill_transparency_contract_test.py`
 
-- [ ] Run the targeted regression test.
-- [ ] Run Python syntax compilation for all modified scripts.
-- [ ] Run the relevant existing asset/script tests or smoke commands available in the repository.
-- [ ] Inspect `git diff --check` and `git status --short` to confirm only scoped files changed.
-
+- [x] Run the targeted regression test.
+- [x] Run Python syntax compilation for all modified scripts.
+- [x] Run the relevant existing asset/script tests or smoke commands available in the repository.
+- [x] Inspect `git diff --check` and `git status --short` to confirm only scoped files changed.

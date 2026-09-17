@@ -9,8 +9,9 @@ description: >
   spritesheet", "convert this pixel map", "build animations from this sheet",
   "make this image a game map", uploading character sheets or top-down RPG maps.
   Handles the messy reality of AI images: non-uniform frame grids, embedded
-  text labels, coordinate borders, watermarks, near-uniform backgrounds, and
-  chroma-green shadow placeholders that need converting to soft drop shadows.
+  text labels, coordinate borders, watermarks, alpha-zero or near-uniform
+  backgrounds, and chroma-green shadow placeholders that need converting to
+  soft drop shadows.
   Do NOT use for: hand-drawn pixel-perfect tilesets already on a strict grid
   (slice directly), or 3D assets.
 ---
@@ -20,11 +21,36 @@ description: >
 Turn AI-generated spritesheets and scene maps into engine-ready assets.
 Core truth: **AI images are never on a clean grid — inspect and segment, never assume.**
 
+## Background contract — alpha first
+
+When an AI image is requested with no background, require a PNG/RGBA result
+with `alpha == 0` in every empty pixel. Do not accept a painted checkerboard
+as transparency. Inspect the corners and gaps before any RGB sampling:
+
+- genuine alpha-zero border → preserve/use the alpha mask directly;
+- opaque fallback → use a flat chroma green `#00FF00` or magenta `#FF00FF`,
+  then clear it with the Python helper before segmentation;
+- never convert an RGBA source to RGB before this decision.
+
+For an opaque fallback, run:
+
+```bash
+python3 skills/pixel-spritesheet-gen/scripts/clear_background.py raw.png clean.png --key 0,255,0
+# or: --key 255,0,255 for magenta
+```
+
+`extract_spritesheet.py` also applies the same alpha-first/key-fallback
+decision automatically, so a clean intermediate is safe but not required.
+
 ## Bundled resources
 
-- `scripts/extract_spritesheet.py` — segment an AI spritesheet (bg keying, band
-  detection, connected components) and repack frames into a uniform transparent
-  sheet + JSON manifest. Tested; run it rather than rewriting the logic.
+- `scripts/extract_spritesheet.py` — segment an AI spritesheet (direct alpha
+  first; green/magenta/flat fallback keying otherwise), detect bands and
+  connected components, and repack frames into a uniform transparent sheet +
+  JSON manifest. Tested; run it rather than rewriting the logic.
+- `skills/pixel-spritesheet-gen/scripts/clear_background.py` — clear an
+  opaque green/magenta fallback to alpha-zero PNG, or preserve a genuine
+  alpha-native source, before handoffs between skills.
 - `scripts/crop_map.py` — strip black coordinate-label borders and corner
   watermarks from AI map images.
 - `scripts/make_tiled_json.py` — turn a full-scene PNG into a Tiled v1.10 JSON
@@ -43,9 +69,10 @@ Core truth: **AI images are never on a clean grid — inspect and segment, never
 ## Workflow
 
 ### 1. Inspect first (always)
-Open the image. Determine: sheet type (character sheet vs scene map), background
-color (sample corners), text artifacts (labels like IDLE/WALK/DOWN, coordinate
-numbers, watermarks), and rough layout (rows x column-groups x frames). Read
+Open the image. Determine: sheet type (character sheet vs scene map), whether
+the border is genuine alpha == 0 or an opaque fallback, text artifacts (labels
+like IDLE/WALK/DOWN, coordinate numbers, watermarks), and rough layout (rows x
+column-groups x frames). Read
 `references/ai-image-pitfalls.md` for the full checklist. For spritesheets,
 identify row semantics (usually directions: down/left/right/up) and column-group
 semantics (usually actions: idle/walk/run/talk) from the on-sheet labels.
@@ -58,7 +85,8 @@ python3 scripts/extract_spritesheet.py sheet.png \
 ```
 Verify: every cell reports the expected frame count (warnings mean detection
 issues — adjust --tol or --min-sprite-h); visually spot-check the output on a
-gray background. The manifest records cell size + group layout for the engine.
+gray background and confirm transparent pixels are alpha == 0. The manifest
+records cell size + group layout for the engine.
 
 ### 2b. Scene map -> clean map PNG
 ```bash
@@ -66,7 +94,20 @@ python3 scripts/crop_map.py raw_map.png map_zone.png [--crop-left N --crop-botto
 ```
 Record the output pixel size — every downstream coordinate depends on it.
 
-### 2c. Chroma-green shadow placeholder -> soft shadow
+### 2c. Opaque fallback -> real transparency
+If the input is opaque because the generator could not emit alpha, clear the
+flat chroma green or magenta background before extracting or inserting it:
+
+```bash
+python3 skills/pixel-spritesheet-gen/scripts/clear_background.py raw.png clean.png --key 0,255,0
+# or: --key 255,0,255 for magenta
+```
+
+Do not run the green-shadow converter on a whole-image green background; that
+script is only for a green shadow blob that is part of an otherwise valid
+image.
+
+### 2d. Chroma-green shadow placeholder -> soft shadow
 When a re-generated/updated sprite or map image encodes character/object
 shadows as a flat or gradiented chroma-green blob (any green variant — bright
 chroma key, dark olive, pale anti-aliased edges), convert it before anything

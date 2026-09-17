@@ -1,0 +1,57 @@
+{
+  "id": "1-5",
+  "name": "Dishes Kitchen",
+  "tileset": "kitchen",
+  "legend": {
+    "#": "wall",
+    ".": "floor_a",
+    "C": "counter",
+    "W": "serving_window",
+    "X": "trash_bin",
+    "R": "dish_crate_ramen",
+    "Y": "dish_crate_sushi",
+    "Q": "dish_crate_pizza",
+    "D": "dish_rack",
+    "1": "spawn",
+    "2": "spawn"
+  },
+  "map": [
+    "################",
+    "#R....C....Y..W#",
+    "#.....C..CC....#",
+    "#.D...C........#",
+    "#.....C..CC....#",
+    "#.1..........2.#",
+    "#.....C..CC....#",
+    "#.....C........#",
+    "#X....Q........#",
+    "################"
+  ],
+  "duration": 170,
+  "starThresholds": [
+    180,
+    340,
+    520
+  ],
+  "orderPool": [
+    "ramen",
+    "sushi",
+    "pizza"
+  ],
+  "orderInterval": {
+    "start": 11.0,
+    "end": 7.0
+  },
+  "hazards": {
+    "fire": {
+      "enabled": false,
+      "startTime": 0.0
+    }
+  },
+  "boss": {
+    "isBoss": false,
+    "rushTime": 150.0
+  },
+  "movers": [],
+  "decor": []
+}

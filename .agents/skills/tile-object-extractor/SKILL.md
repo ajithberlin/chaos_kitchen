@@ -3,7 +3,7 @@ name: tile-object-extractor
 description: >
   Full pipeline from AI-generated object/prop sheets to a playable Tiled
   tilemap on a modern 32x32 top-down grid: extract objects (buildings,
-  vending machines, traffic lights) from dark-background AI sheets into
+  vending machines, traffic lights) from alpha-zero or flat-key AI sheets into
   bottom-anchored 32px cells, generate seamless procedural base tiles with
   variations + transitions (asphalt/sidewalk/road/rails/grass/water/sand),
   pack a power-of-two Tiled-compatible tileset with gid map, validate & rank
@@ -37,15 +37,16 @@ fractional-scale. See `references/asset-best-practices.md`.
 
 ## Bundled resources
 
-- `scripts/extract_objects.py` — crop a region from an AI sheet, key out
-  the dark background (color-distance + largest connected component), and
+- `scripts/extract_objects.py` — crop a region from an AI sheet, use a
+  genuine alpha == 0 mask when available, or key an opaque green/magenta/dark
+  fallback (color-distance + largest connected component), then
   bottom-anchor the object into a cols x rows block of 32px transparent
   cells. NEAREST resize, binary alpha (crisp silhouettes). Tested.
 - `scripts/extract_from_alpha.py` — same output contract as
   `extract_objects.py` (NEAREST resize, binary alpha, bottom-anchor +
   h-center into cols x rows 32px cells) but for sheets that **already have
   a genuine transparent RGBA background** (no dark bg to key out — check:
-  gap/corner pixels have alpha==0, not an opaque dark color). Masks directly
+  gap/corner pixels have alpha == 0, not an opaque dark color). Masks directly
   off the alpha channel instead of color-distance keying. Optional
   `--degreen` strips a translucent green grid-line overlay some generators
   bake in along tile boundaries (only enable if you spot that artifact on a
@@ -78,11 +79,22 @@ fractional-scale. See `references/asset-best-practices.md`.
 ## Workflow
 
 ### 1. Extract objects from the AI sheet
-First check the background: sample a corner/gap pixel. **Opaque dark
-color** → use `extract_objects.py` (chroma-key). **Already alpha==0
+First inspect the PNG mode and a corner/gap pixel. **Already alpha == 0
 (genuine transparent PNG)** → use `extract_from_alpha.py` (direct alpha
-mask, no keying needed) instead — trying to chroma-key a real transparent
-bg wastes time and can key out translucent object edges.
+mask, no keying needed) or let `extract_objects.py` auto-select its direct
+alpha path. **Opaque input** → it must use one flat fallback key, preferably
+chroma green `#00FF00` or magenta `#FF00FF`; pass that sampled/explicit color
+to `extract_objects.py` with `--bg`. For a standalone cleanup before
+extraction, run:
+
+```bash
+python3 skills/pixel-spritesheet-gen/scripts/clear_background.py raw.png clean.png --key 0,255,0
+# or: --key 255,0,255 for magenta
+```
+
+Never convert an RGBA source to RGB before deciding which branch applies;
+chroma-keying a real transparent background can delete translucent object
+edges.
 
 Identify each object's pixel rect and how many cells it should occupy
 (w x h in 32px cells — a konbini is 2x3, a vending machine 1x2):

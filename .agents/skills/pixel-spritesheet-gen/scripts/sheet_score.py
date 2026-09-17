@@ -43,6 +43,16 @@ def sample_background(a: np.ndarray) -> tuple[np.ndarray, int]:
     return bg, int(np.abs(corners - bg).max())
 
 
+def has_alpha_background(rgba: np.ndarray) -> bool:
+    h, w = rgba.shape[:2]
+    s = max(1, min(20, h, w))
+    corners = np.concatenate([
+        rgba[:s, :s, 3].ravel(), rgba[:s, -s:, 3].ravel(),
+        rgba[-s:, :s, 3].ravel(), rgba[-s:, -s:, 3].ravel(),
+    ])
+    return bool((corners <= 10).mean() >= 0.75)
+
+
 def bands(proj: np.ndarray, min_gap: int = 8) -> list[tuple[int, int]]:
     idx = np.where(proj > 0)[0]
     if len(idx) == 0:
@@ -109,21 +119,28 @@ def motion_between(c1: np.ndarray, c2: np.ndarray) -> float:
 
 
 def score_sheet(path: str, args) -> dict:
-    a = np.asarray(Image.open(path).convert('RGB'))
+    rgba = np.asarray(Image.open(path).convert('RGBA'))
+    a = rgba[..., :3]
     H, W = a.shape[:2]
-    bg, spread = sample_background(a)
-    fg = np.abs(a.astype(int) - bg.astype(int)).sum(axis=2) > args.tol
+    alpha_mode = has_alpha_background(rgba)
+    if alpha_mode:
+        bg, spread = np.zeros(3, dtype=int), 0
+        fg = rgba[..., 3] > 10
+    else:
+        bg, spread = sample_background(a)
+        fg = np.abs(a.astype(int) - bg.astype(int)).sum(axis=2) > args.tol
     coverage = float(fg.mean())
     rows = detect_rows(fg)
 
     errors, warnings, penalties, hints = [], [], [], []
 
     # --- extraction-contract violations -> errors / warnings -------------
-    if spread > 30:
+    if not alpha_mode and spread > 30:
         errors.append(f'bg corner-spread {spread} > 30 (not a flat color)')
-        hints.append('render a perfectly flat solid chroma green #00FF00 '
-                     'background, one uniform color, no gradient, no lighting, '
-                     'no drop shadow')
+        hints.append('render a true transparent RGBA PNG with alpha==0 in every '
+                     'empty pixel; if alpha is unavailable, use a perfectly flat '
+                     'solid #00FF00 or #FF00FF fallback with no gradient, lighting, '
+                     'or drop shadow')
     if coverage > 0.90:
         errors.append(f'foreground coverage {coverage:.0%} > 90% (bg clause ignored)')
         hints.append('leave most of the canvas as empty background; do not fill '
@@ -220,6 +237,7 @@ def score_sheet(path: str, args) -> dict:
         'penalties': [{'points': p, 'reason': r} for p, r in penalties],
         'errors': errors, 'warnings': warnings,
         'metrics': {
+            'background_mode': 'alpha' if alpha_mode else 'key',
             'bg_rgb': bg.astype(int).tolist(), 'bg_spread': spread,
             'fg_coverage': round(coverage, 4),
             'rows_found': len(rows), 'frames_per_row': [len(r) for r in rows],

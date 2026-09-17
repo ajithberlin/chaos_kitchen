@@ -1,4 +1,4 @@
-import '../recipes.dart';
+import '../registry/recipe_def.dart';
 
 /// A live customer order (GDD 4.3).
 class Order {

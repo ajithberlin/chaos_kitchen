@@ -8,7 +8,7 @@ regenerations is not converging.
 
 ## Contents
 - The closed loop (best-candidate scoring + retry hints)
-- Lesson 1: Background removal — chrominance, not RGB
+- Lesson 1: Background mode — alpha first, keying second
 - Lesson 2: Segmentation — projection profile + optimal cut
 - Lesson 3: Alignment — alpha-weighted centroid, not bbox center
 - Lesson 4: Pixel-art post-processing — shared palette + grid snap
@@ -30,7 +30,19 @@ regenerations is not converging.
 `retry hint:` line to paste verbatim into the next prompt, and best-of-N
 selection when given several attempts.
 
-## Lesson 1: Background removal — chrominance, not RGB
+## Lesson 1: Background mode — alpha first, keying second
+
+If the generator can emit a PNG with genuine RGBA transparency, use the
+alpha channel as the authoritative foreground mask. Empty pixels must have
+alpha == 0; RGB values stored underneath those pixels are irrelevant and must
+not be used for segmentation. This avoids checkerboard/noisy hidden RGB
+values becoming a false background.
+
+When alpha output is unavailable, request one flat opaque fallback — chroma
+green #00FF00 or magenta #FF00FF — and run `clear_background.py` or the
+appropriate packer key path. Key only opaque inputs, and prefer a
+border-connected mask so a matching color enclosed inside the subject is not
+deleted.
 
 Naive RGB thresholding leaves residue and halos (measured: 2,739px key
 residue + 8,164px halo vs 2px residue with chrominance matting).
@@ -49,9 +61,10 @@ residue + 8,164px halo vs 2px residue with chrominance matting).
 - Add a **self-diagnostic fallback**: if opacity or key-residue metrics
   spike, re-matte with a pure reference key automatically.
 
-`chroma_key_pack.py` today: corner-sampled RGB L1 key + edge-only despill.
-Upgrade to chrominance matting when sheets arrive JPEG-compressed or the
-report shows residue/halo the RGB key cannot handle.
+`chroma_key_pack.py` preserves alpha-native sources and uses the existing
+corner-sampled RGB L1 key + edge-only despill only for opaque fallbacks.
+Upgrade to chrominance matting when keyed sheets arrive JPEG-compressed or
+the report shows residue/halo the RGB key cannot handle.
 
 ## Lesson 2: Segmentation — projection profile + optimal cut
 
@@ -134,7 +147,7 @@ target ≥ 85, accept 70-84 only with warnings you understand.
 | Lesson | Enforced by |
 |--------|-------------|
 | Best-candidate scoring, retry hints | `scripts/sheet_score.py` (+ SKILL.md workflow step 3) |
-| Chrominance matting, despill, flood fill | `scripts/chroma_key_pack.py` (RGB key + edge despill today; upgrade path above) |
+| Alpha preservation + fallback keying | `scripts/chroma_key_pack.py`, `scripts/freeform_pack.py`, `scripts/clear_background.py` |
 | Projection + DP segmentation | generous-gap prompts prevent fusion; DP split is the manual-fix fallback |
 | Centroid alignment | `chroma_key_pack.py` bottom-center paste (vertical); centroid = horizontal fix |
 | Shared-palette quantization | post-pack polish step when the target is true pixel art |

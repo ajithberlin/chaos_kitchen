@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Remove the chroma-green background from AI-generated spritesheet(s),
+"""Pack AI-generated spritesheet(s) into a uniform transparent atlas.
+
+Prefer a genuine RGBA source with alpha==0 outside the sprites. If the input
+is opaque, remove its flat green, magenta, or other border-key background,
+
 detect every frame row-by-row, normalize each frame into a uniform cell
 (bottom-center pivot, feet aligned), and pack ALL frames into ONE
 transparent PNG atlas + ONE JSON descriptor.
@@ -31,8 +35,10 @@ Usage:
         --actions "walk_down,walk_left;walk_down,walk_left" \
         --out-image atlas.png --out-json atlas.json
 
-Key color: sampled from the sheet corners by default (robust when the
-generator's green is not exactly #00FF00). Override with --key R,G,B.
+Background mode: alpha-native sources use their alpha channel directly.
+Opaque sources use a key sampled from the sheet corners by default (robust
+when the generator's green is not exactly #00FF00) or supplied with --key
+R,G,B. Flat #00FF00 green and #FF00FF magenta are supported fallbacks.
 
 JSON shape:
 {
@@ -56,11 +62,38 @@ from scipy import ndimage
 
 def sample_key(a: np.ndarray) -> np.ndarray:
     h, w = a.shape[:2]
+    s = max(1, min(20, h, w))
     corners = np.concatenate([
-        a[:20, :20].reshape(-1, 3), a[:20, -20:].reshape(-1, 3),
-        a[-20:, :20].reshape(-1, 3), a[-20:, -20:].reshape(-1, 3),
+        a[:s, :s].reshape(-1, 3), a[:s, -s:].reshape(-1, 3),
+        a[-s:, :s].reshape(-1, 3), a[-s:, -s:].reshape(-1, 3),
     ])
     return np.median(corners, axis=0)
+
+
+def has_alpha_background(rgba: np.ndarray) -> bool:
+    """Return True only when the image border is genuinely transparent."""
+    h, w = rgba.shape[:2]
+    s = max(1, min(20, h, w))
+    corners = np.concatenate([
+        rgba[:s, :s, 3].ravel(), rgba[:s, -s:, 3].ravel(),
+        rgba[-s:, :s, 3].ravel(), rgba[-s:, -s:, 3].ravel(),
+    ])
+    return bool((corners <= 10).mean() >= 0.75)
+
+
+def load_sheet(path: str, requested_key, tol: int):
+    """Load one sheet, preserving alpha and selecting the safe bg strategy."""
+    source = np.asarray(Image.open(path).convert('RGBA'))
+    if has_alpha_background(source):
+        rgba = source.copy()
+        rgba[rgba[..., 3] <= 10] = (0, 0, 0, 0)
+        return rgba, rgba[..., 3] > 10, 'alpha', None
+
+    rgb = source[..., :3]
+    key = (np.array([int(x) for x in requested_key.split(',')])
+           if requested_key else sample_key(rgb))
+    rgba = keyout(rgb, key, tol)
+    return rgba, rgba[..., 3] > 0, 'key', key
 
 
 def keyout(a: np.ndarray, key: np.ndarray, tol: int) -> np.ndarray:
@@ -144,14 +177,11 @@ def main() -> int:
               f'{len(args.sheets)} sheet(s) given. Use ";" between sheets.')
         return 1
 
-    # 1) keyout + frame detection per sheet
+    # 1) preserve alpha when available; key only opaque fallback sheets
     all_rows, all_names, keyed = [], [], []
     for path, names in zip(args.sheets, sheet_actions):
-        a = np.asarray(Image.open(path).convert('RGB'))
-        key = (np.array([int(x) for x in args.key.split(',')])
-               if args.key else sample_key(a))
-        rgba = keyout(a, key, args.tol)
-        rows = detect_rows(rgba[..., 3] > 0)
+        rgba, foreground, mode, key = load_sheet(path, args.key, args.tol)
+        rows = detect_rows(foreground)
         if len(rows) != len(names):
             print(f'ERROR: {path}: detected {len(rows)} row(s) but '
                   f'{len(names)} action name(s) given: {names}')
@@ -163,7 +193,9 @@ def main() -> int:
         keyed.append(rgba)
         all_rows.extend(rows)
         all_names.extend(names)
-        print(f'{path}: key={key.astype(int).tolist()} tol={args.tol} '
+        bg_note = ('alpha==0' if mode == 'alpha'
+                   else f'key={key.astype(int).tolist()}')
+        print(f'{path}: mode={mode} {bg_note} tol={args.tol} '
               f'rows={len(rows)} frames/row={counts}')
 
     # 2) uniform cell size across EVERYTHING (Core Basics #1)

@@ -1,0 +1,60 @@
+{
+  "id": "1-3",
+  "name": "Hot Kitchen",
+  "tileset": "kitchen",
+  "legend": {
+    "#": "wall",
+    ".": "floor_a",
+    "C": "counter",
+    "B": "cutting_board",
+    "S": "stove",
+    "K": "sink",
+    "T": "crate_tomato",
+    "P": "crate_patty",
+    "U": "crate_bun",
+    "L": "plate_stack",
+    "W": "serving_window",
+    "X": "trash_bin",
+    "1": "spawn",
+    "2": "spawn"
+  },
+  "map": [
+    "################",
+    "#.T..C.....L.W.#",
+    "#....C..........",
+    "#.B..C..SS...K.#",
+    "#....C..........",
+    "#.1.C......C.2.#",
+    "#....C......C..#",
+    "#.P..C..CC..X..#",
+    "#.U.....CC...B.#",
+    "################"
+  ],
+  "duration": 180,
+  "starThresholds": [
+    200,
+    380,
+    560
+  ],
+  "orderPool": [
+    "salad",
+    "burger",
+    "deluxe"
+  ],
+  "orderInterval": {
+    "start": 12.0,
+    "end": 7.0
+  },
+  "hazards": {
+    "fire": {
+      "enabled": true,
+      "startTime": 60.0
+    }
+  },
+  "boss": {
+    "isBoss": false,
+    "rushTime": 150.0
+  },
+  "movers": [],
+  "decor": []
+}

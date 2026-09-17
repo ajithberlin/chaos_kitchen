@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Regression tests for the project image-skill transparency contract."""
 from pathlib import Path
+import json
 import subprocess
 import sys
 import tempfile
@@ -35,7 +36,7 @@ def make_sheet(path: Path, *, background: str = "transparent") -> None:
     for x1, x2, color in ((20, 55, [235, 190, 60]), (100, 135, [75, 150, 235])):
         rgba[20:60, x1:x2, :3] = color
         rgba[20:60, x1:x2, 3] = 255
-    Image.fromarray(rgba, "RGBA").save(path)
+    Image.fromarray(rgba).save(path)
 
 
 def run_script(script: Path, *args: str) -> subprocess.CompletedProcess[str]:
@@ -58,9 +59,11 @@ class TransparencyContractTests(unittest.TestCase):
                 SPRITE_TOOLS / "chroma_key_pack.py",
                 str(source), "--actions", "walk",
                 "--out-image", str(output), "--out-json", str(meta),
+                "--padding", "2",
             )
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             out = np.asarray(Image.open(output).convert("RGBA"))
+            self.assertEqual(len(json.loads(meta.read_text())["actions"]["walk"]["frames"]), 2)
             self.assertTrue(np.all(out[..., 3][0, :] == 0))
 
     def test_freeform_packer_uses_alpha_zero_background(self):
@@ -72,10 +75,12 @@ class TransparencyContractTests(unittest.TestCase):
                 SPRITE_TOOLS / "freeform_pack.py",
                 str(source), "--actions", "auto",
                 "--out-image", str(output), "--out-json", str(meta),
+                "--padding", "2",
             )
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertEqual(len(json.loads(meta.read_text())["actions"]["frames"]["frames"]), 2)
             out = np.asarray(Image.open(output).convert("RGBA"))
-            self.assertTrue(np.any(out[..., 3] == 0))
+            self.assertTrue(np.all(out[..., 3][0, :] == 0))
 
     def test_spritesheet_extractor_uses_alpha_zero_background(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -89,6 +94,7 @@ class TransparencyContractTests(unittest.TestCase):
                 "--frames-per-group", "2", "--min-sprite-h", "10",
             )
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertEqual(json.loads(meta.read_text())["frameCount"], 2)
             out = np.asarray(Image.open(output).convert("RGBA"))
             self.assertTrue(np.any(out[..., 3] == 0))
 
@@ -103,17 +109,55 @@ class TransparencyContractTests(unittest.TestCase):
                     SPRITE_TOOLS / "chroma_key_pack.py",
                     str(source), "--actions", "walk",
                     "--out-image", str(output), "--out-json", str(meta),
+                    "--padding", "2",
                 )
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 out = np.asarray(Image.open(output).convert("RGBA"))
                 self.assertTrue(np.all(out[..., 3][0, :] == 0), color)
 
+    def test_clear_background_script_clears_magenta_fallback(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            source, output = tmp / "magenta.png", tmp / "cleared.png"
+            make_sheet(source, background="magenta")
+            result = run_script(
+                SPRITE_TOOLS / "clear_background.py",
+                str(source), str(output), "--key", "255,0,255",
+            )
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            out = np.asarray(Image.open(output).convert("RGBA"))
+            self.assertEqual(int(out[0, 0, 3]), 0)
+            self.assertEqual(int(out[30, 30, 3]), 255)
+
+    def test_object_extractor_prefers_alpha_over_rgb_keying(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            source, output_dir = tmp / "source.png", tmp / "objects"
+            rgba = np.zeros((96, 96, 4), dtype=np.uint8)
+            rgba[..., :3] = [235, 190, 60]
+            rgba[20:70, 20:70, 3] = 255
+            Image.fromarray(rgba).save(source)
+            result = run_script(
+                ROOT / ".agents/skills/tile-object-extractor/scripts/extract_objects.py",
+                str(source), "--out-dir", str(output_dir),
+                "--spec", "prop,10,10,80,80,2,2",
+            )
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            out = np.asarray(Image.open(output_dir / "prop.png").convert("RGBA"))
+            self.assertGreater(int(np.count_nonzero(out[..., 3])), 0)
+
     def test_skill_text_is_alpha_first(self):
         skill = (ROOT / ".agents/skills/pixel-spritesheet-gen/SKILL.md").read_text()
         playbook = (ROOT / ".agents/skills/pixel-spritesheet-gen/references/prompt-playbook.md").read_text()
+        asset_prep = (ROOT / ".agents/skills/pixel-game-asset-prep/SKILL.md").read_text()
+        object_extractor = (ROOT / ".agents/skills/tile-object-extractor/SKILL.md").read_text()
+        tileset_extender = (ROOT / ".agents/skills/tileset-asset-extender/SKILL.md").read_text()
         self.assertIn("alpha == 0", skill)
         self.assertIn("#FF00FF", skill)
         self.assertIn("transparent RGBA", playbook)
+        self.assertIn("alpha == 0", asset_prep)
+        self.assertIn("alpha == 0", object_extractor)
+        self.assertIn("alpha == 0", tileset_extender)
         self.assertNotIn("Background is ALWAYS chroma green for sheets YOU generate", skill)
         self.assertNotIn("ALWAYS chroma green — never dark, never white", playbook)
 

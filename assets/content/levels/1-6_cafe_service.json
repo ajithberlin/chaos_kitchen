@@ -1,0 +1,97 @@
+{
+  "id": "1-6",
+  "name": "Café Service",
+  "tileset": "cafe",
+  "legend": {
+    "#": "wall",
+    ".": "floor_a",
+    "C": "counter",
+    "B": "cutting_board",
+    "S": "stove",
+    "K": "sink",
+    "T": "crate_tomato",
+    "P": "crate_patty",
+    "U": "crate_bun",
+    "L": "plate_stack",
+    "W": "serving_window",
+    "X": "trash_bin",
+    "R": "dish_crate_ramen",
+    "Y": "dish_crate_sushi",
+    "Q": "dish_crate_pizza",
+    "D": "dish_rack",
+    "p": "plating_counter",
+    "c": "serving_cloche",
+    "a": "sauce_tray",
+    "E": "coffee_machine",
+    "F": "latte_station",
+    "M": "milkshake_blender",
+    "H": "matcha_station",
+    "G": "register",
+    "N": "menu_board",
+    "V": "pastry_case",
+    "J": "shelf",
+    "O": "table",
+    "h": "chair",
+    "b": "booth",
+    "q": "plant",
+    "l": "pendant_lamp",
+    "r": "fridge",
+    "o": "oven",
+    "i": "ice_bin",
+    "t": "staff_door",
+    "A": "cafe_door",
+    "d": "window",
+    "g": "coffee_bags",
+    "1": "spawn",
+    "2": "spawn"
+  },
+  "map": [
+    "########################",
+    "#...N..J...V...J...W...#",
+    "#..GCCCCCCCCCCCCCCCC...#",
+    "#..E.F.M.H..B..K.SL....#",
+    "#......................#",
+    "#..T..P..U..D..R.Yc..a..#",
+    "#....C...C...C...p.....#",
+    "#...1.........2........#",
+    "#..O..h.....O..h..O....#",
+    "#..h........h....h.....#",
+    "#..O..h.....b....q.....#",
+    "#......J....g.....J....#",
+    "#..r...o...i...l...d...#",
+    "#..t.......A...........#",
+    "#..Q...........X.......#",
+    "########################"
+  ],
+  "duration": 170,
+  "starThresholds": [
+    180,
+    340,
+    520
+  ],
+  "orderPool": [
+    "coffee",
+    "latte",
+    "milkshake",
+    "matcha_latte",
+    "ramen",
+    "sushi",
+    "pizza"
+  ],
+  "orderInterval": {
+    "start": 11.0,
+    "end": 7.0
+  },
+  "hazards": {
+    "fire": {
+      "enabled": false,
+      "startTime": 0.0
+    }
+  },
+  "boss": {
+    "isBoss": false,
+    "rushTime": 150.0
+  },
+  "movers": [],
+  "decor": []
+}

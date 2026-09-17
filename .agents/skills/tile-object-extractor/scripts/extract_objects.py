@@ -2,10 +2,12 @@
 """Extract game objects from an AI sprite/object sheet into bottom-anchored 32px cells.
 
 Objects are specified as regions (pixel rects) + how many tile cells they occupy.
-The dark/near-uniform background is keyed out by color distance to a sampled (or
-given) background color; the largest connected component is kept as the object;
-the result is centered horizontally and BOTTOM-ANCHORED in a cols x rows block of
---cell-sized transparent cells, saved as a single PNG.
+If the source has a genuine alpha-zero border, its alpha channel is used as the
+mask. Otherwise the opaque green, magenta, dark, or other near-uniform fallback
+background is keyed out by color distance to a sampled (or given) color. The
+largest connected component is kept as the object; the result is centered
+horizontally and BOTTOM-ANCHORED in a cols x rows block of --cell-sized
+transparent cells, saved as a single PNG.
 
 Grid standard: cells are 32x32 (modern top-down base grid). Objects lock to
 multiples of the grid: props 1x1/1x2, shop fronts 2x3, large set pieces up to
@@ -36,6 +38,17 @@ def keyout_mask(region, bg, tol):
     return dist > tol
 
 
+def has_alpha_background(rgba):
+    """Return True only when the image border is genuinely transparent."""
+    h, w = rgba.shape[:2]
+    s = max(1, min(20, h, w))
+    corners = np.concatenate([
+        rgba[:s, :s, 3].ravel(), rgba[:s, -s:, 3].ravel(),
+        rgba[-s:, :s, 3].ravel(), rgba[-s:, -s:, 3].ravel(),
+    ])
+    return bool((corners <= 10).mean() >= 0.75)
+
+
 def largest_component(mask):
     lab, n = ndimage.label(mask)
     if n == 0:
@@ -44,14 +57,17 @@ def largest_component(mask):
     return lab == (1 + int(np.argmax(sizes)))
 
 
-def extract(img, spec, bg, tol, cell, pad, allow_upscale=0):
+def extract(img_rgba, spec, bg, tol, cell, pad, allow_upscale=0,
+            alpha_mode=False):
     name, x1, y1, x2, y2, cols, rows = spec
-    region = np.array(img.crop((x1, y1, x2, y2)).convert("RGB"))
-    mask = largest_component(keyout_mask(region, bg, tol))
+    region = np.array(img_rgba.crop((x1, y1, x2, y2)))
+    rgb = region[..., :3]
+    mask = largest_component(region[..., 3] > 10) if alpha_mode else \
+           largest_component(keyout_mask(rgb, bg, tol))
     if not mask.any():
-        return None, "empty mask (bg tol too high?)"
+        return None, "empty mask (alpha or bg tolerance removed everything?)"
     ys, xs = np.where(mask)
-    obj = region[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+    obj = rgb[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
     amask = mask[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
     oh, ow = obj.shape[:2]
     bw, bh = cols * cell, rows * cell
@@ -94,19 +110,27 @@ def main():
 
     import os
     os.makedirs(a.out_dir, exist_ok=True)
-    img = Image.open(a.sheet).convert("RGB")
-    if a.bg:
+    img = Image.open(a.sheet).convert("RGBA")
+    source = np.array(img)
+    alpha_mode = has_alpha_background(source)
+    if a.bg and not alpha_mode:
         bg = tuple(int(v) for v in a.bg.split(","))
-    else:
-        px = np.array(img)
+    elif not alpha_mode:
+        px = source[..., :3]
         corners = np.concatenate([px[0, :20], px[-1, :20], px[:20, 0], px[:20, -1]])
         bg = tuple(int(v) for v in np.median(corners, axis=0))
-    print(f"sheet {img.size}, bg={bg}, tol={a.tol}, cell={a.cell}")
+    else:
+        bg = None
+    bg_note = "alpha==0 (direct mask)" if alpha_mode else f"bg={bg}"
+    if a.bg and alpha_mode:
+        print("[info] --bg ignored because the source has a genuine alpha-zero border")
+    print(f"sheet {img.size}, {bg_note}, tol={a.tol}, cell={a.cell}")
 
     for s in a.spec:
         parts = s.split(",")
         spec = (parts[0],) + tuple(int(v) for v in parts[1:])
-        canvas, info = extract(img, spec, bg, a.tol, a.cell, a.pad, a.allow_upscale)
+        canvas, info = extract(img, spec, bg, a.tol, a.cell, a.pad,
+                               a.allow_upscale, alpha_mode)
         if canvas is None:
             print(f"  WARN {spec[0]}: {info}")
             continue

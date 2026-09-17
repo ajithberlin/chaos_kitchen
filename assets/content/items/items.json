@@ -1,0 +1,22 @@
+{
+  "items": [
+    { "id": "tomato_raw", "sprite": "tomato_raw", "platable": false },
+    { "id": "tomato_chopped", "sprite": "tomato_chopped", "platable": true },
+    { "id": "patty_raw", "sprite": "patty_raw", "platable": false,
+      "cook": { "stages": [
+        { "at": 8.0,  "becomes": "patty_cooked", "sfx": "cook_done.mp3" },
+        { "at": 14.0, "becomes": "patty_cooked", "warn": true },
+        { "at": 18.0, "becomes": "patty_burnt", "sfx": "cook_burnt.mp3",
+          "message": "Burnt!" } ] } },
+    { "id": "patty_cooked", "sprite": "patty_cooked", "platable": true },
+    { "id": "patty_burnt", "sprite": "patty_burnt", "platable": false },
+    { "id": "bun", "sprite": "bun", "platable": true },
+    { "id": "ramen", "sprite": "dish_ramen", "platable": true },
+    { "id": "sushi", "sprite": "dish_sushi", "platable": true },
+    { "id": "pizza", "sprite": "dish_pizza", "platable": true },
+    { "id": "coffee", "sprite": "drink_coffee", "platable": true },
+    { "id": "latte", "sprite": "drink_latte", "platable": true },
+    { "id": "milkshake", "sprite": "drink_milkshake", "platable": true },
+    { "id": "matcha_latte", "sprite": "drink_matcha_latte", "platable": true }
+  ]
+}

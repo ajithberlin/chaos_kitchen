@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "sheets": [
+    {
+      "name": "kitchen_tiles",
+      "role": "tiles",
+      "theme": "kitchen",
+      "image": "assets/images/tiles/kitchen_dishes_tiles.png",
+      "index": "assets/images/tiles/kitchen_dishes_tiles.json"
+    },
+    {
+      "name": "cafe_tiles",
+      "role": "tiles",
+      "theme": "cafe",
+      "image": "assets/images/tiles/cafe_dishes_tiles.png",
+      "index": "assets/images/tiles/cafe_dishes_tiles.json"
+    },
+    {
+      "name": "items",
+      "role": "items",
+      "image": "assets/images/items/dishes_items.png",
+      "index": "assets/images/items/dishes_items.json"
+    },
+    {
+      "name": "cafe_items",
+      "role": "items",
+      "image": "assets/images/items/cafe_drinks.png",
+      "index": "assets/images/items/cafe_drinks.json"
+    },
+    {
+      "name": "ui_icons",
+      "role": "ui",
+      "image": "assets/images/ui/icons.png",
+      "index": "assets/images/ui/icons.json"
+    }
+  ],
+  "characters": [
+    { "id": "cat", "image": "assets/images/characters/cat.png", "index": "assets/images/characters/cat.json" },
+    { "id": "dog", "image": "assets/images/characters/dog.png", "index": "assets/images/characters/dog.json" },
+    { "id": "raccoon", "image": "assets/images/characters/raccoon.png", "index": "assets/images/characters/raccoon.json" },
+    { "id": "chicken", "image": "assets/images/characters/chicken.png", "index": "assets/images/characters/chicken.json" }
+  ],
+  "effects": [
+    { "id": "knife_cutting", "image": "assets/images/effects/knife_cutting.png", "index": "assets/images/effects/knife_cutting.json" },
+    { "id": "wash_bubbles", "image": "assets/images/effects/wash_bubbles.png", "index": "assets/images/effects/wash_bubbles.json" },
+    { "id": "sprint_wind", "image": "assets/images/effects/sprint_wind.png", "index": "assets/images/effects/sprint_wind.json" },
+    { "id": "dirt_sprint", "image": "assets/images/effects/dirt_sprint.png", "index": "assets/images/effects/dirt_sprint.json" }
+  ],
+  "tileFiles": [
+    "assets/content/tiles/kitchen.tiles.json",
+    "assets/content/tiles/cafe.tiles.json"
+  ],
+  "itemFiles": [
+    "assets/content/items/items.json"
+  ],
+  "recipeFiles": [
+    "assets/content/recipes/recipes.json"
+  ],
+  "levelFiles": [
+    "assets/content/levels/1-1_first_shift.json",
+    "assets/content/levels/1-2_lunch_rush.json",
+    "assets/content/levels/1-3_hot_kitchen.json",
+    "assets/content/levels/1-4_double_shift.json",
+    "assets/content/levels/1-5_dishes_kitchen.json",
+    "assets/content/levels/1-6_cafe_service.json",
+    "assets/content/levels/1-boss_dinner_inferno.json"
+  ]
+}

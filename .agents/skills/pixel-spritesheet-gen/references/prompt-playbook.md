@@ -1,9 +1,11 @@
 # Prompt Playbook — Extraction-Friendly Spritesheets
 
-Every template below encodes the non-negotiables: flat chroma-green bg
-(ALWAYS chroma green — never dark, never white), strict grid with gaps, no
-text/borders, uniform character size, feet pinned to cell bottoms. Replace
-only the [CHARACTER] and layout slots.
+Every template below encodes the non-negotiables: genuine transparent RGBA
+background with alpha == 0 in empty pixels when the generator supports it;
+otherwise a flat chroma green or magenta fallback that the Python cleaner
+will remove. All variants use strict grid gaps, no text/borders, uniform
+character size, and feet pinned to cell bottoms. Replace only [CHARACTER]
+and layout slots.
 
 ## Contents
 - Universal clauses
@@ -18,19 +20,28 @@ only the [CHARACTER] and layout slots.
 ## Universal clauses (append to every prompt)
 
 ```
-flat solid chroma green background (#00FF00), single uniform background
-color, no gradient, no drop shadow, strict uniform grid layout, evenly
-spaced frames with generous gaps, identical character size in every frame,
-full body visible, feet at the bottom of each cell, true pixel art, limited
-color palette (16-32 colors), crisp 1-pixel outline, hard pixel edges, no
-anti-aliasing, no shading gradients, no text, no labels, no captions, no
-watermark, no signature, no border, no frame lines, no grid lines drawn
+transparent background, PNG/RGBA output, alpha == 0 in every empty pixel, no
+checkerboard, no painted transparency pattern, strict uniform grid layout,
+evenly spaced frames with generous gaps, identical character size in every
+frame, full body visible, feet at the bottom of each cell, true pixel art,
+limited color palette (16-32 colors), crisp 1-pixel outline, hard pixel
+edges, no anti-aliasing, no shading gradients, no text, no labels, no
+captions, no watermark, no signature, no border, no frame lines, no grid
+lines drawn
 ```
 
-Note: a green character (green cloak, slime, etc.) still works — the pack
-script keys on the corner-sampled background with edge-only despill, which
-protects green clothing; just keep the character's green clearly darker or
-lighter than pure #00FF00.
+If the selected image tool cannot emit alpha, replace the first three clauses
+with exactly one flat opaque fallback:
+
+```
+flat solid chroma green #00FF00 OR flat solid magenta #FF00FF, one uniform
+background color, no gradient, no lighting, no drop shadow
+```
+
+Then run `python3 scripts/clear_background.py raw.png clean.png --key
+0,255,0` (or `--key 255,0,255`) before scoring or packing. A green character
+still works with the keyer when its green is clearly different from the flat
+fallback; alpha-native output avoids that color collision entirely.
 
 ## 4-direction walk sheet (top-down RPG)
 
@@ -101,11 +112,11 @@ on-model across frames.
 - **Midjourney**: add `--no text, labels, watermark, border, gradient
   background` and `--style raw`. Aspect: `--ar 4:3` for 4x3 grids, `--ar 1:1`
   for square grids. Avoid `--stylize` above 250 (drifts off-grid).
-- **DALL-E 3**: it loves adding captions — repeat "no text anywhere in the
-  image" at the END of the prompt. It may also soften the green; the pack
-  script corner-samples the actual green, so a near-chroma green is fine as
-  long as sheet_report.py shows corner-spread < 30. Ask for exactly
-  1024x1024 or 1792x1024.
+- **DALL-E 3**: request transparent PNG/RGBA with alpha == 0 empty pixels when
+  the tool exposes that output option. It loves adding captions — repeat
+  "no text anywhere in the image" at the END of the prompt. If alpha output
+  is unavailable, use flat #00FF00 or #FF00FF and run the cleaner; ask for
+  exactly 1024x1024 or 1792x1024.
 - **Stable Diffusion**: put the universal clauses in the prompt AND
   "text, watermark, logo, border, jpeg artifacts, gradient background,
   drop shadow" in the negative prompt. Use a pixel-art LoRA if available;
@@ -119,17 +130,18 @@ on-model across frames.
 - "dynamic lighting" / "dramatic shadow" — gradient bg, cast shadows that
   merge with frames
 - "various poses" — non-uniform frame sizes
-- "white background" or "dark background" — the standard is ALWAYS flat
-  chroma green (#00FF00); white keys out near-white character parts, dark
-  keys out dark outlines, and both break the pack script's expectations
+- arbitrary textured, gradient, or shadowed backgrounds — they do not key
+  cleanly. Use true alpha == 0, or the explicit flat #00FF00/#FF00FF fallback
 - any language text request ("with hiragana labels") — obviously
 - "detailed shading" / "smooth gradients" / "painterly" — soft edges and
   thousands of colors; keys badly and isn't pixel art
 
 ## Repair prompts (first try failed)
 
-- bg not uniform → "regenerate with a perfectly flat solid chroma green
-  #00FF00 background, no lighting effects"
+- missing alpha or bg not uniform → "regenerate with a true transparent
+  RGBA PNG, alpha == 0 in every empty pixel, no checkerboard"; if the tool
+  cannot emit alpha, use a perfectly flat #00FF00 or #FF00FF background with
+  no lighting effects, then run clear_background.py
 - frames touching → "increase the spacing between frames, each frame fully
   separated by empty background"
 - size drift → "every frame exactly the same character height, aligned to a

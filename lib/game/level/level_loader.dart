@@ -1,5 +1,6 @@
+import '../registry/content_database.dart';
+import '../level/level_def.dart';
 import 'grid.dart';
-import 'level_def.dart';
 import '../components/station.dart';
 
 /// Result of loading a level: grid + stations + spawn tiles.
@@ -9,12 +10,19 @@ class LoadedLevel {
     required this.stations,
     required this.p1Spawn,
     required this.p2Spawn,
+    this.movers = const [],
+    this.decor = const [],
   });
 
   final Grid grid;
   final List<Station> stations;
   final List<int> p1Spawn; // [x, y]
   final List<int> p2Spawn;
+
+  /// Dynamic obstacles and decoration parsed from the level file.
+  /// Consumed by the game in Phase B.
+  final List<MoverDef> movers;
+  final List<DecorDef> decor;
 
   Station? stationAt(int x, int y) {
     for (final s in stations) {
@@ -24,109 +32,49 @@ class LoadedLevel {
   }
 }
 
-/// Parses the ASCII maps from [LevelDef] into a [Grid] + [Station] list.
+/// Parses the ASCII map + legend of a [LevelDef] into a [Grid] + [Station]
+/// list. Tile semantics come entirely from the [TileRegistry].
 class LevelLoader {
-  static const Map<String, TileType> _chars = {
-    '#': TileType.wall,
-    '.': TileType.floorA,
-    ',': TileType.floorB,
-    'C': TileType.counter,
-    'B': TileType.cuttingBoard,
-    'S': TileType.stove,
-    'K': TileType.sink,
-    'T': TileType.crateTomato,
-    'P': TileType.cratePatty,
-    'U': TileType.crateBun,
-    'L': TileType.plateStack,
-    'W': TileType.servingWindow,
-    'X': TileType.trashBin,
-    'R': TileType.dishCrateRamen,
-    'Y': TileType.dishCrateSushi,
-    'Q': TileType.dishCratePizza,
-    'D': TileType.dishRack,
-    'p': TileType.platingCounter,
-    'c': TileType.servingCloche,
-    'a': TileType.sauceTray,
-    'E': TileType.coffeeMachine,
-    'F': TileType.latteStation,
-    'M': TileType.milkshakeBlender,
-    'H': TileType.matchaStation,
-    'G': TileType.register,
-    'N': TileType.menuBoard,
-    'V': TileType.pastryCase,
-    'J': TileType.shelf,
-    'O': TileType.table,
-    'h': TileType.chair,
-    'b': TileType.booth,
-    'q': TileType.plant,
-    'l': TileType.pendantLamp,
-    'r': TileType.fridge,
-    'o': TileType.oven,
-    'i': TileType.iceBin,
-    't': TileType.staffDoor,
-    'A': TileType.cafeDoor,
-    'd': TileType.window,
-    'g': TileType.coffeeBags,
-  };
-
-  static LoadedLevel load(LevelDef def) {
+  static LoadedLevel load(LevelDef def, {ContentDatabase? content}) {
+    final db = content ?? ContentDatabase.instance;
+    if (db == null) {
+      throw StateError(
+          'ContentDatabase not loaded; call loadGameContent() first');
+    }
     final rows = def.map.length;
     final cols = def.map.first.length;
-    final tiles = List<TileType>.filled(cols * rows, TileType.floorA);
+    final tiles = List<String>.filled(cols * rows, 'floor_a');
     final stations = <Station>[];
-    var p1 = [2, 2];
-    var p2 = [cols - 3, rows - 3];
+    final spawns = <List<int>>[];
 
     for (var y = 0; y < rows; y++) {
       final row = def.map[y];
       for (var x = 0; x < cols; x++) {
         final ch = x < row.length ? row[x] : '#';
-        if (ch == '1') {
-          tiles[y * cols + x] = TileType.floorA;
-          p1 = [x, y];
+        final target = def.legend[ch] ?? 'floor_a';
+        if (target == 'spawn') {
+          tiles[y * cols + x] = 'floor_a';
+          spawns.add([x, y]);
           continue;
         }
-        if (ch == '2') {
-          tiles[y * cols + x] = TileType.floorA;
-          p2 = [x, y];
+        final tileDef = db.tiles.maybe(target);
+        if (tileDef == null) {
+          // Unknown content id: leave a floor tile and let validation tooling
+          // report it (the loader must never crash a running game).
+          tiles[y * cols + x] = 'floor_a';
           continue;
         }
-        final t = _chars[ch] ?? TileType.floorA;
-        tiles[y * cols + x] = t;
-        switch (t) {
-          case TileType.counter:
-          case TileType.cuttingBoard:
-          case TileType.stove:
-          case TileType.sink:
-          case TileType.crateTomato:
-          case TileType.cratePatty:
-          case TileType.crateBun:
-          case TileType.plateStack:
-          case TileType.servingWindow:
-          case TileType.trashBin:
-          case TileType.dishCrateRamen:
-          case TileType.dishCrateSushi:
-          case TileType.dishCratePizza:
-          case TileType.dishRack:
-          case TileType.platingCounter:
-          case TileType.servingCloche:
-          case TileType.sauceTray:
-          case TileType.coffeeMachine:
-          case TileType.latteStation:
-          case TileType.milkshakeBlender:
-          case TileType.matchaStation:
-            stations.add(Station(x, y, t));
-            break;
-          default:
-            break;
-        }
+        tiles[y * cols + x] = tileDef.id;
+        if (tileDef.needsStation) stations.add(Station(x, y, tileDef));
       }
     }
     return LoadedLevel(
-      grid: Grid(cols, rows, tiles),
+      grid: Grid(cols, rows, tiles, registry: db.tiles),
       stations: stations,
-      p1Spawn: p1,
-      p2Spawn: p2,
+      p1Spawn: spawns.isNotEmpty ? spawns[0] : [2, 2],
+      p2Spawn: spawns.length > 1 ? spawns[1] : [cols - 3, rows - 3],
+      movers: def.movers,
+      decor: def.decor,
     );
   }
 }

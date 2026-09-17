@@ -1,7 +1,7 @@
 ---
 name: tileset-asset-extender
 description: >-
-  Add or generate new assets and insert them into an existing tileset / sprite sheet PNG (game map objects and area tiles). Use when the user asks to "add an asset to this tileset", "generate a building/tree/prop and put it in the tileset", "extend the tileset with ...", "add a road/grass/river area tile to the sheet", or provides a tileset image and wants one or more objects or area tiles appended in the same style and grid. Handles grid detection, AI asset generation with transparent background (object vs area types), grid-snapped bottom-anchored insertion without overlaps, canvas extension, seamless area-tile slicing, and final validation. Do NOT use for building full tilemap layouts (tilemap-blocks-gen / tilemap-reference-gen), character spritesheets (pixel-spritesheet-gen), or extracting objects from AI sheets (tile-object-extractor).
+  Add or generate new assets and insert them into an existing tileset / sprite sheet PNG (game map objects and area tiles). Use when the user asks to "add an asset to this tileset", "generate a building/tree/prop and put it in the tileset", "extend the tileset with ...", "add a road/grass/river area tile to the sheet", or provides a tileset image and wants one or more objects or area tiles appended in the same style and grid. Handles grid detection, AI asset generation with alpha-zero transparent PNG backgrounds (or green/magenta fallback cleanup), grid-snapped bottom-anchored insertion without overlaps, canvas extension, seamless area-tile slicing, and final validation. Do NOT use for building full tilemap layouts (tilemap-blocks-gen / tilemap-reference-gen), character spritesheets (pixel-spritesheet-gen), or extracting objects from AI sheets (tile-object-extractor).
 ---
 
 # Tileset Asset Extender
@@ -40,13 +40,26 @@ content.
 
 ### 3. Create the asset image (skip if the user already supplied the image)
 
-Use the image_generation capability (plugin `image_generation`,
-`background: transparent`, PNG output). Style-match the tileset: examine its
-perspective (e.g. top-down / 3/4 top-down), outline weight, palette, shading,
-and say them explicitly in the prompt.
+Use the image_generation capability (plugin `image_generation`, PNG/RGBA
+output with `background: transparent`). Explicitly require `alpha == 0` in
+every empty pixel and no checkerboard/painted transparency pattern. Style-
+match the tileset: examine its perspective (e.g. top-down / 3/4 top-down),
+outline weight, palette, shading, and say them explicitly in the prompt.
+
+If the generator cannot return real alpha, use exactly one flat opaque
+fallback — chroma green `#00FF00` or magenta `#FF00FF` — and clear it before
+insertion:
+
+```bash
+python3 skills/pixel-spritesheet-gen/scripts/clear_background.py raw.png clean.png --key 0,255,0
+# or: --key 255,0,255 for magenta
+```
+
+Inspect the cleaned PNG on a contrasting background and confirm its empty
+pixels have alpha == 0. Never convert a genuine RGBA source to RGB first.
 
 - Object: one image per asset. Prompt for a single centered object, transparent
-  background, same perspective/palette as the sheet. If the user requested
+  alpha-zero background, same perspective/palette as the sheet. If the user requested
   MULTIPLE assets, generate and insert them ONE BY ONE — never batch them into
   a single generated sheet (spacing/identity is unreliable).
 - Area: generate ONE big square opaque texture (e.g. 1K 1:1) described as

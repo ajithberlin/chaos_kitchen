@@ -1,157 +1,103 @@
-/// Ingredient kinds tracked by the game logic.
-enum ItemKind {
-  tomatoRaw,
-  tomatoChopped,
-  pattyRaw,
-  pattyCooked,
-  pattyBurnt,
-  bun,
-  ramen,
-  sushi,
-  pizza,
-  coffee,
-  latte,
-  milkshake,
-  matchaLatte,
-}
+import 'package:flutter/foundation.dart' show debugPrint;
 
-/// A carried / placed thing. Either a raw ingredient ([kind] != null) or a
-/// plate ([isPlate] == true) that accumulates ingredients.
+import '../registry/content_database.dart';
+import '../registry/recipe_def.dart';
+
+/// A carried / placed thing. Either an ingredient ([itemId] != null, an id
+/// from the item registry) or a plate ([isPlate] == true) that accumulates
+/// ingredient ids.
 class Item {
-  Item.ingredient(this.kind)
+  Item.ingredient(this.itemId)
       : isPlate = false,
         dirty = false;
 
   Item.plate()
-      : kind = null,
+      : itemId = null,
         isPlate = true,
         dirty = false;
 
-  final ItemKind? kind;
+  final String? itemId;
   final bool isPlate;
 
   /// Plates returned from the serving window are dirty until washed.
   bool dirty;
 
   /// Ingredients on the plate (only meaningful when [isPlate]).
-  final List<ItemKind> plateContents = <ItemKind>[];
+  final List<String> plateContents = <String>[];
 
-  /// Rebuilds an item from its [spriteName], used to render items that arrive
-  /// over the network (clients never own item logic, only its appearance).
-  factory Item.fromSpriteName(String name) {
-    switch (name) {
-      case 'plate_empty':
-        return Item.plate();
-      case 'plate_dirty':
-        return Item.plate()..dirty = true;
-      case 'plate_salad':
-        return Item.plate()..plateContents.add(ItemKind.tomatoChopped);
-      case 'plate_burger':
-        return Item.plate()
-          ..plateContents.addAll([ItemKind.bun, ItemKind.pattyCooked]);
-      case 'plate_full':
-        return Item.plate()
-          ..plateContents.addAll(
-              [ItemKind.bun, ItemKind.pattyCooked, ItemKind.tomatoChopped]);
-      case 'tomato_raw':
-        return Item.ingredient(ItemKind.tomatoRaw);
-      case 'tomato_chopped':
-        return Item.ingredient(ItemKind.tomatoChopped);
-      case 'patty_raw':
-        return Item.ingredient(ItemKind.pattyRaw);
-      case 'patty_cooked':
-        return Item.ingredient(ItemKind.pattyCooked);
-      case 'patty_burnt':
-        return Item.ingredient(ItemKind.pattyBurnt);
-      case 'bun':
-        return Item.ingredient(ItemKind.bun);
-      case 'dish_ramen':
-        return Item.ingredient(ItemKind.ramen);
-      case 'dish_sushi':
-        return Item.ingredient(ItemKind.sushi);
-      case 'dish_pizza':
-        return Item.ingredient(ItemKind.pizza);
-      case 'drink_coffee':
-        return Item.ingredient(ItemKind.coffee);
-      case 'drink_latte':
-        return Item.ingredient(ItemKind.latte);
-      case 'drink_milkshake':
-        return Item.ingredient(ItemKind.milkshake);
-      case 'drink_matcha_latte':
-        return Item.ingredient(ItemKind.matchaLatte);
-      default:
-        return Item.plate();
+  static const String _platePrefix = 'plate:';
+
+  /// Wire id for network snapshots (protocol ck2): the item id for
+  /// ingredients; for plates a `plate_empty` / `plate_dirty` /
+  /// `plate:<itemId>,<itemId>` encoding whose contents are item ids.
+  String get netId {
+    if (!isPlate) return itemId!;
+    if (dirty) return 'plate_dirty';
+    if (plateContents.isEmpty) return 'plate_empty';
+    return '$_platePrefix${plateContents.join(',')}';
+  }
+
+  /// Rebuilds an item from its [netId], used to render items that arrive over
+  /// the network (clients never own item logic, only its appearance).
+  factory Item.fromNetId(String id) {
+    if (id == 'plate_empty') return Item.plate();
+    if (id == 'plate_dirty') return Item.plate()..dirty = true;
+    if (id.startsWith(_platePrefix)) {
+      final plate = Item.plate();
+      plate.plateContents.addAll(id
+          .substring(_platePrefix.length)
+          .split(',')
+          .where((e) => e.isNotEmpty));
+      return plate;
     }
+    final db = ContentDatabase.instance;
+    if (db != null && !db.items.contains(id)) {
+      // Data-driven content makes unknown ids a real possibility; never
+      // silently pretend it is an empty plate without saying so.
+      debugPrint('Item.fromNetId: unknown item id "$id"; using empty plate');
+      return Item.plate();
+    }
+    return Item.ingredient(id);
   }
 
   bool get isEmptyPlate => isPlate && plateContents.isEmpty;
 
   Item clone() {
-    final c = isPlate ? Item.plate() : Item.ingredient(kind!);
+    final c = isPlate ? Item.plate() : Item.ingredient(itemId!);
     c.dirty = dirty;
     c.plateContents.addAll(plateContents);
     return c;
   }
 
-  /// Sprite name in items.png for rendering / HUD.
+  /// Sprite name for rendering / HUD.
   String get spriteName {
+    final db = ContentDatabase.instance;
     if (!isPlate) {
-      switch (kind!) {
-        case ItemKind.tomatoRaw:
-          return 'tomato_raw';
-        case ItemKind.tomatoChopped:
-          return 'tomato_chopped';
-        case ItemKind.pattyRaw:
-          return 'patty_raw';
-        case ItemKind.pattyCooked:
-          return 'patty_cooked';
-        case ItemKind.pattyBurnt:
-          return 'patty_burnt';
-        case ItemKind.bun:
-          return 'bun';
-        case ItemKind.ramen:
-          return 'dish_ramen';
-        case ItemKind.sushi:
-          return 'dish_sushi';
-        case ItemKind.pizza:
-          return 'dish_pizza';
-        case ItemKind.coffee:
-          return 'drink_coffee';
-        case ItemKind.latte:
-          return 'drink_latte';
-        case ItemKind.milkshake:
-          return 'drink_milkshake';
-        case ItemKind.matchaLatte:
-          return 'drink_matcha_latte';
-      }
+      final id = itemId!;
+      return db?.items.maybe(id)?.sprite ?? id;
     }
     if (dirty) return 'plate_dirty';
     if (plateContents.isEmpty) return 'plate_empty';
-    if (plateContents.length >= 3) return 'plate_full';
-    if (plateContents.length == 1 &&
-        plateContents.first == ItemKind.tomatoChopped) {
-      return 'plate_salad';
+
+    final recipes = db?.recipes.all ?? const <Recipe>[];
+    // Exact recipe match wins (deluxe -> plate_full, burger -> plate_burger).
+    for (final r in recipes) {
+      if (multisetEquals(plateContents, r.required)) return r.plateSprite;
     }
     if (plateContents.length == 1) {
-      switch (plateContents.first) {
-        case ItemKind.ramen:
-          return 'dish_ramen';
-        case ItemKind.sushi:
-          return 'dish_sushi';
-        case ItemKind.pizza:
-          return 'dish_pizza';
-        case ItemKind.coffee:
-          return 'drink_coffee';
-        case ItemKind.latte:
-          return 'drink_latte';
-        case ItemKind.milkshake:
-          return 'drink_milkshake';
-        case ItemKind.matchaLatte:
-          return 'drink_matcha_latte';
-        default:
-          break;
+      final only = plateContents.first;
+      // A recipe that is exactly this item (salad, ramen, the drinks) ...
+      for (final r in recipes) {
+        if (r.required.length == 1 && r.required.first == only) {
+          return r.plateSprite;
+        }
       }
+      // ... otherwise the first recipe containing it (bun/patty -> burger).
+      for (final r in recipes) {
+        if (r.required.contains(only)) return r.plateSprite;
+      }
+      return db?.items.maybe(only)?.sprite ?? only;
     }
-    return 'plate_burger';
+    return plateContents.length >= 3 ? 'plate_full' : 'plate_burger';
   }
 }

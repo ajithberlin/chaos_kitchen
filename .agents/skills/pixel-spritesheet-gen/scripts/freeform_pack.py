@@ -5,7 +5,8 @@ into ONE transparent PNG atlas + ONE JSON descriptor.
 Use this instead of chroma_key_pack.py when the sheet is NOT a strict grid:
 poses scattered at arbitrary positions, mixed sizes, multi-part sprites
 (character + held prop + effect cloud), overlapping bounding boxes,
-white or any other flat background (not just chroma green).
+genuine alpha-zero backgrounds, or opaque green/magenta/flat fallback
+backgrounds.
 
 How it fixes the three classic irregular-sheet failures:
 
@@ -41,8 +42,9 @@ Usage:
     python3 freeform_pack.py sheet.png --actions auto --merge 48 \
         --out-image atlas.png --out-json atlas.json
 
-Background: sampled automatically from the image border (works for white,
-chroma green, or any near-flat color). Override with --key R,G,B.
+Background mode: genuine RGBA alpha==0 borders are used directly. Opaque
+inputs use a key sampled automatically from the image border (works for
+green, magenta, white, or any near-flat color). Override with --key R,G,B.
 
 JSON shape matches chroma_key_pack.py (cell, padding, pivot, per-action
 frame rects) plus a "layout": "freeform" marker and per-frame source rect.
@@ -68,6 +70,37 @@ def detect_bg(a: np.ndarray) -> np.ndarray:
         a[:, :s].reshape(-1, 3), a[:, -s:].reshape(-1, 3),
     ])
     return np.median(border, axis=0)
+
+
+def has_alpha_background(rgba: np.ndarray) -> bool:
+    """Return True only when the image border is genuinely transparent."""
+    h, w = rgba.shape[:2]
+    s = max(1, min(20, h, w))
+    corners = np.concatenate([
+        rgba[:s, :s, 3].ravel(), rgba[:s, -s:, 3].ravel(),
+        rgba[-s:, :s, 3].ravel(), rgba[-s:, -s:, 3].ravel(),
+    ])
+    return bool((corners <= 10).mean() >= 0.75)
+
+
+def load_sheet(path: str, requested_key, tol: int):
+    """Load one sheet without throwing away a real alpha channel."""
+    source = np.asarray(Image.open(path).convert('RGBA'))
+    if has_alpha_background(source):
+        rgba = source.copy()
+        rgba[rgba[..., 3] <= 10] = (0, 0, 0, 0)
+        foreground = rgba[..., 3] > 10
+        # Alpha-native sheets have no color-key distance, but the split
+        # fallback still expects a numeric distance image.
+        distance = np.where(foreground, 255, 0).astype(int)
+        return rgba, foreground, distance, 'alpha', None
+
+    rgb = source[..., :3]
+    key = (np.array([int(x) for x in requested_key.split(',')])
+           if requested_key else detect_bg(rgb))
+    rgba = keyout(rgb, key, tol)
+    distance = np.abs(rgb.astype(int) - key.astype(int)).sum(axis=2)
+    return rgba, rgba[..., 3] > 0, distance, 'key', key
 
 
 def keyout(a: np.ndarray, key: np.ndarray, tol: int) -> np.ndarray:
@@ -447,19 +480,14 @@ def main() -> int:
     # 1) keyout + freeform sprite detection per sheet
     all_rows, all_names, crops = [], [], []  # crops[si] = per-sprite list
     for si, path in enumerate(args.sheets):
-        a = np.asarray(Image.open(path).convert('RGB'))
-        key = (np.array([int(x) for x in args.key.split(',')])
-               if args.key else detect_bg(a))
-        rgba = keyout(a, key, args.tol)
-        fg = rgba[..., 3] > 0
+        rgba, fg, dist, mode, key = load_sheet(path, args.key, args.tol)
         strip = 1 if args.strip_lines < 0 else args.strip_lines
         fg = strip_grid_lines(fg, strip)
-        fg = clean_line_crumbs(fg, run=max(40, round(max(a.shape[:2]) * 0.02)))
-        merge = args.merge or max(4, round(min(a.shape[:2]) * 0.008))
-        min_area = args.min_area or max(16, round(a.shape[0] * a.shape[1] * 1e-4))
+        fg = clean_line_crumbs(fg, run=max(40, round(max(rgba.shape[:2]) * 0.02)))
+        merge = args.merge or max(4, round(min(rgba.shape[:2]) * 0.008))
+        min_area = args.min_area or max(16, round(rgba.shape[0] * rgba.shape[1] * 1e-4))
         sprites = find_sprites(fg, merge, min_area,
-                               stub_thick=max(8, round(min(a.shape[:2]) * 0.01)))
-        dist = np.abs(a.astype(int) - key.astype(int)).sum(axis=2)
+                               stub_thick=max(8, round(min(rgba.shape[:2]) * 0.01)))
         sprites, n_split, n_bad = split_oversized(sprites, dist, args.tol,
                                                   merge, min_area,
                                                   args.split_factor)
@@ -473,8 +501,9 @@ def main() -> int:
                   'Split them manually or regenerate with gaps.')
         sprites = reading_order(sprites)
         if not sprites:
+            bg_note = 'alpha==0' if mode == 'alpha' else f'key={key.astype(int).tolist()}'
             print(f'ERROR: {path}: no sprites detected '
-                  f'(key={key.astype(int).tolist()} tol={args.tol}).')
+                  f'(mode={mode} {bg_note} tol={args.tol}).')
             return 1
 
         n_visual_rows = max(s['_row'] for s in sprites) + 1
@@ -506,7 +535,8 @@ def main() -> int:
         for ri in sorted(by_row):
             all_rows.append((si, by_row[ri]))
             all_names.append(names[ri])
-        print(f'{path}: key={key.astype(int).tolist()} tol={args.tol} '
+        bg_note = 'alpha==0' if mode == 'alpha' else f'key={key.astype(int).tolist()}'
+        print(f'{path}: mode={mode} {bg_note} tol={args.tol} '
               f'strip={strip} merge={merge} min_area={min_area} '
               f'sprites={len(sprites)} '
               f'rows={n_visual_rows} '

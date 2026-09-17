@@ -6,8 +6,8 @@ Usage:
     python3 sheet_report.py sheet.png [--tol 45] [--expected-bg R,G,B]
 
 Checks:
-  1. Background color sampled from the 4 corners (must be near-uniform;
-     the skill standard is a flat chroma-green background).
+  1. Genuine alpha==0 background is accepted directly; opaque fallback
+     backgrounds are sampled from the 4 corners and must be near-uniform.
   2. Row bands and column groups detected from foreground projections.
   3. Per-cell frame count and frame bounding-box stats (size variance).
   4. Frames touching each other or the sheet edge (extraction killers).
@@ -37,6 +37,16 @@ def sample_background(a: np.ndarray) -> tuple[np.ndarray, int]:
     return bg, spread
 
 
+def has_alpha_background(rgba: np.ndarray) -> bool:
+    h, w = rgba.shape[:2]
+    s = max(1, min(20, h, w))
+    corners = np.concatenate([
+        rgba[:s, :s, 3].ravel(), rgba[:s, -s:, 3].ravel(),
+        rgba[-s:, :s, 3].ravel(), rgba[-s:, -s:, 3].ravel(),
+    ])
+    return bool((corners <= 10).mean() >= 0.75)
+
+
 def bands(proj: np.ndarray, min_gap: int = 8) -> list[tuple[int, int]]:
     """Ranges where projection > 0, merging gaps smaller than min_gap."""
     idx = np.where(proj > 0)[0]
@@ -61,25 +71,34 @@ def main() -> int:
     ap.add_argument('--min-sprite-h', type=int, default=10)
     args = ap.parse_args()
 
-    im = Image.open(args.sheet).convert('RGB')
-    a = np.asarray(im)
+    im = Image.open(args.sheet).convert('RGBA')
+    rgba = np.asarray(im)
+    a = rgba[..., :3]
     h, w = a.shape[:2]
     print(f'sheet: {args.sheet}  {w}x{h}')
 
-    bg, spread = sample_background(a)
-    print(f'background: rgb={bg.astype(int).tolist()} corner-spread={spread}')
-    if spread > 30:
-        print('WARN: corner colors differ a lot — background may not be uniform; '
-              'keyout will leak. Regenerate with a flat solid background.')
-    if args.expected_bg:
-        exp = np.array([int(x) for x in args.expected_bg.split(',')])
-        dist = int(np.abs(bg - exp).sum())
-        print(f'expected-bg distance: {dist}')
-        if dist > 45:
-            print('WARN: actual bg far from requested color — use the ACTUAL '
-                  'sampled color for keying, not the prompted one.')
+    if has_alpha_background(rgba):
+        mode = 'alpha'
+        bg, spread = np.zeros(3, dtype=int), 0
+        fg = rgba[..., 3] > 10
+        print('background: mode=alpha, empty border pixels have alpha==0')
+    else:
+        mode = 'key'
+        bg, spread = sample_background(a)
+        print(f'background: mode=key rgb={bg.astype(int).tolist()} corner-spread={spread}')
+        if spread > 30:
+            print('WARN: corner colors differ a lot — fallback background may not be '
+                  'uniform; keyout will leak. Regenerate with alpha==0 or flat '
+                  '#00FF00/#FF00FF.')
+        if args.expected_bg:
+            exp = np.array([int(x) for x in args.expected_bg.split(',')])
+            dist = int(np.abs(bg - exp).sum())
+            print(f'expected-bg distance: {dist}')
+            if dist > 45:
+                print('WARN: actual bg far from requested color — use the ACTUAL '
+                      'sampled color for keying, not the prompted one.')
+        fg = np.abs(a.astype(int) - bg.astype(int)).sum(axis=2) > args.tol
 
-    fg = np.abs(a.astype(int) - bg.astype(int)).sum(axis=2) > args.tol
     frac = fg.mean()
     print(f'foreground coverage: {frac:.1%}')
     if frac > 0.9:

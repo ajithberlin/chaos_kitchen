@@ -4,8 +4,8 @@ import 'package:flame/components.dart';
 
 import '../chaos_kitchen_game.dart';
 import '../components/order.dart';
-import '../components/item.dart';
-import '../recipes.dart';
+import '../registry/content_database.dart';
+import '../registry/recipe_def.dart';
 import 'audio_manager.dart';
 
 /// Spawns and times out customer orders (GDD 4.3).
@@ -76,7 +76,9 @@ class OrderSystem extends Component with HasGameReference<ChaosKitchenGame> {
   }
 
   Recipe _pickRecipe() {
-    final pool = game.level.orderPool.map(Recipes.byId).toList(growable: false);
+    final registry = ContentDatabase.instance!.recipes;
+    final pool =
+        game.level.orderPool.map(registry.byId).toList(growable: false);
     var total = 0;
     for (final r in pool) {
       total += r.weight;
@@ -95,7 +97,7 @@ class OrderSystem extends Component with HasGameReference<ChaosKitchenGame> {
   /// PARTIAL: every item belongs to an order's recipe but the plate is
   ///          incomplete -> small score, order stays open.
   /// WRONG:   matches nothing.
-  ServeResult serve(List<ItemKind> contents) {
+  ServeResult serve(List<String> contents) {
     if (contents.isEmpty) return ServeResult(ServeGrade.wrong);
 
     // Exact matches first.

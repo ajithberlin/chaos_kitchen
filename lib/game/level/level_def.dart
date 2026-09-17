@@ -1,9 +1,15 @@
-/// Static definition of a level (GDD 5.3): ASCII layout, order pool,
-/// duration, scoring thresholds, hazard configuration.
+import '../registry/tile_def.dart' show ContentParseException;
+
+/// Static definition of a level (GDD 5.3): ASCII layout + legend, order pool,
+/// duration, scoring thresholds, hazard configuration, movers and decor.
+///
+/// Instances are loaded from `assets/content/levels/*.json` into the
+/// `LevelRegistry` (see `ContentDatabase`).
 class LevelDef {
   const LevelDef({
     required this.id,
     required this.name,
+    required this.legend,
     required this.map,
     required this.orderPool,
     required this.duration,
@@ -15,6 +21,8 @@ class LevelDef {
     this.fireStartTime = 0,
     this.isBoss = false,
     this.bossRushTime = 150,
+    this.movers = const [],
+    this.decor = const [],
   });
 
   final String id; // e.g. '1-1'
@@ -23,7 +31,11 @@ class LevelDef {
   /// Logical tileset family used by the level's art bundle.
   final String tileset;
 
-  /// ASCII map; every row must be the same length. See LevelLoader for chars.
+  /// Maps every char used in [map] to a tile id from the tile registry.
+  /// The special target `spawn` marks player spawn tiles (floor underneath).
+  final Map<String, String> legend;
+
+  /// ASCII map; every row must be the same length. See [legend] for chars.
   final List<String> map;
 
   /// Recipe ids available in the weighted order pool.
@@ -49,187 +61,170 @@ class LevelDef {
   /// Boss: after this many seconds the order rate doubles.
   final double bossRushTime;
 
+  /// Dynamic obstacles (carts, doors). Parsed in Phase A, live in Phase B.
+  final List<MoverDef> movers;
+
+  /// Anchored decoration effects. Parsed in Phase A, spawned in Phase B.
+  final List<DecorDef> decor;
+
   int starsFor(int score) {
     if (score >= starThresholds[2]) return 3;
     if (score >= starThresholds[1]) return 2;
     if (score >= starThresholds[0]) return 1;
     return 0;
   }
+
+  factory LevelDef.fromJson(Map<String, dynamic> json) {
+    final legendRaw = (json['legend'] as Map?)?.cast<String, dynamic>() ??
+        (throw ContentParseException('level ${json['id']} missing legend'));
+    final mapRaw = (json['map'] as List?) ??
+        (throw ContentParseException('level ${json['id']} missing map'));
+    final interval =
+        (json['orderInterval'] as Map?)?.cast<String, dynamic>() ?? const {};
+    final hazards =
+        (json['hazards'] as Map?)?.cast<String, dynamic>() ?? const {};
+    final fire =
+        (hazards['fire'] as Map?)?.cast<String, dynamic>() ?? const {};
+    final boss = (json['boss'] as Map?)?.cast<String, dynamic>() ?? const {};
+    final moversRaw = (json['movers'] as List?) ?? const [];
+    final decorRaw = (json['decor'] as List?) ?? const [];
+    return LevelDef(
+      id: json['id'] as String? ??
+          (throw ContentParseException('level missing id')),
+      name: json['name'] as String? ?? json['id'] as String? ?? '?',
+      tileset: json['tileset'] as String? ?? 'kitchen',
+      legend:
+          legendRaw.map((key, value) => MapEntry(key, value.toString())),
+      map: mapRaw.map((e) => e.toString()).toList(growable: false),
+      orderPool: ((json['orderPool'] as List?) ?? const [])
+          .map((e) => e.toString())
+          .toList(growable: false),
+      duration: (json['duration'] as num?)?.toDouble() ?? 150,
+      starThresholds: ((json['starThresholds'] as List?) ?? const [0, 0, 0])
+          .map((e) => (e as num).toInt())
+          .toList(growable: false),
+      orderIntervalStart: (interval['start'] as num?)?.toDouble() ?? 14,
+      orderIntervalEnd: (interval['end'] as num?)?.toDouble() ?? 9,
+      fireEnabled: fire['enabled'] as bool? ?? false,
+      fireStartTime: (fire['startTime'] as num?)?.toDouble() ?? 0,
+      isBoss: boss['isBoss'] as bool? ?? false,
+      bossRushTime: (boss['rushTime'] as num?)?.toDouble() ?? 150,
+      movers: moversRaw
+          .whereType<Map>()
+          .map((m) => MoverDef.fromJson(m.cast<String, dynamic>()))
+          .toList(growable: false),
+      decor: decorRaw
+          .whereType<Map>()
+          .map((m) => DecorDef.fromJson(m.cast<String, dynamic>()))
+          .toList(growable: false),
+    );
+  }
 }
 
-/// World 1: levels 1-1 .. 1-6 and 1-Boss.
-///
-/// Map legend:
-///   '#' wall        '.' floor_a     ',' floor_b
-///   'C' counter     'B' cutting board  'S' stove   'K' sink
-///   'T' tomato crate 'P' patty crate  'U' bun crate
-///   'L' plate stack 'W' serving window 'X' trash bin
-///   'R' ramen crate  'Y' sushi crate  'Q' pizza crate  'D' dish rack
-///   'p' plating counter  'c' serving cloche  'a' sauce tray
-///   'E' coffee machine  'F' latte bar  'M' milkshake blender  'H' matcha bar
-///   '1' P1 spawn    '2' P2 spawn
-/// Café décor chars (1-6): G register, N menu, V pastry case, J shelf,
-/// O table, h chair, b booth, q plant, l pendant lamp, r fridge, o oven,
-/// i ice bin, t staff door, A café door, d window, g coffee bags.
-class Levels {
-  static const _mapA = [
-    '################',
-    '#..............#',
-    '#.T....CC....L.#',
-    '#.B....CC....W.#',
-    '#......CC......#',
-    '#.1..........2.#',
-    '#......CC......#',
-    '#.P....CC....X.#',
-    '#.U....SS....K.#',
-    '################',
-  ];
+/// A dynamic obstacle in a level: a moving cart (`mover`) or a timed `door`.
+/// Parsed and stored in Phase A; behavior arrives in Phase B.
+class MoverDef {
+  const MoverDef({
+    required this.id,
+    required this.kind,
+    this.sprite,
+    this.size = const [1, 1],
+    this.path = const [],
+    this.speed = 1.5,
+    this.loop = 'pingpong',
+    this.collision = 'solid',
+    this.stationRef,
+    this.tiles = const [],
+    this.rule = const {},
+  });
 
-  static const _mapB = [
-    '################',
-    '#.T..C.....L.W.#',
-    '#....C..........',
-    '#.B..C..SS...K.#',
-    '#....C..........',
-    '#.1.C......C.2.#',
-    '#....C......C..#',
-    '#.P..C..CC..X..#',
-    '#.U.....CC...B.#',
-    '################',
-  ];
+  final String id;
 
-  static const _mapC = [
-    '################',
-    '#.T.B....C..L.W#',
-    '#.........,....#',
-    '#.C.C.....C....#',
-    '#.1....SS...K..#',
-    '#..........,..2#',
-    '#.C.C.....C....#',
-    '#....,....C..B.#',
-    '#.P.U....CC.X..#',
-    '################',
-  ];
+  /// `mover` or `door`.
+  final String kind;
+  final String? sprite;
 
-  static const _mapD = [
-    '################',
-    '#R....C....Y..W#',
-    '#.....C..CC....#',
-    '#.D...C........#',
-    '#.....C..CC....#',
-    '#.1..........2.#',
-    '#.....C..CC....#',
-    '#.....C........#',
-    '#X....Q........#',
-    '################',
-  ];
+  /// AABB size in tiles.
+  final List<int> size;
 
-  static const _mapCafe = [
-    '########################',
-    '#...N..J...V...J...W...#',
-    '#..GCCCCCCCCCCCCCCCC...#',
-    '#..E.F.M.H..B..K.SL....#',
-    '#......................#',
-    '#..T..P..U..D..R.Yc..a..#',
-    '#....C...C...C...p.....#',
-    '#...1.........2........#',
-    '#..O..h.....O..h..O....#',
-    '#..h........h....h.....#',
-    '#..O..h.....b....q.....#',
-    '#......J....g.....J....#',
-    '#..r...o...i...l...d...#',
-    '#..t.......A...........#',
-    '#..Q...........X.......#',
-    '########################',
-  ];
+  /// Path waypoints in tile coordinates.
+  final List<List<int>> path;
 
-  static const List<LevelDef> world1 = [
-    LevelDef(
-      id: '1-1',
-      name: 'First Shift',
-      map: _mapA,
-      orderPool: ['salad', 'burger'],
-      duration: 150,
-      starThresholds: [100, 220, 360],
-      orderIntervalStart: 14,
-      orderIntervalEnd: 9,
-    ),
-    LevelDef(
-      id: '1-2',
-      name: 'Lunch Rush',
-      map: _mapA,
-      orderPool: ['salad', 'burger', 'deluxe'],
-      duration: 180,
-      starThresholds: [180, 340, 520],
-      orderIntervalStart: 12,
-      orderIntervalEnd: 8,
-    ),
-    LevelDef(
-      id: '1-3',
-      name: 'Hot Kitchen',
-      map: _mapB,
-      orderPool: ['salad', 'burger', 'deluxe'],
-      duration: 180,
-      starThresholds: [200, 380, 560],
-      orderIntervalStart: 12,
-      orderIntervalEnd: 7,
-      fireEnabled: true,
-      fireStartTime: 60,
-    ),
-    LevelDef(
-      id: '1-4',
-      name: 'Double Shift',
-      map: _mapC,
-      orderPool: ['salad', 'burger', 'deluxe'],
-      duration: 200,
-      starThresholds: [240, 440, 660],
-      orderIntervalStart: 10,
-      orderIntervalEnd: 6,
-      fireEnabled: true,
-      fireStartTime: 40,
-    ),
-    LevelDef(
-      id: '1-5',
-      name: 'Dishes Kitchen',
-      map: _mapD,
-      orderPool: ['ramen', 'sushi', 'pizza'],
-      duration: 170,
-      starThresholds: [180, 340, 520],
-      orderIntervalStart: 11,
-      orderIntervalEnd: 7,
-    ),
-    LevelDef(
-      id: '1-6',
-      name: 'Café Service',
-      map: _mapCafe,
-      orderPool: [
-        'coffee',
-        'latte',
-        'milkshake',
-        'matcha_latte',
-        'ramen',
-        'sushi',
-        'pizza',
-      ],
-      duration: 170,
-      starThresholds: [180, 340, 520],
-      orderIntervalStart: 11,
-      orderIntervalEnd: 7,
-      tileset: 'cafe',
-    ),
-    LevelDef(
-      id: '1-Boss',
-      name: 'Dinner Inferno',
-      map: _mapC,
-      orderPool: ['salad', 'burger', 'deluxe'],
-      duration: 210,
-      starThresholds: [320, 560, 820],
-      orderIntervalStart: 10,
-      orderIntervalEnd: 6,
-      fireEnabled: true,
-      fireStartTime: 30,
-      isBoss: true,
-      bossRushTime: 150,
-    ),
+  /// Tiles per second.
+  final double speed;
+
+  /// `loop`, `pingpong` or `once`.
+  final String loop;
+
+  /// `solid` or `carry`.
+  final String collision;
+
+  /// Optional station behavior ref (e.g. `counter`).
+  final String? stationRef;
+
+  /// Door: the grid tiles it toggles.
+  final List<List<int>> tiles;
+
+  /// Door: open/close rule, e.g. `{type: timer, period: 12, openFor: 6}`.
+  final Map<String, dynamic> rule;
+
+  factory MoverDef.fromJson(Map<String, dynamic> json) => MoverDef(
+        id: json['id'] as String? ??
+            (throw ContentParseException('mover missing id')),
+        kind: json['kind'] as String? ?? 'mover',
+        sprite: json['sprite'] as String?,
+        size: _intPair(json['size'], const [1, 1]),
+        path: _intPairList(json['path']),
+        speed: (json['speed'] as num?)?.toDouble() ?? 1.5,
+        loop: json['loop'] as String? ?? 'pingpong',
+        collision: json['collision'] as String? ?? 'solid',
+        stationRef: (json['station'] as Map?)?['ref'] as String?,
+        tiles: _intPairList(json['tiles']),
+        rule: (json['rule'] as Map?)?.cast<String, dynamic>() ?? const {},
+      );
+}
+
+/// A decorative looping effect anchored to a tile, e.g. steam over a stove.
+/// Parsed and stored in Phase A; spawned at level load in Phase B.
+class DecorDef {
+  const DecorDef({
+    required this.effect,
+    required this.at,
+    this.loop = true,
+    this.priority = 5,
+    this.mirror = false,
+  });
+
+  final String effect;
+
+  /// Tile coordinate [x, y].
+  final List<int> at;
+  final bool loop;
+  final int priority;
+  final bool mirror;
+
+  factory DecorDef.fromJson(Map<String, dynamic> json) => DecorDef(
+        effect: json['effect'] as String? ??
+            (throw ContentParseException('decor missing effect')),
+        at: _intPair(json['at'], const [0, 0]),
+        loop: json['loop'] as bool? ?? true,
+        priority: (json['priority'] as num?)?.toInt() ?? 5,
+        mirror: json['mirror'] as bool? ?? false,
+      );
+}
+
+List<int> _intPair(Object? value, List<int> fallback) {
+  if (value is List && value.length >= 2) {
+    return [(value[0] as num).toInt(), (value[1] as num).toInt()];
+  }
+  return fallback;
+}
+
+List<List<int>> _intPairList(Object? value) {
+  if (value is! List) return const [];
+  return [
+    for (final e in value)
+      if (e is List && e.length >= 2)
+        [(e[0] as num).toInt(), (e[1] as num).toInt()],
   ];
 }

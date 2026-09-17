@@ -1,0 +1,61 @@
+{
+  "id": "1-4",
+  "name": "Double Shift",
+  "tileset": "kitchen",
+  "legend": {
+    "#": "wall",
+    ".": "floor_a",
+    ",": "floor_b",
+    "C": "counter",
+    "B": "cutting_board",
+    "S": "stove",
+    "K": "sink",
+    "T": "crate_tomato",
+    "P": "crate_patty",
+    "U": "crate_bun",
+    "L": "plate_stack",
+    "W": "serving_window",
+    "X": "trash_bin",
+    "1": "spawn",
+    "2": "spawn"
+  },
+  "map": [
+    "################",
+    "#.T.B....C..L.W#",
+    "#.........,....#",
+    "#.C.C.....C....#",
+    "#.1....SS...K..#",
+    "#..........,..2#",
+    "#.C.C.....C....#",
+    "#....,....C..B.#",
+    "#.P.U....CC.X..#",
+    "################"
+  ],
+  "duration": 200,
+  "starThresholds": [
+    240,
+    440,
+    660
+  ],
+  "orderPool": [
+    "salad",
+    "burger",
+    "deluxe"
+  ],
+  "orderInterval": {
+    "start": 10.0,
+    "end": 6.0
+  },
+  "hazards": {
+    "fire": {
+      "enabled": true,
+      "startTime": 40.0
+    }
+  },
+  "boss": {
+    "isBoss": false,
+    "rushTime": 150.0
+  },
+  "movers": [],
+  "decor": []
+}

@@ -8,8 +8,9 @@ labels ('DOWN'...) sit in the sheet, and the background is near-uniform but
 not exactly one color. Never assume a fixed grid — SEGMENT, don't slice.
 
 Pipeline:
-  1. Sample the background color from the image corners.
-  2. Build a foreground mask (color distance > tolerance).
+  1. Preserve RGBA and use a genuine alpha==0 border when present.
+  2. For opaque inputs, sample a flat green, magenta, or other background
+     color from the image corners and build a foreground mask.
   3. Detect content ROW bands via horizontal projection (labels are filtered
      out: header/label bands are much shorter than sprite rows).
   4. Detect column GROUP bands the same way on the vertical projection.
@@ -48,6 +49,17 @@ def bands(profile, thresh):
     return out
 
 
+def has_alpha_background(rgba):
+    """Return True only when the image border is genuinely transparent."""
+    h, w = rgba.shape[:2]
+    s = max(1, min(20, h, w))
+    corners = np.concatenate([
+        rgba[:s, :s, 3].ravel(), rgba[:s, -s:, 3].ravel(),
+        rgba[-s:, :s, 3].ravel(), rgba[-s:, -s:, 3].ravel(),
+    ])
+    return bool((corners <= 10).mean() >= 0.75)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('input')
@@ -61,17 +73,29 @@ def main():
     p.add_argument('--min-sprite-h', type=int, default=40, help='min pixel height for a component to count as a sprite')
     args = p.parse_args()
 
-    im = Image.open(args.input).convert('RGB')
-    a = np.array(im).astype(int)
+    im = Image.open(args.input).convert('RGBA')
+    source = np.array(im)
+    rgb = source[..., :3].astype(int)
+    source_alpha = source[..., 3]
 
-    # 1. background color = median of the four 8x8 corner patches
-    corners = np.concatenate([a[:8, :8].reshape(-1, 3), a[:8, -8:].reshape(-1, 3),
-                              a[-8:, :8].reshape(-1, 3), a[-8:, -8:].reshape(-1, 3)])
-    bg = np.median(corners, axis=0)
-    print(f'[bg] sampled background color: {bg.astype(int).tolist()}')
-
-    # 2. foreground mask
-    mask = np.abs(a - bg).sum(axis=2) > args.tol
+    if has_alpha_background(source):
+        mode = 'alpha'
+        mask = source_alpha > 10
+        # RGB values below alpha==0 are not image content and must never
+        # participate in detection or leak into the output atlas.
+        source_alpha = np.where(mask, source_alpha, 0).astype(np.uint8)
+        print('[bg] genuine alpha background: empty pixels have alpha==0')
+    else:
+        mode = 'key'
+        s = max(1, min(8, source.shape[0], source.shape[1]))
+        corners = np.concatenate([
+            rgb[:s, :s].reshape(-1, 3), rgb[:s, -s:].reshape(-1, 3),
+            rgb[-s:, :s].reshape(-1, 3), rgb[-s:, -s:].reshape(-1, 3),
+        ])
+        bg = np.median(corners, axis=0)
+        print(f'[bg] opaque fallback mode: sampled key {bg.astype(int).tolist()}')
+        mask = np.abs(rgb - bg).sum(axis=2) > args.tol
+        source_alpha = np.where(mask, 255, 0).astype(np.uint8)
 
     # 3. row bands (filter label bands: keep bands whose height >= 40% of the tallest)
     rows_raw = bands(mask.sum(axis=1), max(10, im.width // 100))
@@ -154,9 +178,12 @@ def main():
                 found = found[:args.frames_per_group]
             frames = []
             for sl in found:
-                sub = a[y0 + sl[0].start:y0 + sl[0].stop, x0 + sl[1].start:x0 + sl[1].stop]
+                sub = rgb[y0 + sl[0].start:y0 + sl[0].stop, x0 + sl[1].start:x0 + sl[1].stop]
                 submask = cell[sl[0].start:sl[0].stop, sl[1].start:sl[1].stop]
-                rgba = np.dstack([sub, (submask * 255).astype(np.uint8)]).astype(np.uint8)
+                subalpha = source_alpha[y0 + sl[0].start:y0 + sl[0].stop,
+                                        x0 + sl[1].start:x0 + sl[1].stop]
+                subalpha = np.where(submask, subalpha, 0).astype(np.uint8)
+                rgba = np.dstack([sub, subalpha]).astype(np.uint8)
                 frames.append((rgba, [x0 + sl[1].start, y0 + sl[0].start, w, h]))
             sprites[(gi, ri)] = frames
             print(f'[cell] {group_names[gi]:>8} / {row_names[ri]:<6}: {len(frames)} frames')

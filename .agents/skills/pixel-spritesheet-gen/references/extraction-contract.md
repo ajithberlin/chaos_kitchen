@@ -7,14 +7,16 @@ individual fields, run `sheet_score.py` — it folds these criteria plus
 identity/motion checks into a score and a corrective retry hint (see
 `lessons-learned.md`).
 
-The background is ALWAYS flat chroma green (#00FF00 prompted); criterion 1
-is judged on the corner-sampled actual green, not on the prompted hex.
+Background mode is alpha-first. A genuine transparent PNG passes criterion 1
+when the empty border pixels have alpha == 0. An opaque fallback must use a
+single flat key color (prefer #00FF00 or #FF00FF) and is judged on the
+corner-sampled actual color, not the prompted hex.
 
 ## Contract table
 
 | # | Criterion | Threshold | report field |
 |---|-----------|-----------|--------------|
-| 1 | Background uniformity | corner spread < 30 (per channel) | `bg spread` |
+| 1 | Background mode | border alpha == 0, or opaque fallback corner spread < 30 | `background mode`, `bg spread` |
 | 2 | Background occupancy | fg coverage 5–90% | `fg coverage` |
 | 3 | Row structure | band count == designed rows | `row bands` |
 | 4 | Frame count | per-row counts == 4 (or two strips summing to 5-8); never ship 3-frame actions | `frames/row` |
@@ -45,7 +47,7 @@ row 0: ... frames=3 pivot-drift=22px -> FAIL #9 if >10% of median height
 
 | Failure | Most likely cause | Action |
 |---------|-------------------|--------|
-| #1 spread > 30 | gradient/shadow bg | reprompt with flat-bg clause; do not attempt keyout |
+| #1 alpha missing / spread > 30 | opaque non-flat, gradient, or shadow bg | if possible regenerate true alpha == 0 RGBA; otherwise reprompt with flat #00FF00 or #FF00FF, then run `clear_background.py` |
 | #2 coverage > 90% | bg clause ignored, full-bleed art | reprompt |
 | #2 coverage < 5% | tiny sprites, huge canvas | usable, but re-generate at tighter crop for resolution |
 | #3 band mismatch | rows touching / merged | reprompt with "generous gaps between rows"; extraction will mis-band |
@@ -78,7 +80,7 @@ For these the contract reduces to:
 
 | # | Criterion (freeform) | Check |
 |---|----------------------|-------|
-| F1 | Background near-flat (any color) | border-sampled key + `--tol` keys it out cleanly |
+| F1 | Background mode | use alpha directly when border alpha == 0; otherwise border-sampled key + `--tol` clears a flat green/magenta/other fallback |
 | F2 | Sprites separable | gaps BETWEEN sprites > gaps between a sprite's own parts; tune `--merge`. Divider LINES are auto-stripped (`--strip-lines`); weak blends and thin contacts are auto-split (`--split-factor`); sprites DRAWN OVER each other are not separable — crop by hand or regenerate |
 | F3 | Sprite count | `freeform_pack.py` printed count == what you see; persistent WARN about an oversized cluster after auto-split = overlapping artwork, handle manually |
 | F4 | No text artifacts | same as #7 — text keyed as foreground becomes a fake sprite |
@@ -89,9 +91,10 @@ clustering, content crops with foreign-pixel masking, centroid pivot.
 
 ## After the contract passes
 
-Pack with `chroma_key_pack.py` (see SKILL.md step 4): it removes the chroma
-green, normalizes every frame into a uniform cell (bottom-center pivot,
-zero margins or uniform `--padding`), and emits ONE transparent PNG atlas +
-ONE JSON with per-action frame rects. Record from the report: band count
-(rows) and frames/row — they must match the `--actions` lists exactly;
+Pack with `chroma_key_pack.py` (see SKILL.md step 4): it preserves
+alpha-native pixels directly, or removes the opaque fallback key, then
+normalizes every frame into a uniform cell (bottom-center pivot, zero margins
+or uniform `--padding`) and emits ONE transparent PNG atlas + ONE JSON with
+per-action frame rects. Record from the report: band count (rows) and
+frames/row — they must match the `--actions` lists exactly;
 chroma_key_pack.py errors out on any mismatch instead of packing garbage.
