@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../game/systems/profile_settings_service.dart';
+import '../../game/systems/match_balance.dart';
 import '../components/pixel_icons.dart';
 import '../pixel_ui.dart';
 
@@ -76,6 +77,19 @@ class _SettingsDialogState extends State<SettingsDialog> {
                         ),
                         const SizedBox(height: 20),
                         _buildSectionHeader('GAMEPLAY & DISPLAY'),
+                        const SizedBox(height: 12),
+                        const Text('Difficulty', style: TextStyle(color: Color(0xFFFFF1D0), fontWeight: FontWeight.bold)),
+                        DropdownButton<GameDifficulty>(
+                          key: const ValueKey('difficulty-setting'),
+                          value: settings.difficulty,
+                          isExpanded: true,
+                          dropdownColor: const Color(0xFF22263C),
+                          items: [for (final d in GameDifficulty.values)
+                            DropdownMenuItem(value: d, child: Text(d.label))],
+                          onChanged: (value) { if (value != null) settings.setDifficulty(value); },
+                        ),
+                        const Text('Applies to all levels and rooms you host. Changes apply to the next shift.',
+                          style: TextStyle(color: Color(0xFF9C9AB4), fontSize: 12)),
                         const SizedBox(height: 12),
                         _buildSwitchRow(
                           icon: Icons.vibration_rounded,

@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import 'audio_manager.dart';
+import 'match_balance.dart';
 import 'progression_service.dart';
 
 /// Represents a selectable chef character avatar.
@@ -59,6 +60,7 @@ class ProfileSettingsService extends ChangeNotifier {
     _touchControls = ['auto', 'always', 'off'].contains(saved['touchControls'])
         ? saved['touchControls'] as String
         : 'auto';
+    _difficulty = GameDifficulty.values.firstWhere((d) => d.name == saved['difficulty'], orElse: () => GameDifficulty.normal);
     if (saved.containsKey('muted')) AudioManager.instance.muted = _muted;
     ProgressionService.instance.addListener(notifyListeners);
   }
@@ -66,8 +68,8 @@ class ProfileSettingsService extends ChangeNotifier {
       value is num && value.isFinite && value >= 0 && value <= 1
           ? value.toDouble()
           : fallback;
-  void _saveSettings() {
-    ProgressionService.instance.saveSettings({
+  Future<void> _saveSettings() {
+    final saved = ProgressionService.instance.saveSettings({
       'chefName': _chefName,
       'avatar': _avatar.id,
       'bgmVolume': _bgmVolume,
@@ -75,10 +77,12 @@ class ProfileSettingsService extends ChangeNotifier {
       'muted': _muted,
       'screenShake': _screenShake,
       'touchControls': _touchControls,
+      'difficulty': _difficulty.name,
     }).catchError((Object error) {
       debugPrint('Could not save settings: $error');
     });
     notifyListeners();
+    return saved;
   }
 
   static final ProfileSettingsService instance = ProfileSettingsService._();
@@ -113,6 +117,13 @@ class ProfileSettingsService extends ChangeNotifier {
   }
 
   // --- Settings State ---
+  GameDifficulty _difficulty = GameDifficulty.normal;
+  GameDifficulty get difficulty => _difficulty;
+  Future<void> setDifficulty(GameDifficulty value) {
+    _difficulty = value;
+    return _saveSettings();
+  }
+
   double _bgmVolume = 0.5;
   double _sfxVolume = 0.8;
   bool _muted = false;
@@ -198,6 +209,7 @@ class ProfileSettingsService extends ChangeNotifier {
     _muted = false;
     _screenShake = true;
     _touchControls = 'auto';
+    _difficulty = GameDifficulty.normal;
     AudioManager.instance.muted = false;
     _saveSettings();
   }

@@ -43,7 +43,7 @@ sprint) with compact translucent USE / THROW / DASH buttons on the right.
   sushi / pizza),
   spawn interval ramps up over the level, timeouts cost points; HUD order
   cards show remaining-time bars.
-- **Difficulty and leveling**: choose Easy / Normal / Hard before a shift.
+- **Difficulty and leveling**: choose Easy / Normal / Hard once in Settings. The saved choice applies across levels and hosted rooms; tapping a level starts immediately.
   Dish targets, recipe variety, customer patience, arrival pace, and hazards
   resolve from JSON balance profiles for 1–6 chefs. Stars require completed
   dishes; score is a separate record. Three-star ticket availability is tested,

@@ -5,6 +5,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../game/level/level_def.dart';
 import '../../game/systems/match_balance.dart';
+import '../../game/systems/profile_settings_service.dart';
 import '../../game/registry/content_database.dart';
 import '../../net/discovery.dart';
 import '../../net/host_session.dart';
@@ -31,7 +32,7 @@ class _HostLobbyScreenState extends State<HostLobbyScreen> {
   List<String> _addresses = const <String>[];
   String? _error;
   bool _opening = false;
-  GameDifficulty _difficulty = GameDifficulty.normal;
+  final GameDifficulty _difficulty = ProfileSettingsService.instance.difficulty;
   LevelDef _level = ContentDatabase.instance!.levels.all.first;
 
   @override
@@ -177,23 +178,6 @@ class _HostLobbyScreenState extends State<HostLobbyScreen> {
               ),
               const SizedBox(height: 24),
               _levelPicker(),
-              DropdownButton<GameDifficulty>(
-                value: _difficulty,
-                dropdownColor: const Color(0xFF2C2C44),
-                style: const TextStyle(color: Colors.white),
-                items: [
-                  for (final d in GameDifficulty.values)
-                    DropdownMenuItem(
-                        value: d, child: Text(d.name.toUpperCase()))
-                ],
-                onChanged: state.started
-                    ? null
-                    : (value) {
-                        if (value == null) return;
-                        setState(() => _difficulty = value);
-                        session.configureMatch(_level.id, difficulty: value);
-                      },
-              ),
               if (state.matchConfig != null)
                 Text(
                     '${_difficulty.name.toUpperCase()} · ${state.count} chefs · '

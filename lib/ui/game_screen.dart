@@ -7,6 +7,7 @@ import '../game/chaos_kitchen_game.dart';
 import '../game/level/level_def.dart';
 import 'hud.dart';
 import '../game/systems/match_balance.dart';
+import '../game/systems/profile_settings_service.dart';
 import '../game/systems/progression_service.dart';
 import 'results_screen.dart';
 import 'touch_controls.dart';
@@ -18,12 +19,12 @@ class GameScreen extends StatefulWidget {
     super.key,
     required this.level,
     required this.playerCount,
-    this.difficulty = GameDifficulty.normal,
+    this.difficulty,
   });
 
   final LevelDef level;
   final int playerCount;
-  final GameDifficulty difficulty;
+  final GameDifficulty? difficulty;
 
   @override
   State<GameScreen> createState() => _GameScreenState();
@@ -39,7 +40,7 @@ class _GameScreenState extends State<GameScreen> {
     game = ChaosKitchenGame(
       level: widget.level,
       playerCount: widget.playerCount,
-      difficulty: widget.difficulty,
+      difficulty: widget.difficulty ?? ProfileSettingsService.instance.difficulty,
       onFinished: _onFinished,
     );
     // Edge-to-edge, chrome-free play area on phones and tablets.

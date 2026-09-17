@@ -5,7 +5,6 @@ import '../game/level/level_def.dart';
 import '../game/registry/content_database.dart';
 import 'components/game_top_bar.dart';
 import 'game_screen.dart';
-import 'match_setup_dialog.dart';
 import '../game/systems/progression_service.dart';
 import 'pixel_ui.dart';
 
@@ -586,14 +585,10 @@ class _LevelCardState extends State<_LevelCard> {
           onTap: locked
               ? null
               : () async {
-                  final difficulty = await showMatchSetup(
-                      context, widget.level, widget.playerCount);
-                  if (!context.mounted || difficulty == null) return;
                   await Navigator.of(context).push(MaterialPageRoute<void>(
                       builder: (_) => GameScreen(
                           level: widget.level,
-                          playerCount: widget.playerCount,
-                          difficulty: difficulty)));
+                          playerCount: widget.playerCount)));
                   if (mounted) setState(() {});
                 },
           child: Transform.translate(
