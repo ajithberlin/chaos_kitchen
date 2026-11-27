@@ -41,8 +41,7 @@ sealed class StationBehavior {
               .toList(growable: false),
           holdSeconds: (json['holdSeconds'] as num?)?.toDouble() ?? 1,
           effect: json['effect'] as String?,
-          produces:
-              rawProduces.map((key, value) => MapEntry(key, '$value')),
+          produces: rawProduces.map((key, value) => MapEntry(key, '$value')),
           doneSfx: json['doneSfx'] as String?,
           doneMessage: json['doneMessage'] as String?,
         );
@@ -134,12 +133,22 @@ class TrashBehavior extends StationBehavior {
   const TrashBehavior();
 }
 
-/// Conveyor belt tile. Parsed in Phase A; movement arrives in Phase B.
+/// A counter belt that moves a held item into the next free work surface.
 class ConveyorBehavior extends StationBehavior {
   const ConveyorBehavior({required this.dir, required this.speed});
 
   /// Cardinal direction: `N`, `E`, `S` or `W`.
   final String dir;
+  int get dx => dir == 'E'
+      ? 1
+      : dir == 'W'
+          ? -1
+          : 0;
+  int get dy => dir == 'S'
+      ? 1
+      : dir == 'N'
+          ? -1
+          : 0;
 
   /// Pixels per second.
   final double speed;
@@ -181,9 +190,8 @@ class TileDef {
   final StationBehavior? stationBehavior;
 
   /// True when this tile's station needs a live Station instance for
-  /// interaction state (everything except conveyors, which are stateless).
-  bool get needsStation =>
-      stationBehavior != null && stationBehavior is! ConveyorBehavior;
+  /// interaction state, including food in transit on belts.
+  bool get needsStation => stationBehavior != null;
 
   factory TileDef.fromJson(Map<String, dynamic> json) {
     final station = json['station'];
@@ -194,8 +202,7 @@ class TileDef {
       sprite: json['sprite'] as String? ??
           (throw ContentParseException('tile ${json['id']} missing sprite')),
       walkable: json['walkable'] as bool? ??
-          (throw ContentParseException(
-              'tile ${json['id']} missing walkable')),
+          (throw ContentParseException('tile ${json['id']} missing walkable')),
       flammable: json['flammable'] as bool? ?? false,
       canHoldItem: json['canHoldItem'] as bool? ?? false,
       fallbackColorArgb: _parseColor(json['fallbackColor']),

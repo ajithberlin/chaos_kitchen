@@ -1,7 +1,7 @@
 ---
 name: tileset-asset-extender
 description: >-
-  Add or generate new assets and insert them into an existing tileset / sprite sheet PNG (game map objects and area tiles). Use when the user asks to "add an asset to this tileset", "generate a building/tree/prop and put it in the tileset", "extend the tileset with ...", "add a road/grass/river area tile to the sheet", or provides a tileset image and wants one or more objects or area tiles appended in the same style and grid. Handles grid detection, AI asset generation with alpha-zero transparent PNG backgrounds (or green/magenta fallback cleanup), grid-snapped bottom-anchored insertion without overlaps, canvas extension, seamless area-tile slicing, and final validation. Do NOT use for building full tilemap layouts (tilemap-blocks-gen / tilemap-reference-gen), character spritesheets (pixel-spritesheet-gen), or extracting objects from AI sheets (tile-object-extractor).
+  Generate isometric kitchen tiles, or add new assets and insert them into an existing tileset / sprite sheet PNG (game map objects and area tiles). Use when the user asks to "add an asset to this tileset", "generate a building/tree/prop and put it in the tileset", "extend the tileset with ...", "add a road/grass/river area tile to the sheet", or provides a tileset image and wants one or more objects or area tiles appended in the same style and grid. Handles grid detection, AI asset generation with alpha-zero transparent PNG backgrounds (or green/magenta fallback cleanup), grid-snapped bottom-anchored insertion without overlaps, canvas extension, seamless area-tile slicing, and final validation. Do NOT use for building full tilemap layouts (tilemap-blocks-gen / tilemap-reference-gen), character spritesheets (pixel-spritesheet-gen), or extracting objects from AI sheets (tile-object-extractor).
 ---
 
 # Tileset Asset Extender
@@ -9,6 +9,12 @@ description: >-
 Append newly generated or user-provided assets to an existing tileset PNG so
 they sit on the same grid, in the same style, without disturbing existing
 content.
+
+## Chaos Kitchen isometric atlas
+
+From the repository root, run `python3 tools/build_isometric_art.py` with Pillow installed. The generator reads the registered levels, tile behaviors, animation frames and food icons, then builds the runtime atlases and shift previews. Extend `make_tile` for a new silhouette and `PALETTES` for a new theme. Register its sheet as `iso_<theme>` in the content index. The level tileset selects the theme.
+
+When generating a reference for a new station, prompt for “a single three-quarter isometric pixel-art [station], parallel 2:1 cabinet edges, visible top and two vertical sides, darkest right face, upper-left light, hard pixel clusters, transparent PNG.” The shipped cell is 64×64 RGBA. Place the footprint centre at (32,48), with the rear tip at (32,32). Keep an entire animation on this pivot. Review the generated shift card with the prop behind and in front of neighboring counters. Run `dart run tools/validate_content.dart` and `python3 -m unittest test/isometric_assets_test.py` after regeneration.
 
 ## Workflow
 

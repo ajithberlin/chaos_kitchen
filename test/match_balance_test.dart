@@ -13,7 +13,7 @@ void main() {
     });
   });
   test('all authored combinations resolve immutable valid configs', () {
-    expect(db.levels.all.length, 13);
+    expect(db.levels.all.length, 18);
     for (final level in db.levels.all) {
       for (final difficulty in GameDifficulty.values) {
         for (var players = 1; players <= 6; players++) {

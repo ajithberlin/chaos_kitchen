@@ -2,7 +2,7 @@
 name: pixel-game-asset-prep
 description: >
   Convert AI-generated images into game-ready 2D assets: character spritesheets
-  (idle/walk/run/talk x 4 directions) and top-down pixel-art scene maps. Use
+  (idle/walk/run/talk x 4 directions) and isometric or top-down pixel-art scene maps. Use
   whenever a user provides AI-generated spritesheets or map images (Midjourney,
   DALL-E, Stable Diffusion, etc.) and wants them turned into usable game assets
   for Flame/Bonfire, Unity, Godot, or any 2D engine. Triggers: "use this
@@ -20,6 +20,10 @@ description: >
 
 Turn AI-generated spritesheets and scene maps into engine-ready assets.
 Core truth: **AI images are never on a clean grid — inspect and segment, never assume.**
+
+## Isometric assets in Chaos Kitchen
+
+Prepare a transparent 64×64 fixture cell with a 64×32 footprint centred at (32,48). Preserve upright cabinet sides, equipment and food silhouettes. Inspect the image over both dark and cream backgrounds. For generated kitchens use the project tileset-asset-extender's isometric atlas workflow. Keep collisions and spawns in the ASCII level data so a change to the artwork leaves its interaction footprint intact.
 
 ## Background contract — alpha first
 

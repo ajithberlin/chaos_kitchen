@@ -104,13 +104,13 @@ void main() {
           .map(levelArtAsset)
           .toList(),
       const [
-        'assets/images/ui/generated/levels/world1_1_first_shift.png',
-        'assets/images/ui/generated/levels/world1_2_lunch_rush.png',
-        'assets/images/ui/generated/levels/world1_3_hot_kitchen.png',
-        'assets/images/ui/generated/levels/world1_4_double_shift.png',
-        'assets/images/ui/generated/levels/world1_5_dishes_kitchen.png',
-        'assets/images/ui/generated/levels/world1_6_cafe_service.png',
-        'assets/images/ui/generated/levels/world1_boss_dinner_inferno.png',
+        'assets/images/ui/generated/levels/iso_1-1.png',
+        'assets/images/ui/generated/levels/iso_1-2.png',
+        'assets/images/ui/generated/levels/iso_1-3.png',
+        'assets/images/ui/generated/levels/iso_1-4.png',
+        'assets/images/ui/generated/levels/iso_1-5.png',
+        'assets/images/ui/generated/levels/iso_1-6.png',
+        'assets/images/ui/generated/levels/iso_1-Boss.png',
       ],
     );
   });

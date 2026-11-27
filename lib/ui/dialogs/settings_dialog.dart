@@ -460,7 +460,7 @@ class _SettingsDialogState extends State<SettingsDialog> {
       ),
       child: const Column(
         children: [
-          _ControlGuideRow(keycap: 'W A S D', desc: 'Move chef around kitchen'),
+          _ControlGuideRow(keycap: 'W A S D', desc: 'Move along tile edges (W ↗, D ↘, S ↙, A ↖)'),
           SizedBox(height: 6),
           _ControlGuideRow(keycap: 'SPACE', desc: 'Interact / Chop / Wash / Put down'),
           SizedBox(height: 6),

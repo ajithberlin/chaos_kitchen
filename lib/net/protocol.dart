@@ -250,18 +250,21 @@ class StationSnapshot {
     this.item,
     this.progress = 0,
     this.cooking = false,
+    this.effect,
   });
 
   final int index;
   final String? item;
   final double progress;
   final bool cooking;
+  final String? effect;
 
   List<dynamic> toJson() => <dynamic>[
         index,
         item,
         _round(progress),
         cooking ? 1 : 0,
+        if (effect != null) effect,
       ];
 
   factory StationSnapshot.fromJson(List<dynamic> j) => StationSnapshot(
@@ -269,6 +272,7 @@ class StationSnapshot {
         item: j[1] as String?,
         progress: (j[2] as num?)?.toDouble() ?? 0,
         cooking: ((j[3] as num?) ?? 0) != 0,
+        effect: j.length > 4 ? j[4] as String? : null,
       );
 }
 

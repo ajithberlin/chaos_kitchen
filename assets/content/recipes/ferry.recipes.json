@@ -1,0 +1,29 @@
+{
+  "recipes": [
+    {
+      "id": "deck_breakfast",
+      "label": "Deck Breakfast",
+      "requires": [
+        "coffee",
+        "bun"
+      ],
+      "baseScore": 85,
+      "timeLimit": 65,
+      "weight": 2,
+      "plateSprite": "deck_breakfast_dish"
+    },
+    {
+      "id": "galley_bento",
+      "label": "Galley Bento",
+      "requires": [
+        "sushi",
+        "tomato_chopped",
+        "patty_cooked"
+      ],
+      "baseScore": 125,
+      "timeLimit": 85,
+      "weight": 2,
+      "plateSprite": "galley_bento_dish"
+    }
+  ]
+}

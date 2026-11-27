@@ -1,7 +1,7 @@
 ---
 name: pixel-spritesheet-gen
 description: >
-  Generate AI image prompts for game character spritesheets that are actually
+  Generate isometric or orthogonal AI image prompts for game character spritesheets that are actually
   extractable — then score, verify, and pack them into a uniform-grid atlas
   (one transparent PNG + one JSON). Use when the user wants a pixel-art /
   cartoon character spritesheet (idle/walk/run/talk rows or direction rows)
@@ -36,6 +36,12 @@ engine-ready atlas.
 
 Core truth: **an AI spritesheet's value is decided by background, spacing,
 and uniformity — not by how pretty the character is.**
+
+## Isometric kitchen chefs
+
+For a new diagonal sheet specify front-left, front-right, rear-left and rear-right, a single fixed three-quarter camera, an upright body and the same foot-contact pixel in every idle and walk frame. Generate a back and a front three-quarter view for each action and mirror symmetrical pairs. Keep held dishes separate so the game can change them at runtime. Preview the frames on a 64×32 diamond, facing each of its four neighboring centres.
+
+For compatibility with Chaos Kitchen's existing 48×48 character loader, map the planned facing views to the supported row names in the character sidecar and update the facing-to-row mapping if adding diagonal rows. Runtime interaction directions are logical grid axes. East projects down-right, south down-left, west up-left and north up-right.
 
 ## Core Basics (non-negotiable output rules)
 

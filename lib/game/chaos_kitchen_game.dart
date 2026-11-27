@@ -24,6 +24,9 @@ import 'components/station.dart';
 import 'components/thrown_item.dart';
 import 'content_loader.dart';
 import 'level/grid.dart';
+import 'level/galley_gate.dart';
+import 'level/serving_cart.dart';
+import 'level/isometric_projection.dart';
 import 'level/level_def.dart';
 import 'level/level_loader.dart';
 import 'registry/content_database.dart';
@@ -34,6 +37,9 @@ import 'systems/order_system.dart';
 import 'systems/scoring.dart';
 import 'systems/plate_inventory.dart';
 import 'systems/match_balance.dart';
+
+part 'kitchen_renderer.dart';
+part 'service_queue.dart';
 
 /// Result passed back to Flutter when the level ends.
 class GameResult {
@@ -73,7 +79,8 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
     this.matchConfig,
     this.roster = const <LobbyPlayer>[],
     this.localPlayerId = 0,
-  }) : audioManager = audioManager ?? AudioManager.instance;
+  })  : audioManager = audioManager ?? AudioManager.instance,
+        super(world: _KitchenWorld());
 
   final LevelDef level;
   final GameDifficulty difficulty;
@@ -106,6 +113,9 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
   // --- State ---
   late AssetManifest manifest;
   late Grid grid;
+  final carts = <ServingCart>[];
+  final _belts = <Station>[];
+  final gates = <int, GalleyGate>{};
   late LoadedLevel levelData;
   final List<Station> stations = [];
   final List<Player> players = [];
@@ -142,8 +152,7 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
   final Vector2 _joystick = Vector2.zero();
   bool _joystickActive = false;
 
-  /// Invisible marker the camera follows (midpoint of every player).
-  final PositionComponent _cameraTarget = PositionComponent();
+  late final IsometricProjection projection;
   bool _gridReady = false;
 
   /// Press order of each key, used to disambiguate facing when the character is
@@ -161,6 +170,9 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
   /// Slot index the mobile joystick drives (first local player).
   int _localTouchPlayerIndex = 0;
 
+  double get transportTime =>
+      level.serviceStops?.travelTime(elapsed) ?? elapsed;
+
   double get timeLeft => (level.duration - elapsed).clamp(0.0, 1e9);
 
   @override
@@ -170,6 +182,10 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
     manifest = await AssetManifest.load(ContentDatabase.instance!);
     levelData = LevelLoader.load(level);
     grid = levelData.grid;
+    projection = IsometricProjection(grid.cols, grid.rows);
+    for (final gate in GalleyGate.load(level)) {
+      gates[grid.index(gate.col, gate.row)] = gate;
+    }
     stations.addAll(levelData.stations);
     _gridReady = true;
 
@@ -189,13 +205,17 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
     world.add(fire);
 
     world.add(KitchenRenderer());
-    world.add(FireRenderer());
 
     _buildStationIndex();
+    _belts.addAll(stations.where((s) => s.behavior is ConveyorBehavior));
+    for (final mover
+        in level.movers.where((m) => m.stationRef == 'rail_cart')) {
+      final home = mover.path.first;
+      carts.add(ServingCart(levelData.stationAt(home[0], home[1])!, mover));
+    }
     await _spawnPlayers();
 
-    world.add(_cameraTarget);
-    _setupCamera();
+    _frameKitchen();
 
     unawaited(audioManager.playBgm(AudioManager.bgmLevel));
   }
@@ -292,62 +312,44 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
   }
 
   // ---------------------------------------------------------------
-  // Camera (full-screen cover view that follows the players)
+  // Isometric camera
   // ---------------------------------------------------------------
+
+  @override
+  Color backgroundColor() => level.tileset == 'ferry'
+      ? const Color(0xff203e50)
+      : const Color(0xff292838);
 
   @override
   void onGameResize(Vector2 size) {
     super.onGameResize(size);
-    _applyCameraZoom();
-    _clampCamera();
+    _frameKitchen();
   }
 
-  /// Zooms so the level always fills the screen (no letterbox bars) and the
-  /// camera has room to move.
-  void _applyCameraZoom() {
+  void _frameKitchen() {
     if (!_gridReady || size.x <= 0 || size.y <= 0) return;
-    final worldWidth = grid.cols * Grid.tileSize.toDouble();
-    final worldHeight = grid.rows * Grid.tileSize.toDouble();
-    camera.viewfinder.zoom = max(size.x / worldWidth, size.y / worldHeight);
-  }
-
-  void _setupCamera() {
-    camera.viewfinder.anchor = Anchor.center;
-    _applyCameraZoom();
-    _cameraTarget.position = _playersCenter();
-    camera.follow(_cameraTarget, maxSpeed: 560, snap: true);
-    _clampCamera();
-  }
-
-  Vector2 _playersCenter() {
-    if (players.isEmpty) return Vector2.zero();
-    final center = Vector2.zero();
-    for (final p in players) {
-      center.add(p.position);
-    }
-    return center / players.length.toDouble();
-  }
-
-  /// Keeps the viewport inside the level bounds, centring the axis when the
-  /// whole level is already visible on it.
-  void _clampCamera() {
-    if (!_gridReady) return;
-    final worldWidth = grid.cols * Grid.tileSize.toDouble();
-    final worldHeight = grid.rows * Grid.tileSize.toDouble();
-    final view = camera.viewport.size;
-    final zoom = camera.viewfinder.zoom;
-    if (view.x <= 0 || view.y <= 0 || zoom <= 0) return;
-
-    final halfWidth = view.x / (2 * zoom);
-    final halfHeight = view.y / (2 * zoom);
-    final target = _cameraTarget.position;
-    final x = halfWidth * 2 >= worldWidth
-        ? worldWidth / 2
-        : target.x.clamp(halfWidth, worldWidth - halfWidth).toDouble();
-    final y = halfHeight * 2 >= worldHeight
-        ? worldHeight / 2
-        : target.y.clamp(halfHeight, worldHeight - halfHeight).toDouble();
-    camera.viewfinder.position = Vector2(x, y);
+    final area = projection.bounds;
+    final top = min(size.y * .33, size.x < 720 ? 170.0 : 104.0);
+    final height = size.y - top - 12;
+    if (height <= 0) return;
+    final fit = min(size.x / area.width, height / area.height);
+    // On small solo screens follow the chef so the worktops stay legible.
+    final follow = (playerCount == 1 || isNetworked) && players.isNotEmpty;
+    final zoom = follow ? max(.88, fit) : fit;
+    final player = follow ? (_localPlayer() ?? players.first) : null;
+    final aim = player == null
+        ? area.center
+        : projection.project(player.position.x, player.position.y);
+    double center(double target, double low, double high, double span) =>
+        span >= high - low
+            ? (low + high) / 2
+            : target.clamp(low + span / 2, high - span / 2).toDouble();
+    camera.viewfinder.zoom = zoom;
+    camera.viewfinder.position = Vector2(
+      center(aim.dx, area.left, area.right, size.x / zoom),
+      center(aim.dy, area.top, area.bottom, height / zoom) -
+          (top - 12) / (2 * zoom),
+    );
   }
 
   Vector2 _spawnPixel(List<int> tile) =>
@@ -438,7 +440,14 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
       return;
     }
 
+    final previousTravel = transportTime;
+    final wasStopped = level.serviceStops?.stopped(elapsed);
     elapsed += dt;
+    if (wasStopped != null &&
+        wasStopped != level.serviceStops!.stopped(elapsed)) {
+      showMessage(
+          wasStopped ? 'Tram departing' : 'Platform stop · belts paused', 1.2);
+    }
     scoring.update(dt);
 
     plates.beginFrame();
@@ -466,12 +475,12 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
     _keyDownEvents.clear();
 
     _updateStoves(dt);
+    _advanceBelts(transportTime - previousTravel);
 
     if (elapsed >= level.duration) {
       _finish();
     }
-    _cameraTarget.position.setFrom(_playersCenter());
-    _clampCamera();
+    _frameKitchen();
     _publishSnapshotIfHost(dt);
     _pushHud();
   }
@@ -501,8 +510,7 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
     for (final p in players) {
       _syncSprintEffect(p);
     }
-    _cameraTarget.position.setFrom(_playersCenter());
-    _clampCamera();
+    _frameKitchen();
     _pushHud();
   }
 
@@ -533,8 +541,10 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
     var joystickDriven = false;
 
     if (p.playerIndex == _localTouchPlayerIndex && _joystickActive) {
-      dx = _joystick.x;
-      dy = _joystick.y;
+      final ground =
+          IsometricProjection.groundDirection(_joystick.x, _joystick.y);
+      dx = ground.dx;
+      dy = ground.dy;
       joystickDriven = true;
     } else {
       if (_keys.contains(c.left)) dx -= 1;
@@ -613,6 +623,7 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
               item: st.item?.netId,
               progress: st.progress,
               cooking: st.cooking,
+              effect: _desiredStationEffects[grid.index(st.gx, st.gy)],
             ),
       ],
       fireTiles: fire.burning.toList(growable: false),
@@ -661,18 +672,21 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
       st.progress = 0;
       st.cooking = false;
     }
+    _desiredStationEffects.clear();
     for (final ss in snap.stations) {
       final st = _stationByIndex[ss.index];
       if (st == null) continue;
       st.item = ss.item == null ? null : Item.fromNetId(ss.item!);
       st.progress = ss.progress;
       st.cooking = ss.cooking;
+      if (ss.effect != null) _desiredStationEffects[ss.index] = ss.effect!;
     }
 
     fire.burning
       ..clear()
       ..addAll(snap.fireTiles);
 
+    _syncStationEffects();
     _netOrders = snap.orders;
   }
 
@@ -717,7 +731,7 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
     }
 
     final tile = p.facingTile;
-    if (levelData.stationAt(tile[0], tile[1]) == null) {
+    if (stationAt(tile[0], tile[1]) == null) {
       _interactionTargets.remove(p.playerIndex);
       return false;
     }
@@ -812,8 +826,7 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
   }
 
   double _sprintWindAngle(Vector2 facing) {
-    if (facing.x != 0) return facing.x > 0 ? 0 : pi;
-    return facing.y > 0 ? -pi / 2 : pi / 2;
+    return atan2((facing.x + facing.y) / 2, facing.x - facing.y);
   }
 
   /// Cardinal facing for the current input. When moving diagonally the
@@ -841,11 +854,20 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
     return true;
   }
 
+  bool gateClosed(GalleyGate gate) {
+    if (!gate.scheduledClosed(elapsed)) return false;
+    // Let the last chef clear the whole footprint before the arm rises.
+    final clearance = gate.footprint.inflate(Player.hitRadius);
+    return !players.any((p) => clearance.contains(p.position.toOffset()));
+  }
+
   /// True if a pixel (game coordinates) lies on a walkable, non-burning tile.
   bool isPixelFree(double px, double py) {
     final gx = ((px - worldOffsetX) / Grid.tileSize).floor();
     final gy = ((py - worldOffsetY) / Grid.tileSize).floor();
     if (!grid.walkable(gx, gy)) return false;
+    final gate = gates[grid.index(gx, gy)];
+    if (gate != null && gateClosed(gate)) return false;
     if (fire.isBurning(gx, gy)) return false;
     return true;
   }
@@ -854,9 +876,47 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
   // Interactions (GDD 4.2)
   // ---------------------------------------------------------------
 
+  Station? stationAt(int x, int y) {
+    if (!grid.inside(x, y)) return null;
+    for (final cart in carts) {
+      final pos = cart.position(transportTime);
+      if ((pos.dx / Grid.tileSize).floor() == x &&
+          (pos.dy / Grid.tileSize).floor() == y) {
+        return cart.station;
+      }
+    }
+    final fixed = _stationByIndex[grid.index(x, y)];
+    return fixed?.tileDef.id == 'rail_cart' ? null : fixed;
+  }
+
+  void _advanceBelts(double dt) {
+    if (_belts.isEmpty) return;
+    final received = <Station>{};
+    for (final belt in _belts) {
+      if (belt.item == null || received.contains(belt)) continue;
+      final drive = belt.behavior as ConveyorBehavior;
+      final next = stationAt(belt.gx + drive.dx, belt.gy + drive.dy);
+      if (next == null ||
+          next.item != null ||
+          (next.behavior is! ConveyorBehavior &&
+              next.behavior is! StorageBehavior)) {
+        belt.progress = 0;
+        continue;
+      }
+      belt.progress += dt * drive.speed / Grid.tileSize;
+      if (belt.progress >= 1) {
+        next.item = belt.item;
+        next.progress = 0;
+        belt.item = null;
+        belt.progress = 0;
+        received.add(next);
+      }
+    }
+  }
+
   void _onInteract(Player p) {
     final t = p.facingTile;
-    final st = levelData.stationAt(t[0], t[1]);
+    final st = stationAt(t[0], t[1]);
     if (st == null) return;
 
     switch (st.behavior) {
@@ -905,6 +965,8 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
         _useStorageStation(p, st);
         break;
       case ConveyorBehavior():
+        _useStorageStation(p, st);
+        break;
       case null:
         break;
     }
@@ -1070,7 +1132,7 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
       return true;
     }
 
-    final st = levelData.stationAt(t[0], t[1]);
+    final st = stationAt(t[0], t[1]);
     if (st == null) return false;
     if (_isWasher(st)) {
       if (p.held != null) return false;
@@ -1240,7 +1302,7 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
     t.removeFromParent();
     final gx = ((t.position.x - worldOffsetX) / Grid.tileSize).floor();
     final gy = ((t.position.y - worldOffsetY) / Grid.tileSize).floor();
-    final st = levelData.stationAt(gx, gy);
+    final st = stationAt(gx, gy);
     final behavior = st?.behavior;
     // Cookers and restricted processors (stove, sink) reject thrown items.
     final rejectsThrows = behavior is CookerBehavior ||
@@ -1309,149 +1371,5 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
       dirtyPlates: plates.dirtyTotal,
       difficulty: config.difficulty.label,
     );
-  }
-}
-
-/// Draws the grid, stations, items on stations, floor items and progress
-/// indicators. Players / fire / thrown items render above this.
-class KitchenRenderer extends PositionComponent
-    with HasGameReference<ChaosKitchenGame> {
-  KitchenRenderer();
-
-  static final Paint _barBg = Paint()..color = const Color(0x99000000);
-  static final Paint _barFg = Paint()..color = const Color(0xFF66BB6A);
-  static final Paint _ringPaint = Paint()
-    ..color = const Color(0xFFFFEE58)
-    ..style = PaintingStyle.stroke
-    ..strokeWidth = 3;
-
-  @override
-  int get priority => -10;
-
-  @override
-  void render(Canvas canvas) {
-    super.render(canvas);
-    final game = this.game;
-    final grid = game.grid;
-    final db = ContentDatabase.instance;
-    const ts = Grid.tileSize;
-
-    // Tiles.
-    for (var y = 0; y < grid.rows; y++) {
-      for (var x = 0; x < grid.cols; x++) {
-        final tileId = grid.at(x, y);
-        final def = db?.tiles.maybe(tileId);
-        final rect = Rect.fromLTWH(
-          ChaosKitchenGame.worldOffsetX + x * ts.toDouble(),
-          ChaosKitchenGame.worldOffsetY + y * ts.toDouble(),
-          ts.toDouble(),
-          ts.toDouble(),
-        );
-        final animation = def?.animation;
-        final name = animation != null &&
-                animation.frames.isNotEmpty &&
-                animation.fps > 0 &&
-                animation.fps.isFinite
-            ? animation.frames[(game.elapsed * animation.fps).floor() %
-                animation.frames.length]
-            : def?.sprite ?? tileId;
-        // Prefer the level's own tile sheet; fall back to any sheet that
-        // carries the sprite (item/plate sprites on station tiles etc.).
-        final themeSheet = game.manifest.tileSheetFor(game.level.tileset);
-        // Transparent food dispensers and props need the theme floor below.
-        if (themeSheet?.image != null && themeSheet!.has('floor_a')) {
-          themeSheet.sprite('floor_a').renderRect(canvas, rect);
-        }
-        final sheet = (themeSheet != null && themeSheet.has(name))
-            ? themeSheet
-            : game.manifest.spriteSheetFor(name);
-        if (sheet != null && sheet.image != null && sheet.has(name)) {
-          sheet.sprite(name).renderRect(canvas, rect);
-        } else {
-          canvas.drawRect(rect,
-              Paint()..color = Color(def?.fallbackColorArgb ?? 0xFF000000));
-        }
-      }
-    }
-
-    // Station contents + progress.
-    for (final st in game.stations) {
-      final baseX = ChaosKitchenGame.worldOffsetX + st.gx * ts.toDouble();
-      final baseY = ChaosKitchenGame.worldOffsetY + st.gy * ts.toDouble();
-      final it = st.item;
-      if (it != null) {
-        final dst = Rect.fromLTWH(baseX + 4, baseY + 4, ts - 8.0, ts - 8.0);
-        final sheet = game.manifest.spriteSheetFor(it.spriteName);
-        if (sheet != null && sheet.image != null) {
-          sheet.sprite(it.spriteName).renderRect(canvas, dst);
-        } else {
-          canvas.drawRect(dst, Paint()..color = const Color(0xFFFFF176));
-        }
-      }
-      final isRack = st.behavior is DispenserBehavior &&
-          (st.behavior as DispenserBehavior).item == 'plate';
-      if (isRack || game._isWasher(st)) {
-        final label = isRack
-            ? '${game.plates.cleanCount} clean'
-            : '${game.plates.dirtyTotal} dirty';
-        final builder = ParagraphBuilder(
-            ParagraphStyle(fontSize: 8, textAlign: TextAlign.center))
-          ..pushStyle(TextStyle(color: const Color(0xFFFFFFFF), fontSize: 8))
-          ..addText(label);
-        final paragraph = builder.build()
-          ..layout(const ParagraphConstraints(width: 48));
-        canvas.drawRect(Rect.fromLTWH(baseX - 8, baseY + ts - 1, 48, 11),
-            Paint()..color = const Color(0xDD171727));
-        canvas.drawParagraph(paragraph, Offset(baseX - 8, baseY + ts));
-      }
-      // Chop / wash progress bar.
-      if (st.behavior is ProcessorBehavior && st.progress > 0) {
-        final frac = st.progress.clamp(0.0, 1.0);
-        canvas.drawRect(
-          Rect.fromLTWH(baseX + 2, baseY - 5, ts - 4.0, 4),
-          _barBg,
-        );
-        canvas.drawRect(
-          Rect.fromLTWH(baseX + 2, baseY - 5, (ts - 4.0) * frac, 4),
-          _barFg,
-        );
-      }
-      // Cooker progress ring (green -> yellow -> red by cook stage).
-      if (st.behavior is CookerBehavior && st.cooking) {
-        final itemId = st.item?.itemId;
-        final stages = itemId == null ? null : game._cookStagesFor(itemId);
-        if (stages != null && stages.isNotEmpty) {
-          final frac = (st.progress / stages.last.at).clamp(0.0, 1.0);
-          final warned =
-              stages.any((stage) => stage.warn && st.progress >= stage.at);
-          final color = st.progress < stages.first.at
-              ? const Color(0xFF66BB6A)
-              : (warned ? const Color(0xFFEF5350) : const Color(0xFFFFEE58));
-          canvas.drawArc(
-            Rect.fromLTWH(baseX + 3, baseY + 3, ts - 6.0, ts - 6.0),
-            -pi / 2,
-            2 * pi * frac,
-            false,
-            _ringPaint..color = color,
-          );
-        }
-      }
-    }
-
-    // Floor items.
-    for (final f in game.floorItems) {
-      final dst = Rect.fromLTWH(
-        ChaosKitchenGame.worldOffsetX + (f.gx * ts).toDouble() + 6.0,
-        ChaosKitchenGame.worldOffsetY + (f.gy * ts).toDouble() + 6.0,
-        ts - 12.0,
-        ts - 12.0,
-      );
-      final sheet = game.manifest.spriteSheetFor(f.item.spriteName);
-      if (sheet != null && sheet.image != null) {
-        sheet.sprite(f.item.spriteName).renderRect(canvas, dst);
-      } else {
-        canvas.drawRect(dst, Paint()..color = const Color(0xFFFFCC80));
-      }
-    }
   }
 }

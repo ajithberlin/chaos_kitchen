@@ -1,0 +1,21 @@
+{
+  "tile_size": 256,
+  "tiles": {
+    "tram_far": [
+      0,
+      0
+    ],
+    "tram_near": [
+      1,
+      0
+    ],
+    "terminal_far": [
+      2,
+      0
+    ],
+    "terminal_near": [
+      3,
+      0
+    ]
+  }
+}

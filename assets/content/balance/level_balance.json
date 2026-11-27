@@ -1,5 +1,5 @@
 {
-  "status": "Provisional tuning. Preparation budgets are conservative estimates, not measurements. Existing maps support 1\u20136 provisionally; station capacity, washer contention and throughput require playtests and layout variants.",
+  "status": "Provisional tuning. Preparation budgets are conservative estimates, not measurements. Existing maps support 1–6 provisionally; station capacity, washer contention and throughput require playtests and layout variants.",
   "levels": {
     "1-1": {
       "baseDishTarget": 4,
@@ -318,6 +318,132 @@
         "hawker_recipe_1": 30,
         "hawker_recipe_2": 35,
         "hawker_recipe_3": 40
+      }
+    },
+    "8-1": {
+      "baseDishTarget": 3,
+      "recipePools": {
+        "easy": [
+          "sushi",
+          "coffee"
+        ],
+        "normal": [
+          "sushi",
+          "coffee",
+          "deck_breakfast"
+        ],
+        "hard": [
+          "deck_breakfast",
+          "coffee",
+          "sushi"
+        ]
+      },
+      "preparationEstimates": {
+        "sushi": 16,
+        "coffee": 16,
+        "deck_breakfast": 26
+      }
+    },
+    "8-2": {
+      "baseDishTarget": 4,
+      "recipePools": {
+        "easy": [
+          "sushi",
+          "salad"
+        ],
+        "normal": [
+          "sushi",
+          "salad",
+          "galley_bento"
+        ],
+        "hard": [
+          "galley_bento",
+          "salad",
+          "sushi"
+        ]
+      },
+      "preparationEstimates": {
+        "sushi": 16,
+        "salad": 23,
+        "galley_bento": 40
+      }
+    },
+    "8-3": {
+      "baseDishTarget": 5,
+      "recipePools": {
+        "easy": [
+          "deck_breakfast",
+          "galley_bento"
+        ],
+        "normal": [
+          "deck_breakfast",
+          "galley_bento",
+          "burger",
+          "deluxe"
+        ],
+        "hard": [
+          "deluxe",
+          "burger",
+          "galley_bento",
+          "deck_breakfast"
+        ]
+      },
+      "preparationEstimates": {
+        "deck_breakfast": 26,
+        "galley_bento": 40,
+        "burger": 35,
+        "deluxe": 41
+      }
+    },
+    "9-1": {
+      "baseDishTarget": 5,
+      "recipePools": {
+        "easy": [
+          "salad",
+          "burger"
+        ],
+        "normal": [
+          "salad",
+          "burger",
+          "deluxe"
+        ],
+        "hard": [
+          "deluxe",
+          "burger",
+          "salad"
+        ]
+      },
+      "preparationEstimates": {
+        "salad": 23,
+        "burger": 35,
+        "deluxe": 41
+      }
+    },
+    "10-1": {
+      "baseDishTarget": 6,
+      "recipePools": {
+        "easy": [
+          "sushi",
+          "deck_breakfast"
+        ],
+        "normal": [
+          "sushi",
+          "deck_breakfast",
+          "galley_bento",
+          "deluxe"
+        ],
+        "hard": [
+          "deluxe",
+          "galley_bento",
+          "deck_breakfast",
+          "sushi"
+        ]
+      },
+      "preparationEstimates": {
+        "sushi": 16,
+        "deluxe": 41,
+        "deck_breakfast": 26,
+        "galley_bento": 40
       }
     }
   }

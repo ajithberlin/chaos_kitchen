@@ -3,6 +3,59 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+/// Raised pixel panel with a readable front face, a two-to-one top bevel,
+/// brass corner pins and a shaded right edge.
+class IsoPanelDecoration extends Decoration {
+  const IsoPanelDecoration(
+      {required this.face,
+      required this.trim,
+      this.highlight = const Color(0xfffff1ce),
+      this.bevel = 8});
+  final Color face, trim, highlight;
+  final double bevel;
+
+  @override
+  BoxPainter createBoxPainter([VoidCallback? onChanged]) =>
+      _IsoBoxPainter(this);
+
+  void paintSurface(Canvas c, Size size) {
+    final w = size.width.floorToDouble(), h = size.height.floorToDouble();
+    final e = bevel.clamp(2.0, (w / 3).clamp(2.0, 12.0)).floorToDouble();
+    final rise = (e / 2).floorToDouble().clamp(1.0, h / 2);
+    final p = Paint()..isAntiAlias = false;
+    void polygon(List<Offset> points, Color color) =>
+        c.drawPath(Path()..addPolygon(points, true), p..color = color);
+    polygon([Offset(0, rise), Offset(e, 0), Offset(w, 0), Offset(w - e, rise)],
+        Color.lerp(trim, highlight, .38)!);
+    polygon([
+      Offset(w - e, rise),
+      Offset(w, 0),
+      Offset(w, h - rise),
+      Offset(w - e, h)
+    ], Color.lerp(trim, const Color(0xff231e30), .58)!);
+    c.drawRect(Rect.fromLTRB(0, rise, w - e, h), p..color = trim);
+    c.drawRect(Rect.fromLTRB(2, rise + 2, w - e - 2, h - 2), p..color = face);
+    if (w > 55 && h > 28) {
+      for (final x in [4.0, w - e - 6]) {
+        c.drawRect(Rect.fromLTWH(x, rise + 4, 2, 2),
+            p..color = highlight.withValues(alpha: .7));
+      }
+    }
+  }
+}
+
+class _IsoBoxPainter extends BoxPainter {
+  _IsoBoxPainter(this.skin);
+  final IsoPanelDecoration skin;
+  @override
+  void paint(Canvas canvas, Offset offset, ImageConfiguration configuration) {
+    canvas.save();
+    canvas.translate(offset.dx, offset.dy);
+    skin.paintSurface(canvas, configuration.size!);
+    canvas.restore();
+  }
+}
+
 /// Shared visual language for the game's Flutter UI layer.
 abstract final class KitchenPalette {
   static const ink = Color(0xFF171527);
@@ -157,33 +210,9 @@ class _PixelFramePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final cut = radius.clamp(4, 12).toDouble();
-    final path = Path()
-      ..moveTo(cut, 0)
-      ..lineTo(size.width - cut, 0)
-      ..lineTo(size.width, cut)
-      ..lineTo(size.width, size.height - cut)
-      ..lineTo(size.width - cut, size.height)
-      ..lineTo(cut, size.height)
-      ..lineTo(0, size.height - cut)
-      ..lineTo(0, cut)
-      ..close();
-
-    canvas.drawPath(path, Paint()..color = fill);
-    canvas.drawPath(
-      path,
-      Paint()
-        ..color = border
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2,
-    );
-
-    if (size.width > 24 && size.height > 20) {
-      final shine = Paint()
-        ..color = highlight.withValues(alpha: 0.35)
-        ..strokeWidth = 1;
-      canvas.drawLine(const Offset(10, 7), Offset(size.width - 14, 7), shine);
-    }
+    IsoPanelDecoration(
+            face: fill, trim: border, highlight: highlight, bevel: radius)
+        .paintSurface(canvas, size);
   }
 
   @override
@@ -212,18 +241,7 @@ class PixelPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: padding,
-      decoration: BoxDecoration(
-        color: color,
-        border: Border.all(color: borderColor, width: 2),
-        borderRadius: BorderRadius.circular(7),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x990B0A16),
-            offset: Offset(0, 6),
-            blurRadius: 0,
-          ),
-        ],
-      ),
+      decoration: IsoPanelDecoration(face: color, trim: borderColor),
       child: child,
     );
   }
@@ -252,6 +270,13 @@ class PixelSticker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (source == PixelStickers.ticket) {
+      return Image.asset('assets/images/ui/iso_ticket.png',
+          width: size.width,
+          height: size.height,
+          fit: BoxFit.fill,
+          filterQuality: FilterQuality.none);
+    }
     return SizedBox(
       width: size.width,
       height: size.height,

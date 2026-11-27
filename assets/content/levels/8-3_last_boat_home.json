@@ -1,0 +1,83 @@
+{
+  "id": "8-3",
+  "name": "Last Boat Home",
+  "worldName": "Night Ferry",
+  "tileset": "ferry",
+  "legend": {
+    "#": "wall",
+    ".": "floor_a",
+    "C": "counter",
+    "B": "cutting_board",
+    "S": "stove",
+    "K": "sink",
+    "T": "crate_tomato",
+    "P": "crate_patty",
+    "U": "crate_bun",
+    "L": "plate_stack",
+    "W": "serving_window",
+    "X": "trash_bin",
+    "Y": "dish_crate_sushi",
+    "E": "coffee_machine",
+    "1": "spawn",
+    "2": "spawn"
+  },
+  "map": [
+    "##################",
+    "#.P..S..C..B..T..#",
+    "#................#",
+    "#.1..CC....CC..2.#",
+    "#....C..CC..C....#",
+    "#.Y..C......C..W.#",
+    "#.......CC.......#",
+    "#.E..U......L..K.#",
+    "#....C......C..X.#",
+    "##################"
+  ],
+  "duration": 210,
+  "starThresholds": [
+    390,
+    720,
+    1080
+  ],
+  "orderPool": [
+    "deck_breakfast",
+    "galley_bento",
+    "burger",
+    "deluxe"
+  ],
+  "orderInterval": {
+    "start": 13,
+    "end": 8
+  },
+  "hazards": {
+    "fire": {
+      "enabled": true,
+      "startTime": 75
+    }
+  },
+  "boss": {
+    "isBoss": true,
+    "rushTime": 145
+  },
+  "movers": [
+    {
+      "id": "galley-gate",
+      "kind": "door",
+      "tiles": [
+        [
+          7,
+          4
+        ],
+        [
+          10,
+          4
+        ]
+      ],
+      "rule": {
+        "type": "timer",
+        "period": 10,
+        "openFor": 6
+      }
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "id": "8-1",
+  "name": "First Crossing",
+  "worldName": "Night Ferry",
+  "tileset": "ferry",
+  "legend": {
+    "#": "wall",
+    ".": "floor_a",
+    "C": "counter",
+    "K": "sink",
+    "U": "crate_bun",
+    "L": "plate_stack",
+    "W": "serving_window",
+    "X": "trash_bin",
+    "Y": "dish_crate_sushi",
+    "E": "coffee_machine",
+    "1": "spawn",
+    "2": "spawn"
+  },
+  "map": [
+    "##############",
+    "#..E.C.U...L.#",
+    "#............#",
+    "#.1..CC...2..#",
+    "#............#",
+    "#.Y..C.C..W..#",
+    "#............#",
+    "#.K.......X..#",
+    "##############"
+  ],
+  "duration": 160,
+  "starThresholds": [
+    130,
+    240,
+    360
+  ],
+  "orderPool": [
+    "sushi",
+    "coffee",
+    "deck_breakfast"
+  ],
+  "orderInterval": {
+    "start": 15,
+    "end": 10
+  }
+}

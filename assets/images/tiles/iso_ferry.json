@@ -1,0 +1,109 @@
+{
+  "tile_size": 64,
+  "tiles": {
+    "coffee_machine": [
+      0,
+      0
+    ],
+    "counter": [
+      1,
+      0
+    ],
+    "crate_bun": [
+      2,
+      0
+    ],
+    "crate_patty": [
+      3,
+      0
+    ],
+    "crate_tomato": [
+      4,
+      0
+    ],
+    "cutting_board": [
+      5,
+      0
+    ],
+    "dish_crate_sushi": [
+      6,
+      0
+    ],
+    "floor_a": [
+      7,
+      0
+    ],
+    "floor_b": [
+      0,
+      1
+    ],
+    "plate_stack": [
+      1,
+      1
+    ],
+    "queue_deck": [
+      2,
+      1
+    ],
+    "serving_window": [
+      3,
+      1
+    ],
+    "sink": [
+      4,
+      1
+    ],
+    "stove": [
+      5,
+      1
+    ],
+    "trash_bin": [
+      6,
+      1
+    ],
+    "wall": [
+      7,
+      1
+    ],
+    "wall_herbs": [
+      0,
+      2
+    ],
+    "wall_light": [
+      1,
+      2
+    ],
+    "wall_low": [
+      2,
+      2
+    ],
+    "board_busy": [
+      3,
+      2
+    ],
+    "gate_open": [
+      4,
+      2
+    ],
+    "gate_closed": [
+      5,
+      2
+    ],
+    "flame_0": [
+      6,
+      2
+    ],
+    "flame_1": [
+      7,
+      2
+    ],
+    "flame_2": [
+      0,
+      3
+    ],
+    "flame_3": [
+      1,
+      3
+    ]
+  }
+}

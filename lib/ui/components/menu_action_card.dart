@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../pixel_ui.dart';
 
 /// Primary action button for the Title Screen (e.g. "START SHIFT" and "MULTIPLAYER").
 class PrimaryHeroButton extends StatefulWidget {
@@ -31,36 +32,15 @@ class _PrimaryHeroButtonState extends State<PrimaryHeroButton> {
 
   @override
   Widget build(BuildContext context) {
-    // Primary: Golden amber/warm yellow. Secondary: Dark slate navy.
-    final gradient = widget.primary
-        ? const LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFFFFC93E),
-              Color(0xFFF59E0B),
-            ],
-          )
-        : const LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFF282E47),
-              Color(0xFF1E2235),
-            ],
-          );
-
     final borderColor = widget.primary
         ? (_hovered ? const Color(0xFFFFE082) : const Color(0xFFD97706))
         : (_hovered ? const Color(0xFF6B7BA8) : const Color(0xFF414A6E));
 
-    final textColor = widget.primary
-        ? const Color(0xFF1E1B2E)
-        : const Color(0xFFF3F4F8);
+    final textColor =
+        widget.primary ? const Color(0xFF1E1B2E) : const Color(0xFFF3F4F8);
 
-    final chevronColor = widget.primary
-        ? const Color(0xFF1E1B2E)
-        : const Color(0xFFB0B7D1);
+    final chevronColor =
+        widget.primary ? const Color(0xFF1E1B2E) : const Color(0xFFB0B7D1);
 
     return Semantics(
       label: widget.semanticsLabel ?? widget.label,
@@ -68,73 +48,59 @@ class _PrimaryHeroButtonState extends State<PrimaryHeroButton> {
       container: true,
       excludeSemantics: widget.semanticsLabel != null,
       child: MouseRegion(
-      cursor: SystemMouseCursors.click,
-      onEnter: (_) => setState(() => _hovered = true),
-      onExit: (_) => setState(() => _hovered = false),
-      child: GestureDetector(
-        onTapDown: (_) => setState(() => _pressed = true),
-        onTapUp: (_) => setState(() => _pressed = false),
-        onTapCancel: () => setState(() => _pressed = false),
-        onTap: widget.onPressed,
-        child: AnimatedScale(
-          scale: _pressed ? 0.98 : (_hovered ? 1.02 : 1.0),
-          duration: const Duration(milliseconds: 100),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 120),
-            width: widget.width,
-            height: widget.height,
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            decoration: BoxDecoration(
-              gradient: gradient,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: borderColor, width: 2),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.45),
-                  offset: const Offset(0, 4),
-                  blurRadius: 6,
-                ),
-                if (_hovered)
-                  BoxShadow(
-                    color: (widget.primary
-                            ? const Color(0xFFF59E0B)
-                            : const Color(0xFF5B6994))
-                        .withValues(alpha: 0.35),
-                    blurRadius: 16,
-                    spreadRadius: 2,
+        cursor: SystemMouseCursors.click,
+        onEnter: (_) => setState(() => _hovered = true),
+        onExit: (_) => setState(() => _hovered = false),
+        child: GestureDetector(
+          onTapDown: (_) => setState(() => _pressed = true),
+          onTapUp: (_) => setState(() => _pressed = false),
+          onTapCancel: () => setState(() => _pressed = false),
+          onTap: widget.onPressed,
+          child: AnimatedScale(
+            scale: _pressed ? 0.98 : (_hovered ? 1.02 : 1.0),
+            duration: const Duration(milliseconds: 100),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 120),
+              width: widget.width,
+              height: widget.height,
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              decoration: IsoPanelDecoration(
+                face: widget.primary
+                    ? const Color(0xffffbd45)
+                    : const Color(0xff32364b),
+                trim: borderColor,
+                bevel: _pressed ? 4 : 10,
+              ),
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 32,
+                    height: 32,
+                    child: Center(child: widget.icon),
                   ),
-              ],
-            ),
-            child: Row(
-              children: [
-                SizedBox(
-                  width: 32,
-                  height: 32,
-                  child: Center(child: widget.icon),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Text(
-                    widget.label,
-                    style: TextStyle(
-                      color: textColor,
-                      fontFamily: 'monospace',
-                      fontSize: 16,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: 2.0,
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Text(
+                      widget.label,
+                      style: TextStyle(
+                        color: textColor,
+                        fontFamily: 'monospace',
+                        fontSize: 16,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: 2.0,
+                      ),
                     ),
                   ),
-                ),
-                Icon(
-                  Icons.chevron_right_rounded,
-                  color: chevronColor,
-                  size: 26,
-                ),
-              ],
+                  Icon(
+                    Icons.chevron_right_rounded,
+                    color: chevronColor,
+                    size: 26,
+                  ),
+                ],
+              ),
             ),
           ),
         ),
-      ),
       ),
     );
   }
@@ -251,7 +217,8 @@ class _ChoiceCardState extends State<ChoiceCard> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          color: const Color(0xFFD1D5DB).withValues(alpha: 0.85),
+                          color:
+                              const Color(0xFFD1D5DB).withValues(alpha: 0.85),
                           fontFamily: 'monospace',
                           fontSize: widget.compact ? 10 : 11,
                           fontWeight: FontWeight.w600,
@@ -302,7 +269,9 @@ class _InfoCardState extends State<InfoCard> {
   @override
   Widget build(BuildContext context) {
     return MouseRegion(
-      cursor: widget.onTap != null ? SystemMouseCursors.click : SystemMouseCursors.basic,
+      cursor: widget.onTap != null
+          ? SystemMouseCursors.click
+          : SystemMouseCursors.basic,
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
       child: GestureDetector(
@@ -317,9 +286,8 @@ class _InfoCardState extends State<InfoCard> {
             color: const Color(0xFF1E2235).withValues(alpha: 0.88),
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
-              color: _hovered
-                  ? const Color(0xFF5B6A99)
-                  : const Color(0xFF373E5B),
+              color:
+                  _hovered ? const Color(0xFF5B6A99) : const Color(0xFF373E5B),
               width: 1.5,
             ),
             boxShadow: const [
@@ -412,9 +380,8 @@ class _HowItWorksChipState extends State<HowItWorksChip> {
             color: const Color(0xFF1E2235).withValues(alpha: 0.92),
             borderRadius: BorderRadius.circular(6),
             border: Border.all(
-              color: _hovered
-                  ? const Color(0xFFF9C74F)
-                  : const Color(0xFF454E70),
+              color:
+                  _hovered ? const Color(0xFFF9C74F) : const Color(0xFF454E70),
               width: 1.5,
             ),
             boxShadow: [
@@ -448,7 +415,9 @@ class _HowItWorksChipState extends State<HowItWorksChip> {
               const SizedBox(width: 4),
               Icon(
                 Icons.chevron_right_rounded,
-                color: _hovered ? const Color(0xFFF9C74F) : const Color(0xFF8B92AB),
+                color: _hovered
+                    ? const Color(0xFFF9C74F)
+                    : const Color(0xFF8B92AB),
                 size: 16,
               ),
             ],
@@ -458,4 +427,3 @@ class _HowItWorksChipState extends State<HowItWorksChip> {
     );
   }
 }
-

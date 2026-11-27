@@ -8,29 +8,8 @@ import 'game_screen.dart';
 import '../game/systems/progression_service.dart';
 import 'pixel_ui.dart';
 
-String levelArtAsset(LevelDef level) {
-  if (level.worldId != '1') {
-    return 'assets/images/ui/generated/levels/${level.tileset}_preview.png';
-  }
-  switch (level.id) {
-    case '1-1':
-      return 'assets/images/ui/generated/levels/world1_1_first_shift.png';
-    case '1-2':
-      return 'assets/images/ui/generated/levels/world1_2_lunch_rush.png';
-    case '1-3':
-      return 'assets/images/ui/generated/levels/world1_3_hot_kitchen.png';
-    case '1-4':
-      return 'assets/images/ui/generated/levels/world1_4_double_shift.png';
-    case '1-5':
-      return 'assets/images/ui/generated/levels/world1_5_dishes_kitchen.png';
-    case '1-6':
-      return 'assets/images/ui/generated/levels/world1_6_cafe_service.png';
-    case '1-Boss':
-      return 'assets/images/ui/generated/levels/world1_boss_dinner_inferno.png';
-    default:
-      return 'assets/images/ui/generated/levels/world1_1_first_shift.png';
-  }
-}
+String levelArtAsset(LevelDef level) =>
+    'assets/images/ui/generated/levels/iso_${level.id}.png';
 
 /// Legacy in-memory records retained for callers migrating from score stars.
 /// New gameplay and UI use ProgressionService.
@@ -228,7 +207,7 @@ class _WorldSummaryBanner extends StatelessWidget {
             Positioned.fill(
               child: Image.asset(
                 world != null && world!.worldId != '1'
-                    ? 'assets/images/ui/generated/levels/${world!.tileset}_preview.gif'
+                    ? levelArtAsset(world!)
                     : 'assets/images/ui/generated/levels/world1_district_banner.png',
                 fit: BoxFit.cover,
                 alignment: const Alignment(0.2, -0.22),
@@ -601,28 +580,12 @@ class _LevelCardState extends State<_LevelCard> {
                 widget.compact ? 12 : 14,
                 widget.compact ? 10 : 12,
               ),
-              decoration: BoxDecoration(
-                color:
-                    locked ? const Color(0xFF1E1D31) : const Color(0xFFFFF5DE),
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(
-                  color: locked
-                      ? const Color(0xFF32304D)
-                      : const Color(0xFFE5B84C),
-                  width: locked ? 1.5 : 2.0,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: locked ? 0.35 : 0.5),
-                    offset: Offset(0, _hovered && !locked ? 6 : 4),
-                    blurRadius: _hovered && !locked ? 6 : 3,
-                  ),
-                  if (_hovered && !locked)
-                    BoxShadow(
-                      color: const Color(0xFFE5B84C).withValues(alpha: 0.25),
-                      blurRadius: 12,
-                    ),
-                ],
+              decoration: IsoPanelDecoration(
+                face:
+                    locked ? const Color(0xff252638) : const Color(0xfffff2d4),
+                trim:
+                    locked ? const Color(0xff474657) : const Color(0xffd59c52),
+                bevel: 10,
               ),
               child: Stack(
                 children: [
@@ -733,7 +696,16 @@ class _LevelCardState extends State<_LevelCard> {
                           ),
                         ),
                       ),
-                      const Spacer(),
+                      Expanded(
+                        child: Center(
+                          child: Opacity(
+                            opacity: locked ? .44 : 1,
+                            child: Image.asset(levelArtAsset(widget.level),
+                                fit: BoxFit.contain,
+                                filterQuality: FilterQuality.none),
+                          ),
+                        ),
+                      ),
 
                       // Stars row
                       Row(

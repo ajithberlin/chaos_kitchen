@@ -240,6 +240,44 @@ class ContentValidator {
         errors.add('$id: mover ${mover.id} has unknown kind "${mover.kind}"');
         continue;
       }
+      if (mover.kind == 'door' && mover.rule['type'] == 'timer') {
+        final period = mover.rule['period'];
+        final open = mover.rule['openFor'];
+        if (period is! num ||
+            !period.isFinite ||
+            open is! num ||
+            !open.isFinite ||
+            open <= 0 ||
+            open >= period ||
+            mover.tiles.isEmpty) {
+          errors.add('$id: invalid timer for door ${mover.id}');
+        }
+      }
+      final cart = mover.stationRef == 'rail_cart';
+      if (cart) {
+        final path = mover.path;
+        if (path.length != 2 ||
+            mover.speed <= 0 ||
+            !mover.speed.isFinite ||
+            (path[0][0] != path[1][0] && path[0][1] != path[1][1]) ||
+            (path[0][0] == path[1][0] && path[0][1] == path[1][1])) {
+          errors.add('$id: invalid serving cart track');
+          continue;
+        }
+        final dx = (path[1][0] - path[0][0]).sign;
+        final dy = (path[1][1] - path[0][1]).sign;
+        var x = path[0][0], y = path[0][1];
+        for (var step = 0; x >= 0 && x < cols && y >= 0 && y < rows; step++) {
+          final tile = level.legend[level.map[y][x]];
+          if (tile != (step == 0 ? 'rail_cart' : 'rail_track')) {
+            errors.add('$id: missing cart track at ($x,$y)');
+            break;
+          }
+          if (x == path[1][0] && y == path[1][1]) break;
+          x += dx;
+          y += dy;
+        }
+      }
       final points = mover.kind == 'door' ? mover.tiles : mover.path;
       for (final p in points) {
         if (p[0] < 0 || p[1] < 0 || p[0] >= cols || p[1] >= rows) {
@@ -247,7 +285,9 @@ class ContentValidator {
               '$id: ${mover.kind} ${mover.id} point (${p[0]},${p[1]}) out of bounds');
           continue;
         }
-        if (mover.kind == 'mover' && !_walkableAt(db, level, p[0], p[1])) {
+        if (mover.kind == 'mover' &&
+            !cart &&
+            !_walkableAt(db, level, p[0], p[1])) {
           errors.add(
               '$id: mover ${mover.id} path (${p[0]},${p[1]}) is not walkable');
         }

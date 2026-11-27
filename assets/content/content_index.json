@@ -74,6 +74,95 @@
       "theme": "hawker",
       "image": "assets/images/tiles/hawker_world.png",
       "index": "assets/images/tiles/hawker_world.json"
+    },
+    {
+      "name": "iso_kitchen",
+      "role": "isometric",
+      "theme": "kitchen",
+      "image": "assets/images/tiles/iso_kitchen.png",
+      "index": "assets/images/tiles/iso_kitchen.json"
+    },
+    {
+      "name": "iso_cafe",
+      "role": "isometric",
+      "theme": "cafe",
+      "image": "assets/images/tiles/iso_cafe.png",
+      "index": "assets/images/tiles/iso_cafe.json"
+    },
+    {
+      "name": "iso_pancake",
+      "role": "isometric",
+      "theme": "pancake",
+      "image": "assets/images/tiles/iso_pancake.png",
+      "index": "assets/images/tiles/iso_pancake.json"
+    },
+    {
+      "name": "iso_singapore",
+      "role": "isometric",
+      "theme": "singapore",
+      "image": "assets/images/tiles/iso_singapore.png",
+      "index": "assets/images/tiles/iso_singapore.json"
+    },
+    {
+      "name": "iso_chinese",
+      "role": "isometric",
+      "theme": "chinese",
+      "image": "assets/images/tiles/iso_chinese.png",
+      "index": "assets/images/tiles/iso_chinese.json"
+    },
+    {
+      "name": "iso_hotpot",
+      "role": "isometric",
+      "theme": "hotpot",
+      "image": "assets/images/tiles/iso_hotpot.png",
+      "index": "assets/images/tiles/iso_hotpot.json"
+    },
+    {
+      "name": "iso_burger",
+      "role": "isometric",
+      "theme": "burger",
+      "image": "assets/images/tiles/iso_burger.png",
+      "index": "assets/images/tiles/iso_burger.json"
+    },
+    {
+      "name": "iso_hawker",
+      "role": "isometric",
+      "theme": "hawker",
+      "image": "assets/images/tiles/iso_hawker.png",
+      "index": "assets/images/tiles/iso_hawker.json"
+    },
+    {
+      "name": "iso_ferry",
+      "role": "tiles",
+      "theme": "ferry",
+      "image": "assets/images/tiles/iso_ferry.png",
+      "index": "assets/images/tiles/iso_ferry.json"
+    },
+    {
+      "name": "iso_tram",
+      "theme": "tram",
+      "role": "tiles",
+      "image": "assets/images/tiles/iso_tram.png",
+      "index": "assets/images/tiles/iso_tram.json"
+    },
+    {
+      "name": "iso_terminal",
+      "theme": "terminal",
+      "role": "tiles",
+      "image": "assets/images/tiles/iso_terminal.png",
+      "index": "assets/images/tiles/iso_terminal.json"
+    },
+    {
+      "name": "service_sprites",
+      "role": "items",
+      "image": "assets/images/items/service_sprites.png",
+      "index": "assets/images/items/service_sprites.json"
+    },
+    {
+      "name": "transit_scenery",
+      "role": "scenery",
+      "image": "assets/images/tiles/transit_scenery.png",
+      "index": "assets/images/tiles/transit_scenery.json"
     }
   ],
   "characters": [
@@ -123,7 +212,8 @@
   "tileFiles": [
     "assets/content/tiles/kitchen.tiles.json",
     "assets/content/tiles/cafe.tiles.json",
-    "assets/content/tiles/worlds.tiles.json"
+    "assets/content/tiles/worlds.tiles.json",
+    "assets/content/tiles/transit.tiles.json"
   ],
   "itemFiles": [
     "assets/content/items/items.json",
@@ -131,7 +221,8 @@
   ],
   "recipeFiles": [
     "assets/content/recipes/recipes.json",
-    "assets/content/recipes/worlds.recipes.json"
+    "assets/content/recipes/worlds.recipes.json",
+    "assets/content/recipes/ferry.recipes.json"
   ],
   "levelFiles": [
     "assets/content/levels/1-1_first_shift.json",
@@ -146,7 +237,12 @@
     "assets/content/levels/4-1_chinese.json",
     "assets/content/levels/5-1_hotpot.json",
     "assets/content/levels/6-1_burger.json",
-    "assets/content/levels/7-1_hawker.json"
+    "assets/content/levels/7-1_hawker.json",
+    "assets/content/levels/8-1_first_crossing.json",
+    "assets/content/levels/8-2_galley_relay.json",
+    "assets/content/levels/8-3_last_boat_home.json",
+    "assets/content/levels/9-1_tram.json",
+    "assets/content/levels/10-1_terminal.json"
   ],
   "balanceFiles": [
     "assets/content/balance/difficulty_profiles.json",

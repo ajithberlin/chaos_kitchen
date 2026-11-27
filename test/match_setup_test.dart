@@ -18,30 +18,39 @@ void main() {
     expect(restored.settings['difficulty'], 'hard');
     await settings.setDifficulty(GameDifficulty.normal);
   });
-  testWidgets('difficulty is saved in Settings', (tester) async {
+  testWidgets('a difficulty saved in Settings applies when launching a shift',
+      (tester) async {
     final settings = ProfileSettingsService.instance;
-    await tester.pumpWidget(const MaterialApp(home: Scaffold(body: SettingsDialog())));
-    await tester.ensureVisible(find.byKey(const ValueKey('difficulty-setting')));
+    await tester
+        .pumpWidget(const MaterialApp(home: Scaffold(body: SettingsDialog())));
+    await tester
+        .ensureVisible(find.byKey(const ValueKey('difficulty-setting')));
     await tester.tap(find.byKey(const ValueKey('difficulty-setting')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Hard').last);
     await tester.pumpAndSettle();
+    // Let the in-memory preferences plugin complete its writes before the
+    // widget test's fake clock is disposed.
+    for (var i = 0;
+        i < 8 && ProgressionService.instance.settings['difficulty'] != 'hard';
+        i++) {
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await tester.pump();
+    }
+    expect(ProgressionService.instance.settings['difficulty'], 'hard');
     expect(settings.difficulty, GameDifficulty.hard);
-    await tester.pumpWidget(const SizedBox.shrink());
-  });
-
-  testWidgets('tapping a level starts immediately using the global setting', (tester) async {
-    await tester.runAsync(() => ProfileSettingsService.instance.setDifficulty(GameDifficulty.easy));
-    await tester.pumpWidget(const MaterialApp(home: LevelSelectScreen(playerCount: 1)));
+    await tester
+        .pumpWidget(const MaterialApp(home: LevelSelectScreen(playerCount: 1)));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('First Shift'));
     await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
     expect(find.byType(AlertDialog), findsNothing);
     expect(find.byType(GameScreen), findsOneWidget);
     expect(find.text('START SHIFT'), findsNothing);
-    final widget = tester.widget<GameWidget<ChaosKitchenGame>>(find.byType(GameWidget<ChaosKitchenGame>));
-    expect(widget.game!.difficulty, GameDifficulty.easy);
-    await tester.runAsync(() async { await tester.pump(); await Future<void>.delayed(const Duration(milliseconds: 100)); });
+    final widget = tester.widget<GameWidget<ChaosKitchenGame>>(
+        find.byType(GameWidget<ChaosKitchenGame>));
+    expect(widget.game!.difficulty, GameDifficulty.hard);
     await tester.pumpWidget(const SizedBox.shrink());
-    await tester.runAsync(() => ProfileSettingsService.instance.setDifficulty(GameDifficulty.normal));
   });
 }

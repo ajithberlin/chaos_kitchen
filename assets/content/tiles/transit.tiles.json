@@ -1,0 +1,59 @@
+{
+  "tiles": [
+    {
+      "id": "rail_track",
+      "sprite": "rail_track",
+      "walkable": false
+    },
+    {
+      "id": "rail_cart",
+      "sprite": "rail_cart",
+      "walkable": false,
+      "canHoldItem": true,
+      "station": {
+        "type": "storage",
+        "capacity": 1
+      }
+    },
+    {
+      "id": "belt_e",
+      "sprite": "belt_e_0",
+      "walkable": false,
+      "canHoldItem": true,
+      "station": {
+        "type": "conveyor",
+        "dir": "E",
+        "speed": 22
+      },
+      "animation": {
+        "frames": [
+          "belt_e_0",
+          "belt_e_1",
+          "belt_e_2",
+          "belt_e_3"
+        ],
+        "fps": 6
+      }
+    },
+    {
+      "id": "belt_w",
+      "sprite": "belt_w_0",
+      "walkable": false,
+      "canHoldItem": true,
+      "station": {
+        "type": "conveyor",
+        "dir": "W",
+        "speed": 22
+      },
+      "animation": {
+        "frames": [
+          "belt_w_0",
+          "belt_w_1",
+          "belt_w_2",
+          "belt_w_3"
+        ],
+        "fps": 6
+      }
+    }
+  ]
+}

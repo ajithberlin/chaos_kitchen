@@ -1,0 +1,65 @@
+{
+  "id": "8-2",
+  "name": "Galley Relay",
+  "worldName": "Night Ferry",
+  "tileset": "ferry",
+  "legend": {
+    "#": "wall",
+    ".": "floor_a",
+    "C": "counter",
+    "B": "cutting_board",
+    "S": "stove",
+    "K": "sink",
+    "T": "crate_tomato",
+    "P": "crate_patty",
+    "L": "plate_stack",
+    "W": "serving_window",
+    "X": "trash_bin",
+    "Y": "dish_crate_sushi",
+    "1": "spawn",
+    "2": "spawn"
+  },
+  "map": [
+    "#################",
+    "#..T.B...C...K..#",
+    "#...............#",
+    "#.1..CCC.CCC..2.#",
+    "#....C.....C....#",
+    "#.P..S.....L..W.#",
+    "#...............#",
+    "#.Y....C.C....X.#",
+    "#################"
+  ],
+  "duration": 190,
+  "starThresholds": [
+    260,
+    480,
+    720
+  ],
+  "orderPool": [
+    "sushi",
+    "salad",
+    "galley_bento"
+  ],
+  "orderInterval": {
+    "start": 14,
+    "end": 9
+  },
+  "movers": [
+    {
+      "id": "galley-gate",
+      "kind": "door",
+      "tiles": [
+        [
+          8,
+          3
+        ]
+      ],
+      "rule": {
+        "type": "timer",
+        "period": 12,
+        "openFor": 8
+      }
+    }
+  ]
+}

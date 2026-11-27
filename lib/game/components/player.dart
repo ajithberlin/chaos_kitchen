@@ -156,10 +156,9 @@ class Player extends SpriteAnimationComponent
 
   String _directionSuffix() {
     final f = facingCardinal;
-    if (f.x != 0) {
-      return f.x < 0 ? 'left' : 'right';
-    }
-    return f.y < 0 ? 'up' : 'down';
+    if (f.x > 0) return 'right';
+    if (f.y > 0) return 'left';
+    return 'up';
   }
 
   @override

@@ -1,0 +1,77 @@
+{
+  "id": "9-1",
+  "name": "Cloudline Galley",
+  "worldName": "Alpine Tram",
+  "tileset": "tram",
+  "map": [
+    "##################",
+    "#.T.B..P.S..L..W.#",
+    "#................#",
+    "#.1..C>>>C....2..#",
+    "#................#",
+    "#..@====..C.C..K.#",
+    "#................#",
+    "#.U....C..C....X.#",
+    "##################"
+  ],
+  "legend": {
+    "#": "wall",
+    ".": "floor_a",
+    "C": "counter",
+    "B": "cutting_board",
+    "S": "stove",
+    "K": "sink",
+    "T": "crate_tomato",
+    "P": "crate_patty",
+    "U": "crate_bun",
+    "L": "plate_stack",
+    "W": "serving_window",
+    "X": "trash_bin",
+    "1": "spawn",
+    "2": "spawn",
+    "=": "rail_track",
+    "@": "rail_cart",
+    ">": "belt_e"
+  },
+  "orderPool": [
+    "salad",
+    "burger",
+    "deluxe"
+  ],
+  "duration": 200,
+  "starThresholds": [
+    160,
+    350,
+    590
+  ],
+  "orderInterval": {
+    "start": 15,
+    "end": 8
+  },
+  "movers": [
+    {
+      "id": "pass-trolley",
+      "kind": "mover",
+      "sprite": "rail_cart",
+      "path": [
+        [
+          3,
+          5
+        ],
+        [
+          7,
+          5
+        ]
+      ],
+      "speed": 1.1,
+      "loop": "pingpong",
+      "station": {
+        "ref": "rail_cart"
+      }
+    }
+  ],
+  "serviceStops": {
+    "cycleSeconds": 24,
+    "dwellSeconds": 4
+  }
+}

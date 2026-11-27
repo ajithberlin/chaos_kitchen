@@ -30,6 +30,11 @@ class ThrownItem extends PositionComponent
 
   double _travelled = 0;
 
+  double get heightAboveGround {
+    final phase = (_travelled / range).clamp(0.0, 1.0);
+    return 12 + 80 * phase * (1 - phase);
+  }
+
   @override
   int get priority => 8;
 

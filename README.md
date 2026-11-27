@@ -1,9 +1,11 @@
 # Chaos Kitchen
 
-An Overcooked-style 2D kitchen time-management game built with **Flutter + Flame**.
+An isometric pixel-art cooking game built with **Flutter + Flame**. Play 18 shifts across ten worlds.
 
 Chop tomatoes, grill patties, assemble burgers, wash plates, put out fires and
-survive the dinner rush — solo with a friend on the same keyboard, or with up to six chefs over LAN.
+survive the dinner rush — solo, with a friend on the same keyboard, or with up to six chefs over LAN.
+
+![Cloudline Galley during service](docs/worlds/cloudline-galley.png)
 
 ## Run
 
@@ -12,7 +14,7 @@ flutter pub get
 flutter run -d chrome      # or: flutter run -d windows / macos / linux
 ```
 
-> Keyboard input is required, so desktop/web targets are recommended.
+Desktop supports keyboard play. Phones and tablets use an on-screen joystick and action buttons.
 
 ## Controls
 
@@ -21,6 +23,8 @@ flutter run -d chrome      # or: flutter run -d windows / macos / linux
 | Move              | W A S D       | Arrow keys      |
 | Interact / hold   | Space         | Right Ctrl      |
 | Throw (2 tiles)   | Left Shift    | Right Shift     |
+
+Keyboard movement follows the diamond edges. W goes up-right, D down-right, S down-left and A up-left. The joystick follows the direction you push it on screen. The colored marker at the chef’s feet points toward their interaction target.
 
 Hold *interact* at a cutting board to chop (1.2 s), at the sink to wash a dirty
 plate from the shared dirty queue (1 s on Normal), or next to a fire to extinguish it (1 s).
@@ -38,7 +42,7 @@ sprint) with compact translucent USE / THROW / DASH buttons on the right.
   combine food onto plates, serve at the window, discard at the trash.
 - **Ingredient states** (4.4): RAW -> CHOPPED (board), RAW -> COOKING ->
   COOKED (done window 8–14 s) -> BURNT (18 s) on the stove, with a progress
-  ring; PLATED on plates.
+  bar; PLATED on plates.
 - **Orders** (4.3): weighted random recipes (salad / burger / deluxe / ramen /
   sushi / pizza),
   spawn interval ramps up over the level, timeouts cost points; HUD order
@@ -63,9 +67,9 @@ sprint) with compact translucent USE / THROW / DASH buttons on the right.
   boss rush increases the order rate by difficulty after 2:30.
 - **Throwing** (4.9): toss the held item 2 tiles; it lands on an empty
   counter or on the floor (walk over it to pick it up).
-- **Levels**: World 1 with 1-1 .. 1-Boss, including the Dishes Kitchen level,
-  ASCII-map defined layouts,
-  per-level order pools, durations and 1/2/3-star thresholds (5.3).
+- **Levels** include seven Kitchen District shifts, six food destinations, the three-shift Night Ferry route, Alpine Tram and Lantern Terminal. First Crossing introduces the Deck Breakfast. Galley Relay adds a retractable aisle gate and the three-ingredient Galley Bento. Last Boat Home combines two timed gates with stove work, fires and a late rush. Earn a star to open the next ferry shift.
+- **Transit kitchens** feature worktop conveyors and a moving prep trolley. Put food or a plate on a belt to send it to the next free belt or counter. Pick it up from either side. The trolley pauses at each endpoint for loading and unloading. Alpine Tram stops at a platform for four seconds every 24 seconds, pausing its machinery. Lantern Terminal runs two belts in opposite directions.
+- **Customers** enter the pickup deck as their tickets appear, advance when the line moves and leave when their ticket is served or expires.
 - **Flow**: Logo boot -> solo title -> Level select -> Game -> Results (stars, score,
   retry / next level), via Flutter `Navigator` + `GameWidget` overlays.
 
@@ -75,14 +79,12 @@ sprint) with compact translucent USE / THROW / DASH buttons on the right.
   `FlameGame` + `KeyboardEvents`, `PositionComponent` /
   `SpriteAnimationComponent`, `Sprite`, `SpriteAnimation.fromFrameData`, and
   manual `Canvas` rendering (`drawRect` / `drawImageRect` / `drawArc`).
-  Gameplay lives inside the built-in `world` and is drawn by the built-in
-  `CameraComponent`, which is zoomed to cover the screen and follows the
-  players with clamped bounds. Game screens are wrapped by plain Flutter
+  The camera frames the projected kitchen below the order rail. Small solo screens track the chef. Shared-screen co-op fits the whole board. Game screens are wrapped by plain Flutter
   widgets (`GameWidget` + one `hud` overlay) because `Navigator`-based flow is
   the most reliable option.
 - **Logic / rendering split**: grid, stations, items, orders, scoring and
   the fire simulation are pure Dart classes; rendering lives in
-  `KitchenRenderer`, `FireRenderer`, `Player` and the Flutter HUD.
+  `KitchenRenderer`, `Player` and the Flutter HUD.
 - **Asset contract & fallbacks**: all art goes through `AssetManifest`
   (`lib/game/assets_manifest.dart`). Each sheet has a JSON sidecar
   (`{"tile_size":32,"tiles":{name:[col,row]}}`); if the JSON is missing or
@@ -90,6 +92,12 @@ sprint) with compact translucent USE / THROW / DASH buttons on the right.
   Character sheets use `{"cell":[48,48],"rows":[...],"frames_per_row":4}`.
   If an image itself fails to load, the renderer draws colored rectangles
   instead of crashing.
+
+### Rebuilding isometric art
+
+Run `python3 tools/build_isometric_art.py` from the repository root with Pillow installed. It builds the eleven theme atlases and the level cards from the registered kitchens. The cells are 64×64 RGBA with a 64×32 floor footprint centred at (32,48). The square logic grid still drives recipes, collision and multiplayer snapshots.
+
+Run `flutter test test/all_levels_realtime_test.dart` to play the solo campaign on Easy, Normal and Hard through the keyboard controls. Run `python3 -m unittest test/isometric_assets_test.py` to check the tile coverage and animated frames.
 
 ### Expected asset files
 

@@ -1,10 +1,8 @@
 import 'dart:math';
-import 'dart:ui';
 
 import 'package:flame/components.dart';
 
 import '../chaos_kitchen_game.dart';
-import '../level/grid.dart';
 import '../systems/audio_manager.dart';
 
 /// Fire hazard (GDD 4.7).
@@ -23,7 +21,7 @@ class FireHazard extends Component with HasGameReference<ChaosKitchenGame> {
   /// Per-tile extinguish progress (seconds held, need [extinguishTime]).
   final Map<int, double> _extinguishProgress = {};
 
-  final Random _rng = Random();
+  late final Random _rng = Random(game.config.seed ^ 0x46495245);
 
   double _igniteTimer = 8;
   double _spreadTimer = 0;
@@ -129,52 +127,5 @@ class FireHazard extends Component with HasGameReference<ChaosKitchenGame> {
   /// Reset progress for tiles the player walked away from.
   void releaseAt(int idx) {
     _extinguishProgress.remove(idx);
-  }
-}
-
-/// Renders fire tiles + extinguish progress rings.
-class FireRenderer extends PositionComponent
-    with HasGameReference<ChaosKitchenGame> {
-  FireRenderer();
-
-  static final Paint _firePaint = Paint()..color = const Color(0xFFE65100);
-  static final Paint _ringPaint = Paint()
-    ..color = const Color(0xFFFFFFFF)
-    ..style = PaintingStyle.stroke
-    ..strokeWidth = 3;
-
-  @override
-  int get priority => 5;
-
-  @override
-  void render(Canvas canvas) {
-    super.render(canvas);
-    final game = this.game;
-    final grid = game.grid;
-    final sheet = game.manifest.spriteSheetFor('fire');
-    const ts = Grid.tileSize;
-
-    for (final idx in game.fire.burning) {
-      final x = idx % grid.cols;
-      final y = idx ~/ grid.cols;
-      final dx = ChaosKitchenGame.worldOffsetX + x * ts.toDouble();
-      final dy = ChaosKitchenGame.worldOffsetY + y * ts.toDouble();
-      final rect = Rect.fromLTWH(dx, dy, ts.toDouble(), ts.toDouble());
-      if (sheet != null && sheet.image != null && sheet.has('fire')) {
-        sheet.sprite('fire').renderRect(canvas, rect);
-      } else {
-        canvas.drawRect(rect.deflate(2), _firePaint);
-      }
-      final frac = game.fire.extinguishFraction(idx);
-      if (frac > 0) {
-        canvas.drawArc(
-          Rect.fromLTWH(dx + 4, dy + 4, ts - 8.0, ts - 8.0),
-          -pi / 2,
-          2 * pi * frac.clamp(0.0, 1.0),
-          false,
-          _ringPaint,
-        );
-      }
-    }
   }
 }

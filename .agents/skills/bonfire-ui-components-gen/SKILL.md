@@ -1,6 +1,6 @@
 ---
 name: bonfire-ui-components-gen
-description: Create complete, animated, data-driven pixel-art UI components for Flutter Flame/Bonfire games — drawers sliding from any edge, glowing loaders, XP/progress bars that fill from live data, buttons, and panels. Use when the user asks for game UI components, HUD elements, menus, or overlays for Flame/Bonfire, especially when they want workable animated components (not just static art), when they describe a component without providing images (generate the art automatically), when they provide a UI asset folder or manifest.csv to turn into typed Dart code, or when they want component art generated and then built into functional widgets. Handles AI asset generation, sprite normalization, manifest building, typed catalog generation, and animation recipes.
+description: Create animated pixel-art and isometric UI components for Flutter Flame/Bonfire games — drawers sliding from any edge, glowing loaders, XP/progress bars that fill from live data, buttons, and panels. Use when the user asks for game UI components, HUD elements, menus, or overlays for Flame/Bonfire, especially when they want workable animated components (not just static art), when they describe a component without providing images (generate the art automatically), when they provide a UI asset folder or manifest.csv to turn into typed Dart code, or when they want component art generated and then built into functional widgets. Handles AI asset generation, sprite normalization, manifest building, typed catalog generation, and animation recipes.
 ---
 
 # Bonfire UI Components Gen
@@ -11,6 +11,10 @@ Turn a component request into working game UI: art (generated when the user
 provides none) → manifest → typed Dart catalog → animated, data-driven
 components. Screen-space layout belongs in Flutter; world-space or game-loop
 behavior belongs in Flame/Bonfire. Never mix the two trees.
+
+## Isometric kitchen controls
+
+Chaos Kitchen draws scalable HUD and menu surfaces with `IsoPanelDecoration` in `lib/ui/pixel_ui.dart`. Use the same 2:1 top bevel, dark right face, pixel-aligned pins and upright text for connected UI. Change bevel depth on press. Bake illustrated assets such as the cloche ticket in `tools/build_service_art.py` and regenerate them with `python3 tools/build_isometric_art.py`. Inspect a full order rail at narrow and wide widths to verify the food, text and patience meter clear the bevel.
 
 ## Workflow
 

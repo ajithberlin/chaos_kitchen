@@ -2,7 +2,7 @@
 name: tile-object-extractor
 description: >
   Full pipeline from AI-generated object/prop sheets to a playable Tiled
-  tilemap on a modern 32x32 top-down grid: extract objects (buildings,
+  tilemap on a 2:1 isometric or 32x32 top-down grid: extract objects (buildings,
   vending machines, traffic lights) from alpha-zero or flat-key AI sheets into
   bottom-anchored 32px cells, generate seamless procedural base tiles with
   variations + transitions (asphalt/sidewalk/road/rails/grass/water/sand),
@@ -34,6 +34,10 @@ tiles; the map is assembled, never sliced.**
 Grid standard: **32×32** base cells (modern top-down). Author at native pixel
 size and let the engine integer-scale (2×/4×/8×) — never author at 4K, never
 fractional-scale. See `references/asset-best-practices.md`.
+
+## Isometric object sheets
+
+Request one consistent 2:1 camera and identical upper-left lighting across the sheet. Extract each object with its complete base visible. Measure the centre of the footprint independently of the image bounding box. Use that centre to place each object in a 64×64 transparent frame at (32,48) for Chaos Kitchen. Check the contact point across every animated frame. The project tileset-asset-extender documents the runtime atlas and preview generator. Use the square-cell packing workflow below for top-down sheets.
 
 ## Bundled resources
 

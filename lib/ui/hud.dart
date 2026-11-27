@@ -72,13 +72,19 @@ class OrderView {
   /// Finished dish sprite for the header/plate preview.
   String get resolvedDishIcon {
     if (dishIcon != null && dishIcon!.isNotEmpty) return dishIcon!;
-    return defaultDishIconFor(label);
+    final recipe = ContentDatabase.instance?.recipes.all
+        .where((r) => r.label == label)
+        .firstOrNull;
+    return recipe?.dishSpriteName ?? defaultDishIconFor(label);
   }
 
   /// Score points for the recipe badge.
   int get resolvedReward {
     if (reward != null && reward! > 0) return reward!;
-    return defaultRewardFor(label);
+    final recipe = ContentDatabase.instance?.recipes.all
+        .where((r) => r.label == label)
+        .firstOrNull;
+    return recipe?.baseScore ?? defaultRewardFor(label);
   }
 
   /// Required ingredients to prepare (excludes redundant plate_empty).

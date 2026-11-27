@@ -7,6 +7,7 @@ import 'package:chaos_kitchen/game/chaos_kitchen_game.dart';
 import 'package:chaos_kitchen/game/components/player.dart';
 import 'package:chaos_kitchen/game/components/station.dart';
 import 'package:chaos_kitchen/game/level/level_def.dart';
+import 'package:chaos_kitchen/game/systems/match_balance.dart';
 import 'package:chaos_kitchen/game/registry/content_database.dart';
 import 'package:chaos_kitchen/game/registry/tile_def.dart';
 
@@ -15,12 +16,12 @@ const double _dt = 1 / 60;
 
 void main() {
   for (final level in ContentDatabase.instance!.levels.all) {
-    testWidgets(
-      '${level.id} "${level.name}" plays start-to-finish in realtime (1P)',
-      (tester) async {
-        await _runShift(tester, level, 1);
-      },
-    );
+    for (final difficulty in GameDifficulty.values) {
+      testWidgets(
+        '${level.id} "${level.name}" clears on ${difficulty.label} (1P)',
+        (tester) async => _runShift(tester, level, 1, difficulty),
+      );
+    }
   }
 
   testWidgets(
@@ -36,16 +37,18 @@ void main() {
 /// fixed 1/60s steps while [_Bot] plays the kitchen through real keyboard
 /// events. Asserts the shift completes, the result is reported once, and the
 /// live systems (orders, scoring, fire, boss rush) behaved.
-Future<void> _runShift(
-  WidgetTester tester,
-  LevelDef level,
-  int playerCount,
-) async {
+Future<void> _runShift(WidgetTester tester, LevelDef level, int playerCount,
+    [GameDifficulty difficulty = GameDifficulty.normal]) async {
   GameResult? result;
   var finishCount = 0;
   final game = ChaosKitchenGame(
     level: level,
     playerCount: playerCount,
+    matchConfig: MatchBalanceResolver.resolve(
+        level: level,
+        playerCount: playerCount,
+        difficulty: difficulty,
+        seed: 13),
     onFinished: (r) {
       result = r;
       finishCount++;
@@ -69,6 +72,7 @@ Future<void> _runShift(
       player.controls.down,
       player.controls.interact,
       player.controls.throwKey,
+      player.controls.sprintKey,
     ]) {
       await tester.sendKeyUpEvent(key);
     }
@@ -97,7 +101,9 @@ Future<void> _runShift(
   expect(result, isNotNull);
   expect(result!.level.id, level.id);
   expect(result!.score, greaterThanOrEqualTo(0));
-  expect(result!.stars, inInclusiveRange(0, 3));
+  expect(result!.stars, inInclusiveRange(playerCount == 1 ? 1 : 0, 3),
+      reason:
+          '${level.id} served ${result!.completedDishes} of ${game.config.dishTargets.first} needed to clear');
   expect(game.elapsed, greaterThanOrEqualTo(level.duration - 1e-6));
 
   expect(sawOrder, isTrue, reason: 'orders should spawn during the shift');
@@ -145,18 +151,15 @@ class _Move extends _Action {
   bool tick(_Bot bot, double dt) {
     final player = bot.p;
     final cur = player.gridPos;
-    if (cur[0] == target[0] && cur[1] == target[1]) {
-      player.position = bot.centerOf(target[0], target[1]);
-      bot.setDesired({});
-      return true;
-    }
     if (!_planned) {
-      _path = bot.findPath(cur, target) ?? [];
+      _path = bot.findPath(cur, target) ??
+          (throw StateError('No route from $cur to $target'));
+      if (_path.isEmpty) _path.add(target);
       _planned = true;
     }
     if (_path.isEmpty) {
       bot.setDesired({});
-      return true; // unreachable: give up instead of hanging
+      return true;
     }
     final center = bot.centerOf(_path.first[0], _path.first[1]);
     final dx = center.x - player.position.x;
@@ -165,15 +168,15 @@ class _Move extends _Action {
     final keys = <LogicalKeyboardKey>{};
     if (dx.abs() > eps) {
       keys.add(dx < 0 ? player.controls.left : player.controls.right);
-    } else if (dy.abs() > eps) {
+    }
+    if (dy.abs() > eps) {
       keys.add(dy < 0 ? player.controls.up : player.controls.down);
     }
     if (keys.isEmpty) {
-      player.position = center; // settle exactly on the tile centre
       _path.removeAt(0);
       bot.setDesired({});
     } else {
-      bot.setDesired(keys);
+      bot.setDesired({...keys, player.controls.sprintKey});
     }
     return false;
   }
@@ -183,9 +186,21 @@ class _Tap extends _Action {
   _Tap(this.face);
   final List<int> face;
   bool _pressed = false;
+  bool _extinguishing = false;
 
   @override
   bool tick(_Bot bot, double dt) {
+    final grid = bot.p.gridPos;
+    if (bot.game.fire.isBurning(grid[0] + face[0], grid[1] + face[1])) {
+      bot.setDesired({bot.dirKey(face), bot.p.controls.interact});
+      _extinguishing = true;
+      return false;
+    }
+    if (_extinguishing) {
+      _extinguishing = false;
+      bot.setDesired({});
+      return false;
+    }
     if (!_pressed) {
       bot.setDesired({bot.dirKey(face), bot.p.controls.interact});
       _pressed = true;
@@ -337,8 +352,8 @@ class _Bot {
     return [s.gx - a[0], s.gy - a[1]];
   }
 
-  Station? _emptyCounter(Set<Station> used) {
-    final from = p.gridPos;
+  Station? _emptyCounter(Set<Station> used, [Station? near]) {
+    final from = near == null ? p.gridPos : approach(near)!;
     final cands = game.stations
         .where((s) =>
             s.tileDef.id == 'counter' &&
@@ -375,11 +390,20 @@ class _Bot {
         [-1, 0],
         [0, 1],
         [0, -1],
+        [1, 1],
+        [-1, 1],
+        [1, -1],
+        [-1, -1],
       ];
       for (final d in dirs) {
         final nx = cx + d[0];
         final ny = cy + d[1];
         if (!grid.walkable(nx, ny)) continue;
+        if (d[0] != 0 &&
+            d[1] != 0 &&
+            (!grid.walkable(cx, ny) || !grid.walkable(nx, cy))) {
+          continue;
+        }
         final ni = ny * cols + nx;
         if (seen.add(ni)) {
           prev[ni] = cur;
@@ -422,9 +446,22 @@ class _Bot {
     final active = game.orders.active;
     if (active.isEmpty) return null;
 
+    if (game.plates.cleanCount == 0 &&
+        p.held == null &&
+        game.plates.dirtyTotal > 0) {
+      final sink = _first('sink')!;
+      return [
+        _Move(approach(sink)!),
+        _HoldUntil(_faceTo(sink), () => game.plates.cleanCount > 0, 5),
+      ];
+    }
     var order = active.first;
     for (final o in active) {
-      if (o.timeLeft > order.timeLeft) order = o;
+      if (o.recipe.required.length < order.recipe.required.length ||
+          (o.recipe.required.length == order.recipe.required.length &&
+              o.timeLeft > order.timeLeft)) {
+        order = o;
+      }
     }
     final recipe = order.recipe;
 
@@ -462,6 +499,7 @@ class _Bot {
     }
 
     // Prepare every ingredient on its own station.
+    List<_Action>? collectFromStove;
     for (final itemId in recipe.required) {
       if (itemId == 'tomato_chopped') {
         final crate = _dispenserFor('tomato_raw');
@@ -481,24 +519,27 @@ class _Bot {
             game.stations.where((s) => s.behavior is CookerBehavior);
         final stove = cookers.isEmpty ? null : cookers.first;
         if (crate == null || stove == null) return null;
-        final counter = _emptyCounter(used);
+        final counter = _emptyCounter(used, stove);
         if (counter == null) return null;
         used.add(counter);
         if (!_fetchPlace(actions, crate, stove)) return null;
         final sf = _faceTo(stove);
-        actions.add(_WaitUntil(() => stove.item?.itemId == itemId, 15));
-        actions.add(_Tap(sf));
         final ca = approach(counter);
         if (ca == null) return null;
-        actions.add(_Move(ca));
-        actions.add(_Tap([counter.gx - ca[0], counter.gy - ca[1]]));
+        collectFromStove = [
+          _Move(approach(stove)!),
+          _WaitUntil(() => stove.item?.itemId == itemId, 15),
+          _Tap(sf),
+          _Move(ca),
+          _Tap([counter.gx - ca[0], counter.gy - ca[1]]),
+        ];
         prepared
             .add(_Prepared(counter, [counter.gx - ca[0], counter.gy - ca[1]]));
       } else {
         // Anything else (bun, drinks, ready dishes) comes from a dispenser.
         final crate = _dispenserFor(itemId);
         if (crate == null) return null;
-        final counter = _emptyCounter(used);
+        final counter = _emptyCounter(used, crate);
         if (counter == null) return null;
         used.add(counter);
         if (!_fetchPlace(actions, crate, counter)) return null;
@@ -506,8 +547,14 @@ class _Bot {
         if (ca == null) return null;
         prepared
             .add(_Prepared(counter, [counter.gx - ca[0], counter.gy - ca[1]]));
+        // Stage one side during the cook window, then take the pan off heat.
+        if (collectFromStove != null) {
+          actions.addAll(collectFromStove);
+          collectFromStove = null;
+        }
       }
     }
+    if (collectFromStove != null) actions.addAll(collectFromStove);
 
     // Acquire a clean plate.
     if (plateStation != null) {

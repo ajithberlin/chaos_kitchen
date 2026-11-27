@@ -22,6 +22,7 @@ class LevelDef {
     this.fireStartTime = 0,
     this.isBoss = false,
     this.bossRushTime = 150,
+    this.serviceStops,
     this.movers = const [],
     this.decor = const [],
   });
@@ -65,8 +66,9 @@ class LevelDef {
   /// Boss: after this many seconds the order rate doubles.
   final double bossRushTime;
 
-  /// Dynamic obstacles (carts, doors). Parsed in Phase A, live in Phase B.
+  /// Authored serving-cart routes and timed galley gates.
   final List<MoverDef> movers;
+  final ServiceStops? serviceStops;
 
   /// Anchored decoration effects. Parsed in Phase A, spawned in Phase B.
   final List<DecorDef> decor;
@@ -112,6 +114,9 @@ class LevelDef {
       fireStartTime: (fire['startTime'] as num?)?.toDouble() ?? 0,
       isBoss: boss['isBoss'] as bool? ?? false,
       bossRushTime: (boss['rushTime'] as num?)?.toDouble() ?? 150,
+      serviceStops: json['serviceStops'] == null
+          ? null
+          : ServiceStops.fromJson(json['serviceStops'] as Map),
       movers: moversRaw
           .whereType<Map>()
           .map((m) => MoverDef.fromJson(m.cast<String, dynamic>()))
@@ -124,8 +129,36 @@ class LevelDef {
   }
 }
 
+/// A location timetable. Drive wheels, belt animation and the landscape all
+/// use the same elapsed travel time, including after a network snapshot.
+class ServiceStops {
+  const ServiceStops(this.cycle, this.dwell);
+  final double cycle, dwell;
+
+  factory ServiceStops.fromJson(Map data) {
+    final cycle = data['cycleSeconds'], dwell = data['dwellSeconds'];
+    if (cycle is! num ||
+        dwell is! num ||
+        !cycle.isFinite ||
+        !dwell.isFinite ||
+        dwell <= 0 ||
+        dwell >= cycle) {
+      throw ContentParseException('Invalid service stop timetable');
+    }
+    return ServiceStops(cycle.toDouble(), dwell.toDouble());
+  }
+
+  bool stopped(double elapsed) => elapsed % cycle >= cycle - dwell;
+
+  double travelTime(double elapsed) {
+    final running = cycle - dwell;
+    return (elapsed / cycle).floor() * running +
+        (elapsed % cycle).clamp(0.0, running);
+  }
+}
+
 /// A dynamic obstacle in a level: a moving cart (`mover`) or a timed `door`.
-/// Parsed and stored in Phase A; behavior arrives in Phase B.
+/// Kitchen carts reserve a rail lane. Timed doors reserve a walkable aisle.
 class MoverDef {
   const MoverDef({
     required this.id,

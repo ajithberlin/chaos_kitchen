@@ -1,0 +1,153 @@
+{
+  "tile_size": 64,
+  "tiles": {
+    "chinese_chair": [
+      0,
+      0
+    ],
+    "chinese_cooker_0": [
+      1,
+      0
+    ],
+    "chinese_cooker_1": [
+      2,
+      0
+    ],
+    "chinese_cooker_2": [
+      3,
+      0
+    ],
+    "chinese_cooker_3": [
+      4,
+      0
+    ],
+    "chinese_crate_green": [
+      5,
+      0
+    ],
+    "chinese_crate_raw": [
+      6,
+      0
+    ],
+    "chinese_crate_side": [
+      7,
+      0
+    ],
+    "chinese_extra": [
+      0,
+      1
+    ],
+    "chinese_lamp_0": [
+      1,
+      1
+    ],
+    "chinese_lamp_1": [
+      2,
+      1
+    ],
+    "chinese_lamp_2": [
+      3,
+      1
+    ],
+    "chinese_lamp_3": [
+      4,
+      1
+    ],
+    "chinese_plant": [
+      5,
+      1
+    ],
+    "chinese_sauce": [
+      6,
+      1
+    ],
+    "chinese_sign_0": [
+      7,
+      1
+    ],
+    "chinese_sign_1": [
+      0,
+      2
+    ],
+    "chinese_sign_2": [
+      1,
+      2
+    ],
+    "chinese_sign_3": [
+      2,
+      2
+    ],
+    "chinese_table": [
+      3,
+      2
+    ],
+    "counter": [
+      4,
+      2
+    ],
+    "floor_a": [
+      5,
+      2
+    ],
+    "floor_b": [
+      6,
+      2
+    ],
+    "plate_stack": [
+      7,
+      2
+    ],
+    "plating_counter": [
+      0,
+      3
+    ],
+    "queue_deck": [
+      1,
+      3
+    ],
+    "serving_window": [
+      2,
+      3
+    ],
+    "sink": [
+      3,
+      3
+    ],
+    "trash_bin": [
+      4,
+      3
+    ],
+    "wall": [
+      5,
+      3
+    ],
+    "wall_herbs": [
+      6,
+      3
+    ],
+    "wall_light": [
+      7,
+      3
+    ],
+    "wall_low": [
+      0,
+      4
+    ],
+    "flame_0": [
+      1,
+      4
+    ],
+    "flame_1": [
+      2,
+      4
+    ],
+    "flame_2": [
+      3,
+      4
+    ],
+    "flame_3": [
+      4,
+      4
+    ]
+  }
+}

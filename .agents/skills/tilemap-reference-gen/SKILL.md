@@ -1,7 +1,7 @@
 ---
 name: tilemap-reference-gen
 description: >
-  Generate AI top-down map renders that work as LAYOUT REFERENCES for
+  Generate AI isometric and top-down map renders that work as LAYOUT REFERENCES for
   building 2D tile maps — and measure/annotate them for mapping. Use when
   the user wants a city/town/dungeon/interior map image from Midjourney,
   DALL-E, Stable Diffusion etc. to serve as the blueprint for a Tiled/Flame/
@@ -26,6 +26,18 @@ map.
 Core truth: **the render answers WHERE things go, never WHAT tiles look
 like. Base tiles come from procedural generation; objects come from
 extraction.**
+
+## Isometric layout references
+
+For Chaos Kitchen use a parallel 2:1 diamond view. Request a rear corner at the top, short front rails, upper-left lighting and an unobstructed walkable aisle around stations. Record each fixture by the cell under its feet. A tall object's silhouette may cross several cells.
+
+To recover coordinates from a reference, locate the rear tip of cell (0,0) and measure the horizontal width of one diamond. For example, run the bundled overlay on an unscaled 16 by 10 board with a 64-pixel footprint:
+
+```sh
+python3 scripts/diamond_overlay.py reference.png annotated.png --origin 320 32 --tile-width 64 --cols 16 --rows 10
+```
+
+Check the opposite corner against the grid and adjust the reference or its measured origin if the edges drift. Write gameplay layouts as ASCII rows in logical column and row order. Use the directly-overhead workflow below for orthogonal projects.
 
 ## Bundled resources
 

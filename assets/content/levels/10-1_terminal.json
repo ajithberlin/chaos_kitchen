@@ -1,0 +1,84 @@
+{
+  "id": "10-1",
+  "name": "Carousel Supper",
+  "worldName": "Lantern Terminal",
+  "tileset": "terminal",
+  "map": [
+    "####################",
+    "#.Y..E..U..T.B...L.#",
+    "#..................#",
+    "#.1.C>>>>C..CCC..2.#",
+    "#..................#",
+    "#.K..C<<<<C...W....#",
+    "#..................#",
+    "#.P.S..@=====...X..#",
+    "#..................#",
+    "####################"
+  ],
+  "legend": {
+    "#": "wall",
+    ".": "floor_a",
+    "C": "counter",
+    "B": "cutting_board",
+    "S": "stove",
+    "K": "sink",
+    "T": "crate_tomato",
+    "P": "crate_patty",
+    "U": "crate_bun",
+    "L": "plate_stack",
+    "W": "serving_window",
+    "X": "trash_bin",
+    "Y": "dish_crate_sushi",
+    "E": "coffee_machine",
+    "1": "spawn",
+    "2": "spawn",
+    "=": "rail_track",
+    "@": "rail_cart",
+    ">": "belt_e",
+    "<": "belt_w"
+  },
+  "orderPool": [
+    "sushi",
+    "deck_breakfast",
+    "galley_bento",
+    "deluxe"
+  ],
+  "duration": 220,
+  "starThresholds": [
+    160,
+    350,
+    590
+  ],
+  "orderInterval": {
+    "start": 15,
+    "end": 8
+  },
+  "movers": [
+    {
+      "id": "pass-trolley",
+      "kind": "mover",
+      "sprite": "rail_cart",
+      "path": [
+        [
+          7,
+          7
+        ],
+        [
+          12,
+          7
+        ]
+      ],
+      "speed": 1.1,
+      "loop": "pingpong",
+      "station": {
+        "ref": "rail_cart"
+      }
+    }
+  ],
+  "hazards": {
+    "fire": {
+      "enabled": true,
+      "startTime": 90
+    }
+  }
+}

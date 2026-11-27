@@ -254,7 +254,7 @@ def main():
                 for x in (3,10,17): put(x,5,'N')
             level = dict(id=f'{wi}-1', name=world['name'], worldName=world['world'],
                          tileset=theme, legend=legend, map=[''.join(r) for r in grid],
-                         duration=210, starThresholds=[160,360,600],
+                         duration=235 if theme == 'hawker' else 210, starThresholds=[160,360,600],
                          orderPool=[prefix(f'recipe_{j}') for j in (1,2,3)],
                          orderInterval=dict(start=18, end=13), movers=[], decor=[])
             level_path = f'assets/content/levels/{wi}-1_{theme}.json'
