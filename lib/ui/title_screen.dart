@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../game/systems/audio_manager.dart';
 import '../game/systems/profile_settings_service.dart';
+import '../net/net_config.dart';
 import 'components/game_top_bar.dart';
 import 'components/menu_action_card.dart';
 import 'components/pixel_icons.dart';
@@ -182,20 +183,21 @@ class _WideLanding extends StatelessWidget {
               onPressed: () => _startSoloShift(context),
             ),
             const SizedBox(height: 12),
-            // Multiplayer Secondary Button
-            PrimaryHeroButton(
-              label: 'MULTIPLAYER',
-              icon: const PixelMultiplayerIcon(
-                size: 26,
-                color: Color(0xFFFFF1D0),
-                outlineColor: Color(0xFF161826),
+            // Multiplayer Secondary Button (unavailable on web: no raw sockets)
+            if (isMultiplayerSupported)
+              PrimaryHeroButton(
+                label: 'MULTIPLAYER',
+                icon: const PixelMultiplayerIcon(
+                  size: 26,
+                  color: Color(0xFFFFF1D0),
+                  outlineColor: Color(0xFF161826),
+                ),
+                primary: false,
+                width: 320,
+                height: 62,
+                semanticsLabel: 'Open multiplayer menu',
+                onPressed: () => _openMultiplayer(context),
               ),
-              primary: false,
-              width: 320,
-              height: 62,
-              semanticsLabel: 'Open multiplayer menu',
-              onPressed: () => _openMultiplayer(context),
-            ),
           ],
         ),
         const Spacer(),
@@ -266,17 +268,18 @@ class _CompactLanding extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        Center(
-          child: PrimaryHeroButton(
-            label: 'MULTIPLAYER',
-            icon: const PixelMultiplayerIcon(size: 24),
-            primary: false,
-            width: 340,
-            height: 62,
-            semanticsLabel: 'Open multiplayer menu',
-            onPressed: () => _openMultiplayer(context),
+        if (isMultiplayerSupported)
+          Center(
+            child: PrimaryHeroButton(
+              label: 'MULTIPLAYER',
+              icon: const PixelMultiplayerIcon(size: 24),
+              primary: false,
+              width: 340,
+              height: 62,
+              semanticsLabel: 'Open multiplayer menu',
+              onPressed: () => _openMultiplayer(context),
+            ),
           ),
-        ),
         const Spacer(),
         const Center(child: _ControlsRail()),
       ],
@@ -293,6 +296,7 @@ void _startSoloShift(BuildContext context) {
 }
 
 void _openMultiplayer(BuildContext context) {
+  if (!isMultiplayerSupported) return;
   Navigator.of(context).push(
     MaterialPageRoute<void>(
       builder: (_) => const MultiplayerMenuScreen(),

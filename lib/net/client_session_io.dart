@@ -91,11 +91,16 @@ class ClientSession implements NetworkBridge, MatchNetworkBridge {
       }));
     } catch (e) {
       _fail('Could not reach host at $host:$port');
+      // No one is awaiting `welcomed` when `connect` itself fails; mark the
+      // pending completer as handled so it cannot surface as an unhandled
+      // async error.
+      _welcomed.future.ignore();
       rethrow;
     }
   }
 
   void _onData(List<int> data) {
+    if (_disposed) return;
     _buffer += utf8.decode(data, allowMalformed: true);
     final lines = _buffer.split('\n');
     _buffer = lines.removeLast();
@@ -107,6 +112,7 @@ class ClientSession implements NetworkBridge, MatchNetworkBridge {
   }
 
   void _onMessage(NetMessage message) {
+    if (_disposed) return;
     switch (message.type) {
       case NetMessageType.welcome:
         _myId = (message.data['id'] as num).toInt();

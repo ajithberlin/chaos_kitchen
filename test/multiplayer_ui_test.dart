@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:chaos_kitchen/net/net_config.dart';
 import 'package:chaos_kitchen/net/protocol.dart';
+import 'package:chaos_kitchen/game/systems/profile_settings_service.dart';
+import 'package:chaos_kitchen/ui/components/game_top_bar.dart';
 import 'package:chaos_kitchen/ui/multiplayer/join_lobby_screen.dart';
 import 'package:chaos_kitchen/ui/multiplayer/lobby_widgets.dart';
 import 'package:chaos_kitchen/ui/multiplayer/multiplayer_menu.dart';
@@ -180,6 +182,27 @@ void main() {
       expect(find.text('ROOMS NEARBY'), findsOneWidget);
       expect(find.text('Looking for rooms...'), findsOneWidget);
       expect(find.text('No network'), findsOneWidget);
+      // Same pixel top bar as the home screen keeps the flow visually joined.
+      expect(find.byType(GameTopBar), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump();
+    });
+
+    testWidgets('manual entry defaults to the chef profile name',
+        (tester) async {
+      await tester.pumpWidget(const MaterialApp(home: JoinLobbyScreen()));
+      await tester.pump();
+
+      await tester.tap(find.text('Can\'t scan? Enter details'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+
+      final field = tester.widget<TextField>(find.byType(TextField).first);
+      expect(
+        field.controller?.text,
+        ProfileSettingsService.instance.chefName,
+      );
 
       await tester.pumpWidget(const SizedBox());
       await tester.pump();

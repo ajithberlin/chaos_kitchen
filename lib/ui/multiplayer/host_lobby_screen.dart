@@ -4,15 +4,19 @@ import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../game/level/level_def.dart';
+import '../../game/registry/content_database.dart';
 import '../../game/systems/match_balance.dart';
 import '../../game/systems/profile_settings_service.dart';
-import '../../game/registry/content_database.dart';
 import '../../net/discovery.dart';
 import '../../net/host_session.dart';
 import '../../net/net_config.dart';
 import '../../net/protocol.dart';
+import '../components/pixel_nine_slice_button.dart';
+import '../generated/shift_buttons.g.dart';
 import '../networked_game_screen.dart';
+import '../pixel_ui.dart';
 import 'lobby_widgets.dart';
+import 'multiplayer_shell.dart';
 
 /// Host flow, kept to one screen: the room opens automatically, shows a QR
 /// code friends can scan, fills up to six seats, then starts the match.
@@ -28,6 +32,7 @@ class HostLobbyScreen extends StatefulWidget {
 
 class _HostLobbyScreenState extends State<HostLobbyScreen> {
   late final String _roomName;
+  late final String _hostCharacter;
   HostSession? _session;
   List<String> _addresses = const <String>[];
   String? _error;
@@ -39,6 +44,10 @@ class _HostLobbyScreenState extends State<HostLobbyScreen> {
   void initState() {
     super.initState();
     _roomName = 'CHAOS ROOM ${100 + Random().nextInt(900)}';
+    _hostCharacter = networkCharacter(
+      ProfileSettingsService.instance.avatar.id,
+      0,
+    );
     _openRoom();
   }
 
@@ -56,8 +65,8 @@ class _HostLobbyScreenState extends State<HostLobbyScreen> {
     });
     final session = HostSession(
       roomName: _roomName,
-      hostName: 'HOST',
-      hostCharacter: characterForSlot(0),
+      hostName: ProfileSettingsService.instance.chefName,
+      hostCharacter: _hostCharacter,
       port: widget.port,
     );
     try {
@@ -84,10 +93,14 @@ class _HostLobbyScreenState extends State<HostLobbyScreen> {
     });
   }
 
-  void _start(LobbyState state) async {
+  Future<void> _start(LobbyState state) async {
     final session = _session;
     if (session == null) return;
-    session.startMatch(_level.id, difficulty: _difficulty);
+    try {
+      session.startMatch(_level.id, difficulty: _difficulty);
+    } on StateError {
+      return;
+    }
     if (!session.lobby.value.started) return;
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -99,48 +112,76 @@ class _HostLobbyScreenState extends State<HostLobbyScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFF1B1B2F),
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        foregroundColor: Colors.white,
-        title: Text(_session == null ? 'HOST GAME' : _roomName),
-      ),
-      body: _body(),
+    return MultiplayerShell(
+      title: 'HOST GAME',
+      subtitle: _session == null ? 'ROOM LOBBY' : _roomName,
+      child: _body(),
     );
   }
 
   Widget _body() {
     if (_error != null) {
       return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.error_outline,
-                  color: Colors.redAccent, size: 48),
-              const SizedBox(height: 12),
-              Text(_error!,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: MultiplayerPanel(
+            accent: KitchenPalette.tomato,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.wifi_off_rounded,
+                    color: KitchenPalette.tomato, size: 44),
+                const SizedBox(height: 12),
+                Text(
+                  _error!,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: Colors.white70)),
-              const SizedBox(height: 20),
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.orangeAccent,
-                  foregroundColor: Colors.black,
+                  style: const TextStyle(
+                    color: KitchenPalette.cream,
+                    fontFamily: 'monospace',
+                    fontSize: 12.5,
+                    height: 1.45,
+                  ),
                 ),
-                onPressed: _openRoom,
-                child: const Text('TRY AGAIN'),
-              ),
-            ],
+                const SizedBox(height: 18),
+                PixelNineSliceButton(
+                  label: 'TRY AGAIN',
+                  states: ShiftButtons.byComponentAndState['btn_primary']!,
+                  width: 160,
+                  height: 42,
+                  onPressed: _openRoom,
+                ),
+              ],
+            ),
           ),
         ),
       );
     }
     if (_session == null) {
       return const Center(
-        child: CircularProgressIndicator(color: Colors.orangeAccent),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox(
+              width: 220,
+              child: PixelMeter(
+                value: 0.7,
+                color: KitchenPalette.ember,
+                height: 6,
+              ),
+            ),
+            SizedBox(height: 14),
+            Text(
+              'OPENING ROOM...',
+              style: TextStyle(
+                color: KitchenPalette.butter,
+                fontFamily: 'monospace',
+                fontSize: 11,
+                fontWeight: FontWeight.w900,
+                letterSpacing: 2.4,
+              ),
+            ),
+          ],
+        ),
       );
     }
     return ValueListenableBuilder<LobbyState>(
@@ -151,57 +192,67 @@ class _HostLobbyScreenState extends State<HostLobbyScreen> {
 
   Widget _lobby(HostSession session, LobbyState state) {
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(20),
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 640),
+          constraints: const BoxConstraints(maxWidth: 760),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _qrCard(),
-              const SizedBox(height: 20),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  LobbyStat(
-                      label: 'PLAYERS', value: '${state.count}/$kMaxPlayers'),
-                  const LobbyStat(label: 'MODE', value: 'WIFI / HOTSPOT'),
-                  LobbyStat(
-                      label: 'STATUS',
-                      value: state.count > 1 ? 'WAITING' : 'ALONE'),
-                ],
+              const SizedBox(height: 16),
+              MultiplayerPanel(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    LobbyStat(
+                        label: 'PLAYERS', value: '${state.count}/$kMaxPlayers'),
+                    const LobbyStat(label: 'MODE', value: 'WIFI / HOTSPOT'),
+                    LobbyStat(
+                        label: 'STATUS',
+                        value: state.count > 1 ? 'WAITING' : 'ALONE'),
+                  ],
+                ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 16),
               PlayerSlotGrid(
                 players: state.players,
                 localPlayerId: session.localPlayerId,
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 20),
               _levelPicker(),
-              if (state.matchConfig != null)
+              if (state.matchConfig != null) ...[
+                const SizedBox(height: 12),
                 Text(
-                    '${_difficulty.name.toUpperCase()} · ${state.count} chefs · '
-                    'Dish targets: ${(state.matchConfig!['dishTargets'] as List).join(' / ')}',
-                    style: const TextStyle(color: Colors.white70)),
-              const SizedBox(height: 16),
-              SizedBox(
-                height: 56,
-                child: ElevatedButton.icon(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: state.canStart && !state.started
-                        ? Colors.orangeAccent
-                        : Colors.white12,
-                    foregroundColor: state.canStart && !state.started
-                        ? Colors.black
-                        : Colors.white38,
+                  '${_difficulty.name.toUpperCase()} · ${state.count} chefs · '
+                  'Dish targets: ${(state.matchConfig!['dishTargets'] as List).join(' / ')}',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: KitchenPalette.smoke,
+                    fontFamily: 'monospace',
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+              const SizedBox(height: 18),
+              Center(
+                child: PixelNineSliceButton(
+                  label: 'START MATCH',
+                  states: ShiftButtons.byComponentAndState['btn_primary']!,
+                  width: 230,
+                  height: 48,
+                  fontSize: 14,
+                  showFocusCorners: true,
+                  leadingIcon: const Icon(
+                    Icons.rocket_launch_rounded,
+                    color: Color(0xFF1E1724),
+                    size: 18,
                   ),
                   onPressed: state.canStart && !state.started
                       ? () => _start(state)
                       : null,
-                  icon: const Icon(Icons.rocket_launch),
-                  label: const Text('START MATCH',
-                      style:
-                          TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
                 ),
               ),
             ],
@@ -214,62 +265,79 @@ class _HostLobbyScreenState extends State<HostLobbyScreen> {
   Widget _qrCard() {
     final hasAddress = _addresses.isNotEmpty;
     final port = _session?.boundPort ?? widget.port;
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: const Color(0xFF20203A),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.orangeAccent.withValues(alpha: 0.4)),
-      ),
+    return MultiplayerPanel(
+      accent: KitchenPalette.butter,
       child: Column(
         children: [
-          const Text('SCAN TO JOIN',
-              style: TextStyle(
-                  color: Colors.orangeAccent,
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 3)),
+          const MultiplayerSectionLabel(
+            label: 'SCAN TO JOIN',
+            icon: Icons.qr_code_2_rounded,
+          ),
           const SizedBox(height: 4),
-          const Text('Friends point their camera here',
-              style: TextStyle(color: Colors.white54, fontSize: 12)),
-          const SizedBox(height: 16),
+          const Text(
+            'Friends point their camera at the code',
+            style: TextStyle(
+              color: KitchenPalette.smoke,
+              fontFamily: 'monospace',
+              fontSize: 11,
+            ),
+          ),
+          const SizedBox(height: 14),
           if (hasAddress)
             Container(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                    color: KitchenPalette.butter.withValues(alpha: 0.8),
+                    width: 2),
               ),
               child: QrImageView(
                 data: encodeJoinTarget(_addresses.first, port),
-                size: 180,
+                size: 168,
                 backgroundColor: Colors.white,
               ),
             )
           else
             const SizedBox(
-              height: 180,
+              height: 168,
               child: Center(
                 child: Text(
                   'No WiFi address yet.\nTurn on WiFi or a hotspot.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.white54),
+                  style: TextStyle(
+                    color: KitchenPalette.smoke,
+                    fontFamily: 'monospace',
+                    fontSize: 12,
+                    height: 1.5,
+                  ),
                 ),
               ),
             ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
           if (hasAddress)
             SelectableText(
               'Or type: ${_addresses.map((a) => '$a:$port').join('  ·  ')}',
               textAlign: TextAlign.center,
-              style: const TextStyle(color: Colors.white70, fontSize: 13),
+              style: const TextStyle(
+                color: KitchenPalette.cream,
+                fontFamily: 'monospace',
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           const SizedBox(height: 8),
           const Text(
             'On a hotspot with no internet? Everyone joins the host\'s hotspot '
             'and scans this code.',
             textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.white38, fontSize: 11, height: 1.4),
+            style: TextStyle(
+              color: KitchenPalette.smoke,
+              fontFamily: 'monospace',
+              fontSize: 10.5,
+              height: 1.45,
+            ),
           ),
         ],
       ),
@@ -277,20 +345,21 @@ class _HostLobbyScreenState extends State<HostLobbyScreen> {
   }
 
   Widget _levelPicker() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      decoration: BoxDecoration(
-        color: const Color(0xFF2C2C44),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white24),
-      ),
+    return MultiplayerPanel(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+      accent: KitchenPalette.mint,
       child: DropdownButtonHideUnderline(
         child: DropdownButton<LevelDef>(
           value: _level,
           isExpanded: true,
-          dropdownColor: const Color(0xFF2C2C44),
-          iconEnabledColor: Colors.orangeAccent,
-          style: const TextStyle(color: Colors.white),
+          dropdownColor: KitchenPalette.inkRaised,
+          iconEnabledColor: KitchenPalette.butter,
+          style: const TextStyle(
+            color: KitchenPalette.cream,
+            fontFamily: 'monospace',
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+          ),
           items: [
             for (final level in ContentDatabase.instance!.levels.all)
               DropdownMenuItem<LevelDef>(

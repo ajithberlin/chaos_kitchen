@@ -427,6 +427,19 @@ void main() {
         expect(kCharacterIds.contains(characterForSlot(slot)), isTrue);
       }
     });
+
+    test('networkCharacter falls back for unsupported avatars', () {
+      expect(networkCharacter('dog', 0), 'dog');
+      expect(networkCharacter('human', 2), characterForSlot(2));
+      expect(networkCharacter('', 1), characterForSlot(1));
+    });
+  });
+
+  group('platform availability', () {
+    test('multiplayer is disabled on web only', () {
+      expect(multiplayerSupportedOn(isWeb: true), isFalse);
+      expect(multiplayerSupportedOn(isWeb: false), isTrue);
+    });
   });
 
   group('protocol edge cases', () {
@@ -647,6 +660,41 @@ void main() {
         returnsNormally,
       );
       await client.dispose();
+    });
+
+    test('connecting to a closed port fails without an unhandled error',
+        () async {
+      final probe = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+      final closedPort = probe.port;
+      await probe.close();
+
+      final client = ClientSession(playerName: 'Nobody');
+      await expectLater(
+        client.connect('127.0.0.1', port: closedPort),
+        throwsA(anything),
+      );
+      await pump(20);
+      expect(client.error.value, contains('Could not reach host'));
+      await client.dispose();
+    });
+
+    test('the host replaces an unrenderable character with a slot character',
+        () async {
+      final host = newHost();
+      await host.start();
+      final guest = ClientSession(playerName: 'Odd', character: 'human');
+      addTearDown(() async {
+        await guest.dispose();
+        await host.dispose();
+      });
+      await guest.connect('127.0.0.1', port: host.boundPort!);
+      final id = await guest.welcomed;
+      await pump();
+
+      final seated = host.lobby.value.playerById(id);
+      expect(seated, isNotNull);
+      expect(seated!.character, isNot('human'));
+      expect(kCharacterIds, contains(seated.character));
     });
   });
 }

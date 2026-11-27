@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../../net/net_config.dart';
+import '../pixel_ui.dart';
 
 /// Full-screen camera that reads the host's join QR code and pops with the
 /// [JoinTarget] it contains. Falls back to a clear message if the camera is
@@ -44,18 +45,6 @@ class _QrScanScreenState extends State<QrScanScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.black,
-      appBar: AppBar(
-        backgroundColor: Colors.black,
-        foregroundColor: Colors.white,
-        title: const Text('SCAN TO JOIN'),
-        actions: [
-          IconButton(
-            tooltip: 'Toggle flash',
-            onPressed: () => _controller.toggleTorch(),
-            icon: const Icon(Icons.flash_on),
-          ),
-        ],
-      ),
       body: Stack(
         fit: StackFit.expand,
         children: [
@@ -65,6 +54,51 @@ class _QrScanScreenState extends State<QrScanScreen> {
             errorBuilder: (context, error) => _CameraUnavailable(error: error),
           ),
           const _ScanFrame(),
+          // Dark scrim behind the top controls for readability.
+          const Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            height: 120,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0xCC000000), Color(0x00000000)],
+                ),
+              ),
+            ),
+          ),
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+              child: Row(
+                children: [
+                  _ScanBackButton(onPressed: () => Navigator.of(context).pop()),
+                  const SizedBox(width: 12),
+                  const Expanded(
+                    child: Text(
+                      'SCAN TO JOIN',
+                      style: TextStyle(
+                        color: KitchenPalette.cream,
+                        fontFamily: 'monospace',
+                        fontSize: 16,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: 2.2,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Toggle flash',
+                    onPressed: () => _controller.toggleTorch(),
+                    icon: const Icon(Icons.flash_on,
+                        color: KitchenPalette.butter),
+                  ),
+                ],
+              ),
+            ),
+          ),
           const Positioned(
             left: 0,
             right: 0,
@@ -73,13 +107,40 @@ class _QrScanScreenState extends State<QrScanScreen> {
               'Point the camera at the host\'s QR code',
               textAlign: TextAlign.center,
               style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
+                  color: KitchenPalette.cream,
+                  fontFamily: 'monospace',
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
                   shadows: [Shadow(color: Colors.black, blurRadius: 8)]),
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _ScanBackButton extends StatelessWidget {
+  const _ScanBackButton({required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onPressed,
+      child: Container(
+        width: 40,
+        height: 40,
+        decoration: BoxDecoration(
+          color: KitchenPalette.inkSoft.withValues(alpha: 0.92),
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: KitchenPalette.smoke, width: 1.5),
+        ),
+        child: const Center(
+          child: Icon(Icons.arrow_back_rounded,
+              color: KitchenPalette.cream, size: 20),
+        ),
       ),
     );
   }
@@ -95,8 +156,15 @@ class _ScanFrame extends StatelessWidget {
         width: 240,
         height: 240,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: Colors.orangeAccent, width: 3),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: KitchenPalette.butter, width: 3),
+          boxShadow: [
+            BoxShadow(
+              color: KitchenPalette.butter.withValues(alpha: 0.25),
+              blurRadius: 14,
+              spreadRadius: 1,
+            ),
+          ],
         ),
       ),
     );
@@ -111,7 +179,7 @@ class _CameraUnavailable extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
-      color: const Color(0xFF1B1B2F),
+      color: KitchenPalette.ink,
       child: Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
@@ -119,22 +187,29 @@ class _CameraUnavailable extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               const Icon(Icons.no_photography,
-                  color: Colors.orangeAccent, size: 56),
+                  color: KitchenPalette.butter, size: 56),
               const SizedBox(height: 16),
               const Text('Camera unavailable',
                   style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold)),
+                      color: KitchenPalette.cream,
+                      fontFamily: 'monospace',
+                      fontSize: 17,
+                      fontWeight: FontWeight.w900)),
               const SizedBox(height: 8),
               const Text(
                 'Allow camera access, or join from the room list instead.',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.white54, fontSize: 13),
+                style: TextStyle(
+                    color: KitchenPalette.smoke,
+                    fontFamily: 'monospace',
+                    fontSize: 12),
               ),
               const SizedBox(height: 8),
               Text(error.errorCode.name,
-                  style: const TextStyle(color: Colors.white24, fontSize: 11)),
+                  style: const TextStyle(
+                      color: KitchenPalette.smoke,
+                      fontFamily: 'monospace',
+                      fontSize: 10)),
             ],
           ),
         ),

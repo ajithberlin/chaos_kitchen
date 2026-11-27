@@ -117,6 +117,10 @@ class HostSession implements NetworkBridge, MatchNetworkBridge {
   }
 
   void _onClient(Socket socket) {
+    if (_disposed) {
+      socket.destroy();
+      return;
+    }
     final id = _nextId++;
     _clients[id] = socket;
     _buffers[id] = '';
@@ -141,6 +145,7 @@ class HostSession implements NetworkBridge, MatchNetworkBridge {
   }
 
   void _onMessage(int id, NetMessage message) {
+    if (_disposed) return;
     switch (message.type) {
       case NetMessageType.hello:
         _onHello(id, message);
@@ -188,8 +193,11 @@ class HostSession implements NetworkBridge, MatchNetworkBridge {
     }
 
     final name = (message.data['name'] as String?)?.trim();
-    final character = message.data['character'] as String? ??
-        characterForSlot(_lobbyPlayers.length);
+    final requestedCharacter = message.data['character'] as String?;
+    final character = requestedCharacter != null &&
+            kCharacterIds.contains(requestedCharacter)
+        ? requestedCharacter
+        : characterForSlot(_lobbyPlayers.length);
     _names[id] = (name == null || name.isEmpty) ? 'Player $id' : name;
 
     _lobbyPlayers.add(

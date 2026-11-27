@@ -1,13 +1,18 @@
 import 'package:flutter/material.dart';
 
 import '../../game/registry/content_database.dart';
+import '../../game/systems/profile_settings_service.dart';
 import '../../net/client_session.dart';
 import '../../net/connectivity.dart';
 import '../../net/discovery.dart';
 import '../../net/net_config.dart';
 import '../../net/protocol.dart';
+import '../components/pixel_nine_slice_button.dart';
+import '../generated/shift_buttons.g.dart';
 import '../networked_game_screen.dart';
+import '../pixel_ui.dart';
 import 'lobby_widgets.dart';
+import 'multiplayer_shell.dart';
 import 'qr_scan_screen.dart';
 
 /// Guest flow, kept to one screen: scan the host's QR (or tap a room that
@@ -22,8 +27,7 @@ class JoinLobbyScreen extends StatefulWidget {
 class _JoinLobbyScreenState extends State<JoinLobbyScreen> {
   final RoomScanner _scanner = RoomScanner();
   final ConnectivityWatcher _connectivity = ConnectivityWatcher();
-  final TextEditingController _nameController =
-      TextEditingController(text: 'PLAYER');
+  late final TextEditingController _nameController;
   final TextEditingController _addressController = TextEditingController();
 
   ClientSession? _session;
@@ -34,6 +38,9 @@ class _JoinLobbyScreenState extends State<JoinLobbyScreen> {
   @override
   void initState() {
     super.initState();
+    _nameController = TextEditingController(
+      text: ProfileSettingsService.instance.chefName,
+    );
     _scanner.start();
     _connectivity.start();
   }
@@ -63,7 +70,11 @@ class _JoinLobbyScreenState extends State<JoinLobbyScreen> {
       _error = null;
     });
     final name = _nameController.text.trim();
-    final session = ClientSession(playerName: name.isEmpty ? 'PLAYER' : name);
+    final avatarId = ProfileSettingsService.instance.avatar.id;
+    final session = ClientSession(
+      playerName: name.isEmpty ? 'PLAYER' : name,
+      character: kCharacterIds.contains(avatarId) ? avatarId : null,
+    );
     try {
       await session.connect(host.trim(), port: port);
       await session.welcomed;
@@ -115,81 +126,70 @@ class _JoinLobbyScreenState extends State<JoinLobbyScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFF1B1B2F),
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        foregroundColor: Colors.white,
-        title: Text(_session == null ? 'JOIN GAME' : 'ROOM LOBBY'),
-      ),
-      body: _session == null ? _browser() : _lobby(_session!),
+    return MultiplayerShell(
+      title: 'JOIN GAME',
+      subtitle: _session == null ? 'PARTY ENTRY' : 'ROOM LOBBY',
+      child: _session == null ? _browser() : _lobby(_session!),
     );
   }
 
   Widget _browser() {
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(20),
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 560),
+          constraints: const BoxConstraints(maxWidth: 620),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _connectivityBanner(),
               const SizedBox(height: 16),
-              SizedBox(
-                height: 64,
-                child: ElevatedButton.icon(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.orangeAccent,
-                    foregroundColor: Colors.black,
-                    textStyle: const TextStyle(
-                        fontSize: 18, fontWeight: FontWeight.bold),
+              Center(
+                child: PixelNineSliceButton(
+                  label: 'SCAN QR TO JOIN',
+                  states: ShiftButtons.byComponentAndState['btn_primary']!,
+                  width: 280,
+                  height: 54,
+                  fontSize: 14,
+                  showFocusCorners: true,
+                  leadingIcon: const Icon(
+                    Icons.qr_code_scanner_rounded,
+                    color: Color(0xFF1E1724),
+                    size: 20,
                   ),
                   onPressed: _connecting ? null : _scan,
-                  icon: const Icon(Icons.qr_code_scanner, size: 28),
-                  label: const Text('SCAN QR TO JOIN'),
                 ),
               ),
-              const SizedBox(height: 24),
-              const Row(
-                children: [
-                  Icon(Icons.wifi_find, color: Colors.orangeAccent, size: 20),
-                  SizedBox(width: 8),
-                  Text('ROOMS NEARBY',
-                      style: TextStyle(
-                          color: Colors.orangeAccent,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 2)),
-                ],
+              const SizedBox(height: 22),
+              const MultiplayerSectionLabel(
+                label: 'ROOMS NEARBY',
+                icon: Icons.wifi_find_rounded,
               ),
               const SizedBox(height: 12),
               ValueListenableBuilder<List<RoomInfo>>(
                 valueListenable: _scanner.rooms,
                 builder: (context, rooms, _) {
                   if (rooms.isEmpty) {
-                    return Container(
-                      padding: const EdgeInsets.all(20),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF20203A),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: Colors.white12),
-                      ),
-                      child: const Column(
+                    return const MultiplayerPanel(
+                      child: Column(
                         children: [
                           SizedBox(
                             width: 22,
                             height: 22,
                             child: CircularProgressIndicator(
-                                strokeWidth: 2, color: Colors.orangeAccent),
+                                strokeWidth: 2, color: KitchenPalette.butter),
                           ),
                           SizedBox(height: 12),
                           Text('Looking for rooms...',
-                              style: TextStyle(color: Colors.white54)),
+                              style: TextStyle(
+                                  color: KitchenPalette.smoke,
+                                  fontFamily: 'monospace',
+                                  fontSize: 12)),
                           SizedBox(height: 4),
                           Text('Or scan the host\'s QR code above.',
                               style: TextStyle(
-                                  color: Colors.white38, fontSize: 12)),
+                                  color: KitchenPalette.smoke,
+                                  fontFamily: 'monospace',
+                                  fontSize: 11)),
                         ],
                       ),
                     );
@@ -199,19 +199,26 @@ class _JoinLobbyScreenState extends State<JoinLobbyScreen> {
                   );
                 },
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 22),
               _manualEntry(),
               if (_error != null) ...[
-                const SizedBox(height: 16),
-                Text(_error!,
-                    textAlign: TextAlign.center,
-                    style:
-                        const TextStyle(color: Colors.redAccent, fontSize: 13)),
+                const SizedBox(height: 14),
+                Text(
+                  _error!,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: KitchenPalette.tomato,
+                    fontFamily: 'monospace',
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ],
               if (_connecting) ...[
-                const SizedBox(height: 20),
+                const SizedBox(height: 18),
                 const Center(
-                  child: CircularProgressIndicator(color: Colors.orangeAccent),
+                  child: CircularProgressIndicator(
+                      color: KitchenPalette.butter),
                 ),
               ],
             ],
@@ -230,17 +237,17 @@ class _JoinLobbyScreenState extends State<JoinLobbyScreen> {
         final String title;
         final String detail;
         if (status.hasWifi) {
-          color = const Color(0xFF66BB6A);
+          color = KitchenPalette.mint;
           icon = Icons.wifi;
           title = 'WiFi connected';
           detail = 'Finding rooms on this network...';
         } else if (status.hasAny) {
-          color = Colors.orangeAccent;
+          color = KitchenPalette.butter;
           icon = Icons.wifi_off;
           title = 'Not on WiFi';
           detail = 'Turn on WiFi, or join the host\'s hotspot, then scan.';
         } else {
-          color = Colors.orangeAccent;
+          color = KitchenPalette.butter;
           icon = Icons.wifi_off;
           title = 'No network';
           detail = 'Turn on WiFi. No WiFi? Use the host\'s hotspot.';
@@ -250,7 +257,7 @@ class _JoinLobbyScreenState extends State<JoinLobbyScreen> {
           decoration: BoxDecoration(
             color: color.withValues(alpha: 0.12),
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: color.withValues(alpha: 0.5)),
+            border: Border.all(color: color.withValues(alpha: 0.55), width: 1.5),
           ),
           child: Row(
             children: [
@@ -263,12 +270,16 @@ class _JoinLobbyScreenState extends State<JoinLobbyScreen> {
                     Text(title,
                         style: TextStyle(
                             color: color,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 14)),
+                            fontFamily: 'monospace',
+                            fontWeight: FontWeight.w900,
+                            fontSize: 13)),
                     const SizedBox(height: 2),
                     Text(detail,
                         style: const TextStyle(
-                            color: Colors.white70, fontSize: 12, height: 1.3)),
+                            color: KitchenPalette.smoke,
+                            fontFamily: 'monospace',
+                            fontSize: 11,
+                            height: 1.35)),
                   ],
                 ),
               ),
@@ -280,75 +291,90 @@ class _JoinLobbyScreenState extends State<JoinLobbyScreen> {
   }
 
   Widget _manualEntry() {
-    return Theme(
-      data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-      child: ExpansionTile(
-        tilePadding: EdgeInsets.zero,
-        childrenPadding: const EdgeInsets.only(top: 4),
-        iconColor: Colors.orangeAccent,
-        collapsedIconColor: Colors.white54,
-        title: const Text('Can\'t scan? Enter details',
-            style: TextStyle(color: Colors.white70, fontSize: 14)),
-        children: [
-          TextField(
-            controller: _nameController,
-            maxLength: 12,
-            style: const TextStyle(color: Colors.white),
-            decoration: const InputDecoration(
-              labelText: 'Your name',
-              counterText: '',
-              enabledBorder: OutlineInputBorder(
-                  borderSide: BorderSide(color: Colors.white24)),
-              focusedBorder: OutlineInputBorder(
-                  borderSide: BorderSide(color: Colors.orangeAccent)),
-            ),
-          ),
-          const SizedBox(height: 12),
-          Row(
+    return MultiplayerPanel(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+      accent: KitchenPalette.smoke,
+      child: Material(
+        type: MaterialType.transparency,
+        child: Theme(
+          data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+          child: ExpansionTile(
+            tilePadding: EdgeInsets.zero,
+            childrenPadding: const EdgeInsets.only(top: 4, bottom: 12),
+            iconColor: KitchenPalette.butter,
+            collapsedIconColor: KitchenPalette.smoke,
+            title: const Text('Can\'t scan? Enter details',
+                style: TextStyle(
+                    color: KitchenPalette.cream,
+                    fontFamily: 'monospace',
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700)),
             children: [
-              Expanded(
-                child: TextField(
-                  controller: _addressController,
-                  keyboardType: TextInputType.number,
-                  style: const TextStyle(color: Colors.white),
-                  decoration: const InputDecoration(
-                    labelText: 'Host address (e.g. 192.168.43.1)',
-                    enabledBorder: OutlineInputBorder(
-                        borderSide: BorderSide(color: Colors.white24)),
-                    focusedBorder: OutlineInputBorder(
-                        borderSide: BorderSide(color: Colors.orangeAccent)),
-                  ),
-                  onSubmitted: (value) {
-                    final target = decodeJoinTarget(value);
-                    if (target != null) {
-                      _join(target.address, port: target.port);
-                    }
-                  },
+              TextField(
+                controller: _nameController,
+                maxLength: 16,
+                style: const TextStyle(
+                    color: KitchenPalette.cream, fontFamily: 'monospace'),
+                decoration: const InputDecoration(
+                  labelText: 'Your name',
+                  counterText: '',
+                  labelStyle: TextStyle(color: KitchenPalette.smoke),
+                  enabledBorder: OutlineInputBorder(
+                      borderSide: BorderSide(color: KitchenPalette.smoke)),
+                  focusedBorder: OutlineInputBorder(
+                      borderSide: BorderSide(color: KitchenPalette.butter)),
                 ),
               ),
-              const SizedBox(width: 10),
-              SizedBox(
-                height: 52,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.orangeAccent,
-                    foregroundColor: Colors.black,
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _addressController,
+                      keyboardType: TextInputType.number,
+                      style: const TextStyle(
+                          color: KitchenPalette.cream,
+                          fontFamily: 'monospace'),
+                      decoration: const InputDecoration(
+                        labelText: 'Host address (e.g. 192.168.43.1)',
+                        labelStyle: TextStyle(color: KitchenPalette.smoke),
+                        enabledBorder: OutlineInputBorder(
+                            borderSide:
+                                BorderSide(color: KitchenPalette.smoke)),
+                        focusedBorder: OutlineInputBorder(
+                            borderSide:
+                                BorderSide(color: KitchenPalette.butter)),
+                      ),
+                      onSubmitted: (value) {
+                        final target = decodeJoinTarget(value);
+                        if (target != null) {
+                          _join(target.address, port: target.port);
+                        }
+                      },
+                    ),
                   ),
-                  onPressed: _connecting
-                      ? null
-                      : () {
-                          final target =
-                              decodeJoinTarget(_addressController.text);
-                          if (target != null) {
-                            _join(target.address, port: target.port);
-                          }
-                        },
-                  child: const Text('CONNECT'),
-                ),
+                  const SizedBox(width: 10),
+                  PixelNineSliceButton(
+                    label: 'CONNECT',
+                    states: ShiftButtons.byComponentAndState['btn_primary']!,
+                    width: 120,
+                    height: 48,
+                    fontSize: 12,
+                    onPressed: _connecting
+                        ? null
+                        : () {
+                            final target =
+                                decodeJoinTarget(_addressController.text);
+                            if (target != null) {
+                              _join(target.address, port: target.port);
+                            }
+                          },
+                  ),
+                ],
               ),
             ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -356,45 +382,48 @@ class _JoinLobbyScreenState extends State<JoinLobbyScreen> {
   Widget _roomTile(RoomInfo room) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
-      child: InkWell(
-        onTap:
-            room.isFull ? null : () => _join(room.hostAddress, port: room.port),
-        borderRadius: BorderRadius.circular(12),
-        child: Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: const Color(0xFF2C2C44),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: room.isFull
-                  ? Colors.white12
-                  : Colors.orangeAccent.withValues(alpha: 0.4),
-            ),
-          ),
-          child: Row(
-            children: [
-              const Icon(Icons.meeting_room, color: Colors.orangeAccent),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(room.roomName,
-                        style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold)),
-                    Text('${room.hostAddress}:${room.port}',
-                        style: const TextStyle(
-                            color: Colors.white38, fontSize: 12)),
-                  ],
+      child: Opacity(
+        opacity: room.isFull ? 0.55 : 1,
+        child: InkWell(
+          onTap: room.isFull
+              ? null
+              : () => _join(room.hostAddress, port: room.port),
+          borderRadius: BorderRadius.circular(12),
+          child: MultiplayerPanel(
+            padding: const EdgeInsets.all(14),
+            accent: room.isFull ? KitchenPalette.smoke : KitchenPalette.ember,
+            child: Row(
+              children: [
+                const Icon(Icons.meeting_room_rounded,
+                    color: KitchenPalette.butter),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(room.roomName,
+                          style: const TextStyle(
+                              color: KitchenPalette.cream,
+                              fontFamily: 'monospace',
+                              fontSize: 14,
+                              fontWeight: FontWeight.w800)),
+                      Text('${room.hostAddress}:${room.port}',
+                          style: const TextStyle(
+                              color: KitchenPalette.smoke,
+                              fontFamily: 'monospace',
+                              fontSize: 11)),
+                    ],
+                  ),
                 ),
-              ),
-              Text('${room.playerCount}/${room.maxPlayers}',
-                  style: TextStyle(
-                      color: room.isFull ? Colors.white38 : Colors.orangeAccent,
-                      fontWeight: FontWeight.bold)),
-            ],
+                Text('${room.playerCount}/${room.maxPlayers}',
+                    style: TextStyle(
+                        color: room.isFull
+                            ? KitchenPalette.smoke
+                            : KitchenPalette.butter,
+                        fontFamily: 'monospace',
+                        fontWeight: FontWeight.w900)),
+              ],
+            ),
           ),
         ),
       ),
@@ -408,79 +437,93 @@ class _JoinLobbyScreenState extends State<JoinLobbyScreen> {
         final me = state.playerById(session.localPlayerId);
         final ready = me?.ready ?? false;
         return SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
           child: Center(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 640),
+              constraints: const BoxConstraints(maxWidth: 760),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF20203A),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                          color: Colors.orangeAccent.withValues(alpha: 0.4)),
-                    ),
+                  MultiplayerPanel(
+                    accent: KitchenPalette.butter,
                     child: Row(
                       children: [
-                        const Icon(Icons.meeting_room,
-                            color: Colors.orangeAccent),
+                        const Icon(Icons.meeting_room_rounded,
+                            color: KitchenPalette.butter),
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(state.roomName,
                               style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.bold)),
+                                  color: KitchenPalette.cream,
+                                  fontFamily: 'monospace',
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w800)),
                         ),
                         Text('${state.count}/$kMaxPlayers',
                             style: const TextStyle(
-                                color: Colors.orangeAccent,
-                                fontWeight: FontWeight.bold)),
+                                color: KitchenPalette.butter,
+                                fontFamily: 'monospace',
+                                fontWeight: FontWeight.w900)),
                       ],
                     ),
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 16),
                   PlayerSlotGrid(
                     players: state.players,
                     localPlayerId: session.localPlayerId,
                     onToggleReady: session.setReady,
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 20),
                   if (state.matchConfig != null)
                     Text(
-                        '${state.levelId} · ${state.matchConfig!['difficulty']} · '
-                        '${state.count} chefs · Dish targets: '
-                        '${(state.matchConfig!['dishTargets'] as List).join(' / ')}',
-                        style: const TextStyle(color: Colors.white70)),
+                      '${state.levelId} · ${state.matchConfig!['difficulty']} · '
+                      '${state.count} chefs · Dish targets: '
+                      '${(state.matchConfig!['dishTargets'] as List).join(' / ')}',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                          color: KitchenPalette.smoke,
+                          fontFamily: 'monospace',
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700),
+                    ),
                   ValueListenableBuilder<String?>(
                       valueListenable: session.error,
                       builder: (_, error, child) => error == null
                           ? const SizedBox.shrink()
-                          : Text(error,
-                              style: const TextStyle(color: Colors.redAccent))),
-                  SizedBox(
-                    height: 56,
-                    child: ElevatedButton.icon(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor:
-                            ready ? Colors.white12 : Colors.orangeAccent,
-                        foregroundColor: ready ? Colors.white70 : Colors.black,
+                          : Padding(
+                              padding: const EdgeInsets.only(top: 10),
+                              child: Text(error,
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                      color: KitchenPalette.tomato,
+                                      fontFamily: 'monospace',
+                                      fontSize: 12)),
+                            )),
+                  const SizedBox(height: 16),
+                  Center(
+                    child: PixelNineSliceButton(
+                      label: ready ? 'READY!' : 'I\'M READY',
+                      states: ShiftButtons.byComponentAndState[
+                          ready ? 'btn_secondary' : 'btn_primary']!,
+                      width: 200,
+                      height: 48,
+                      fontSize: 13.5,
+                      showFocusCorners: !ready,
+                      leadingIcon: Icon(
+                        ready ? Icons.check_circle : Icons.thumb_up,
+                        color: const Color(0xFF1E1724),
+                        size: 18,
                       ),
                       onPressed: () => session.setReady(!ready),
-                      icon: Icon(ready ? Icons.check_circle : Icons.thumb_up),
-                      label: Text(ready ? 'READY!' : 'I\'M READY',
-                          style: const TextStyle(
-                              fontSize: 17, fontWeight: FontWeight.bold)),
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 14),
                   const Text(
                     'Waiting for the host to start...',
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: Colors.white38, fontSize: 13),
+                    style: TextStyle(
+                        color: KitchenPalette.smoke,
+                        fontFamily: 'monospace',
+                        fontSize: 11),
                   ),
                 ],
               ),

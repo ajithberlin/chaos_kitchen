@@ -6,6 +6,16 @@
 /// including the host.
 library;
 
+import 'package:flutter/foundation.dart' show kIsWeb;
+
+/// Multiplayer needs raw TCP sockets and LAN discovery, which the web platform
+/// does not expose. Kept as a pure function so it can be unit-tested.
+bool multiplayerSupportedOn({required bool isWeb}) => !isWeb;
+
+/// Whether this build can host or join a room. Web builds hide the entry
+/// points instead of offering a mode that can never connect.
+bool get isMultiplayerSupported => multiplayerSupportedOn(isWeb: kIsWeb);
+
 /// Bumped whenever the wire format changes incompatibly.
 /// ck2: snapshot items carry content item ids (not sprite names) and the
 /// `start` message carries the host's content hash.
@@ -39,6 +49,12 @@ const List<String> kCharacterIds = <String>[
 
 /// The character a given lobby slot uses.
 String characterForSlot(int slot) => kCharacterIds[slot % kCharacterIds.length];
+
+/// Maps a player's preferred avatar to a character the kitchen sprite atlas can
+/// actually render. Unsupported avatars (for example the vector-only "human")
+/// fall back to the slot's canonical character.
+String networkCharacter(String preferred, int slot) =>
+    kCharacterIds.contains(preferred) ? preferred : characterForSlot(slot);
 
 /// Deep-link scheme embedded in the host's join QR code.
 const String kJoinUriScheme = 'chaoskitchen';

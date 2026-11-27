@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../net/net_config.dart';
 import '../../net/protocol.dart';
+import '../pixel_ui.dart';
 
 /// Per-slot accent colours, matching the six seats of a room.
 const List<Color> kSlotColors = <Color>[
@@ -54,19 +55,22 @@ class PlayerSlotGrid extends StatelessWidget {
         width: width,
         height: height,
         decoration: BoxDecoration(
-          color: const Color(0xFF20203A),
+          color: KitchenPalette.inkSoft.withValues(alpha: 0.9),
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.white12, width: 2),
+          border: Border.all(color: KitchenPalette.smoke.withValues(alpha: 0.3)),
         ),
         child: const Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.add_circle_outline, color: Colors.white24, size: 30),
+            Icon(Icons.add_circle_outline,
+                color: Color(0x66FFFFFF), size: 30),
             SizedBox(height: 6),
             Text('OPEN',
                 style: TextStyle(
-                    color: Colors.white24,
-                    fontSize: 12,
+                    color: Color(0x88FFFFFF),
+                    fontFamily: 'monospace',
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
                     letterSpacing: 2)),
           ],
         ),
@@ -84,19 +88,26 @@ class PlayerSlotGrid extends StatelessWidget {
         width: width,
         height: height,
         decoration: BoxDecoration(
-          color: const Color(0xFF2C2C44),
+          color: KitchenPalette.inkRaised.withValues(alpha: 0.95),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isLocal ? Colors.white : accent.withValues(alpha: 0.55),
+            color: isLocal ? KitchenPalette.cream : accent.withValues(alpha: 0.6),
             width: isLocal ? 2.5 : 2,
           ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.4),
+              offset: const Offset(0, 3),
+              blurRadius: 5,
+            ),
+          ],
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             CircleAvatar(
               radius: compact ? 20 : 24,
-              backgroundColor: accent.withValues(alpha: 0.25),
+              backgroundColor: accent.withValues(alpha: 0.22),
               child: Icon(Icons.pets, color: accent, size: compact ? 22 : 26),
             ),
             const SizedBox(height: 8),
@@ -105,22 +116,28 @@ class PlayerSlotGrid extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600),
+                  color: KitchenPalette.cream,
+                  fontFamily: 'monospace',
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 2),
             Text(
               player.character.toUpperCase(),
-              style: TextStyle(color: accent, fontSize: 10, letterSpacing: 1),
+              style: TextStyle(
+                  color: accent,
+                  fontFamily: 'monospace',
+                  fontSize: 9.5,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 1),
             ),
             const SizedBox(height: 6),
             if (player.isHost)
-              const _Badge(label: 'HOST', color: Colors.orangeAccent)
+              const _Badge(label: 'HOST', color: KitchenPalette.butter)
             else if (player.ready)
-              const _Badge(label: 'READY', color: Color(0xFF66BB6A))
+              const _Badge(label: 'READY', color: KitchenPalette.mint)
             else
-              const _Badge(label: 'NOT READY', color: Colors.white38),
+              const _Badge(label: 'NOT READY', color: KitchenPalette.smoke),
           ],
         ),
       ),
@@ -139,14 +156,18 @@ class _Badge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.18),
+        color: color.withValues(alpha: 0.16),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color.withValues(alpha: 0.6)),
+        border: Border.all(color: color.withValues(alpha: 0.65)),
       ),
       child: Text(
         label,
         style: TextStyle(
-            color: color, fontSize: 9, fontWeight: FontWeight.bold, letterSpacing: 1),
+            color: color,
+            fontFamily: 'monospace',
+            fontSize: 8.5,
+            fontWeight: FontWeight.w900,
+            letterSpacing: 1),
       ),
     );
   }
@@ -154,7 +175,8 @@ class _Badge extends StatelessWidget {
 
 /// Card that tells guests where to connect (the Mini Militia "hotspot" step).
 class HotspotHintCard extends StatelessWidget {
-  const HotspotHintCard({super.key, required this.addresses, required this.port});
+  const HotspotHintCard(
+      {super.key, required this.addresses, required this.port});
 
   final List<String> addresses;
   final int port;
@@ -164,21 +186,25 @@ class HotspotHintCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF20203A),
+        color: KitchenPalette.inkSoft.withValues(alpha: 0.94),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.orangeAccent.withValues(alpha: 0.4)),
+        border: Border.all(
+            color: KitchenPalette.ember.withValues(alpha: 0.5), width: 1.5),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Row(
             children: [
-              Icon(Icons.wifi_tethering, color: Colors.orangeAccent, size: 20),
+              Icon(Icons.wifi_tethering,
+                  color: KitchenPalette.butter, size: 20),
               SizedBox(width: 8),
               Text('OPEN A HOTSPOT',
                   style: TextStyle(
-                      color: Colors.orangeAccent,
-                      fontWeight: FontWeight.bold,
+                      color: KitchenPalette.butter,
+                      fontFamily: 'monospace',
+                      fontSize: 11,
+                      fontWeight: FontWeight.w900,
                       letterSpacing: 2)),
             ],
           ),
@@ -187,15 +213,28 @@ class HotspotHintCard extends StatelessWidget {
             'Turn on your phone\'s WiFi hotspot (or share the same WiFi), '
             'then have everyone tap JOIN ROOM. Players on the hotspot will '
             'find this room automatically.',
-            style: TextStyle(color: Colors.white70, fontSize: 12, height: 1.4),
+            style: TextStyle(
+                color: KitchenPalette.smoke,
+                fontFamily: 'monospace',
+                fontSize: 11.5,
+                height: 1.45),
           ),
           const SizedBox(height: 12),
           const Text('JOIN ADDRESS',
-              style: TextStyle(color: Colors.white38, fontSize: 10, letterSpacing: 2)),
+              style: TextStyle(
+                  color: KitchenPalette.smoke,
+                  fontFamily: 'monospace',
+                  fontSize: 9.5,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 2)),
           const SizedBox(height: 4),
           if (addresses.isEmpty)
-            const Text('No WiFi address detected — connect to a network first.',
-                style: TextStyle(color: Colors.white54, fontSize: 13))
+            const Text(
+                'No WiFi address detected — connect to a network first.',
+                style: TextStyle(
+                    color: KitchenPalette.smoke,
+                    fontFamily: 'monospace',
+                    fontSize: 12))
           else
             Wrap(
               spacing: 8,
@@ -205,9 +244,10 @@ class HotspotHintCard extends StatelessWidget {
                   SelectableText(
                     '$address:$port',
                     style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
+                        color: KitchenPalette.cream,
+                        fontFamily: 'monospace',
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
                         fontFeatures: [FontFeature.tabularFigures()]),
                   ),
               ],
@@ -232,11 +272,18 @@ class LobbyStat extends StatelessWidget {
       children: [
         Text(label,
             style: const TextStyle(
-                color: Colors.white38, fontSize: 10, letterSpacing: 2)),
+                color: KitchenPalette.smoke,
+                fontFamily: 'monospace',
+                fontSize: 9,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 2)),
         const SizedBox(height: 2),
         Text(value,
             style: const TextStyle(
-                color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+                color: KitchenPalette.cream,
+                fontFamily: 'monospace',
+                fontSize: 15,
+                fontWeight: FontWeight.w900)),
       ],
     );
   }
