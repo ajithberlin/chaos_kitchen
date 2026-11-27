@@ -185,6 +185,11 @@
       "id": "chicken",
       "image": "assets/images/characters/chicken.png",
       "index": "assets/images/characters/chicken.json"
+    },
+    {
+      "id": "human",
+      "image": "assets/images/characters/human.png",
+      "index": "assets/images/characters/human.json"
     }
   ],
   "effects": [

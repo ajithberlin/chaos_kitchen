@@ -45,14 +45,14 @@ const List<String> kCharacterIds = <String>[
   'dog',
   'raccoon',
   'chicken',
+  'human',
 ];
 
 /// The character a given lobby slot uses.
 String characterForSlot(int slot) => kCharacterIds[slot % kCharacterIds.length];
 
 /// Maps a player's preferred avatar to a character the kitchen sprite atlas can
-/// actually render. Unsupported avatars (for example the vector-only "human")
-/// fall back to the slot's canonical character.
+/// render. Unrecognized IDs fall back to the slot's canonical character.
 String networkCharacter(String preferred, int slot) =>
     kCharacterIds.contains(preferred) ? preferred : characterForSlot(slot);
 

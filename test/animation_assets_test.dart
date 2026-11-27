@@ -11,7 +11,7 @@ import 'package:chaos_kitchen/game/components/item.dart';
 import 'package:chaos_kitchen/game/components/player.dart';
 import 'package:chaos_kitchen/game/registry/content_database.dart';
 
-const _animalIds = ['cat', 'dog', 'raccoon', 'chicken'];
+const _chefIds = ['cat', 'dog', 'raccoon', 'chicken', 'human'];
 const _effectIds = [
   'knife_cutting',
   'wash_bubbles',
@@ -36,8 +36,8 @@ Future<ChaosKitchenGame> _loadGame(WidgetTester tester) async {
 }
 
 void main() {
-  test('animal sheets include walk rows without stored right rows', () {
-    for (final id in _animalIds) {
+  test('chef sheets include cardinal and diagonal rows for both cycles', () {
+    for (final id in _chefIds) {
       final json = jsonDecode(
         File('assets/images/characters/$id.json').readAsStringSync(),
       ) as Map<String, dynamic>;
@@ -50,6 +50,10 @@ void main() {
         'walk_down',
         'walk_left',
         'walk_up',
+        'idle_down_left',
+        'idle_up_left',
+        'walk_down_left',
+        'walk_up_left',
       ]);
     }
   });

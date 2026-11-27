@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flame/components.dart';
@@ -51,8 +52,7 @@ class ControlScheme {
 
 /// Resolves the requested facing to the animation row stored on disk.
 ///
-/// Character sheets only need one horizontal side: right-facing animation
-/// rows reuse the left-facing row and are mirrored during rendering.
+/// Right-facing directions reuse their left-facing counterparts.
 String characterAnimationNameFor(
   String requested, {
   Iterable<String>? available,
@@ -65,6 +65,14 @@ String characterAnimationNameFor(
   if (resolved.startsWith('walk_')) {
     final idle = 'idle_${resolved.substring(5)}';
     if (available.contains(idle)) return idle;
+  }
+  if (resolved.endsWith('_down_left') || resolved.endsWith('_up_left')) {
+    final action = resolved.split('_').first;
+    final direction = resolved.endsWith('_down_left') ? 'left' : 'up';
+    return characterAnimationNameFor(
+      '${action}_$direction',
+      available: available,
+    );
   }
   return resolved;
 }
@@ -105,14 +113,14 @@ class Player extends SpriteAnimationComponent
   static const double hitRadius = 11; // half-extent of the collision box
 
   Item? held;
-  Vector2 facing = Vector2(0, 1); // last non-zero move direction (unit)
+  Vector2 facing = Vector2(0, 1); // logical interaction direction
+  String? movementDirection; // last non-zero movement, in screen space
   bool moving = false;
   bool sprinting = false;
 
-  String _animName = 'idle_down';
+  String _animName = 'idle_down_left';
 
-  /// The animation row currently selected (e.g. `idle_right`). Right-facing
-  /// rows are stored as left rows and mirrored at render time.
+  /// The current action and screen-facing direction (e.g. `idle_down_right`).
   String get animationName => _animName;
 
   @override
@@ -154,23 +162,38 @@ class Player extends SpriteAnimationComponent
     return [g[0] + f.x.toInt(), g[1] + f.y.toInt()];
   }
 
-  String _directionSuffix() {
-    final f = facingCardinal;
-    if (f.x > 0) return 'right';
-    if (f.y > 0) return 'left';
-    return 'up';
+  /// The visible direction follows movement in the isometric projection.
+  void faceMovement(double dx, double dy) {
+    movementDirection = _screenDirection(dx, dy);
+  }
+
+  String _screenDirection(double dx, double dy) {
+    const directions = [
+      'right',
+      'down_right',
+      'down',
+      'down_left',
+      'left',
+      'up_left',
+      'up',
+      'up_right',
+    ];
+    if (dx == 0 && dy == 0) return 'down';
+    final angle = math.atan2((dx + dy) / 2, dx - dy);
+    return directions[(angle / (math.pi / 4)).round() % directions.length];
   }
 
   @override
   void update(double dt) {
-    super.update(dt);
-    final name = (moving ? 'walk_' : 'idle_') + _directionSuffix();
+    final direction = movementDirection ?? _screenDirection(facing.x, facing.y);
+    final name = moving ? 'walk_$direction' : 'idle_$direction';
     if (name != _animName) {
       _animName = name;
       final anims = game.manifest.characters[characterId]?.animations;
       final next = anims == null ? null : _animationFor(anims, name);
       if (next != null) animation = next;
     }
+    super.update(dt);
   }
 
   @override

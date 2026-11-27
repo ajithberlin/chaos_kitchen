@@ -1,0 +1,9 @@
+{
+  "cell": [48, 48],
+  "rows": [
+    "idle_down", "idle_left", "idle_up",
+    "walk_down", "walk_left", "walk_up",
+    "idle_down_left", "idle_up_left", "walk_down_left", "walk_up_left"
+  ],
+  "frames_per_row": 4
+}

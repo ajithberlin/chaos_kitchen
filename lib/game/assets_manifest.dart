@@ -46,8 +46,9 @@ class IndexedSpriteSheet {
 ///
 /// JSON contract (e.g. cat.json):
 ///   {"cell":[48,48],
-///    "rows":["idle_down","idle_left","idle_up",
-///            "walk_down","walk_left","walk_up"],
+///    "rows":["idle_down","idle_left","idle_up","walk_down","walk_left",
+///            "walk_up","idle_down_left","idle_up_left","walk_down_left",
+///            "walk_up_left"],
 ///    "frames_per_row":4}
 class CharacterSheet {
   CharacterSheet({required this.image, required this.animations});
@@ -84,7 +85,7 @@ class AssetManifest {
   /// Tile sheets keyed by level tileset theme (`kitchen`, `cafe`).
   final Map<String, IndexedSpriteSheet> tileSheetsByTheme;
 
-  /// Character id -> animal sheet, e.g. 'cat', 'dog', or 'raccoon'.
+  /// Character ID to animation sheet, e.g. 'cat', 'dog', or 'human'.
   final Map<String, CharacterSheet> characters;
 
   /// Shared effect id -> standalone animation strip.
@@ -236,6 +237,10 @@ class AssetManifest {
     'walk_down',
     'walk_left',
     'walk_up',
+    'idle_down_left',
+    'idle_up_left',
+    'walk_down_left',
+    'walk_up_left',
   ];
   static const int characterCell = 48;
   static const int characterFramesPerRow = 4;
@@ -330,7 +335,7 @@ class AssetManifest {
 
     final animations = <String, SpriteAnimation>{};
     if (image != null) {
-      for (var r = 0; r < rows.length; r++) {
+      for (var r = 0; r < rows.length && (r + 1) * cell <= image.height; r++) {
         final name = rows[r];
         final isIdle = name.startsWith('idle');
         animations[name] = SpriteAnimation.fromFrameData(

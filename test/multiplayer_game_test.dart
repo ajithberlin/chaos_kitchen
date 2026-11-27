@@ -165,13 +165,14 @@ void main() {
       expect(spawns.length, kMaxPlayers, reason: 'spawns should not overlap');
     });
 
-    testWidgets('applies remote input and publishes a snapshot', (tester) async {
+    testWidgets('applies remote input and publishes a snapshot',
+        (tester) async {
       final roster = roster6();
       final bridge = FakeHostBridge(roster);
       final game = buildGame(bridge, roster);
       await loadGame(tester, game);
 
-      bridge.inputs[1] = InputFrame(moveX: -1);
+      bridge.inputs[1] = InputFrame(moveX: -1, moveY: 1);
       final beforeX = game.players[1].position.x;
       game.update(1 / 15);
       game.update(1 / 15);
@@ -183,6 +184,7 @@ void main() {
       final remote = bridge.lastSnapshot!.players.firstWhere((p) => p.id == 1);
       expect(remote.facingX, -1);
       expect(remote.facingY, 0);
+      expect(remote.movementDirection, 'left');
     });
 
     testWidgets('consumes a remote press exactly once', (tester) async {
@@ -277,7 +279,8 @@ void main() {
       expect(bridge.sent.last.moveX, 1);
     });
 
-    testWidgets('remote facing drives the horizontal mirror', (tester) async {
+    testWidgets('remote movement drives animation independently of facing',
+        (tester) async {
       final roster = roster6();
       final bridge = FakeClientBridge(roster, 0);
       final game = buildGame(bridge, roster);
@@ -297,6 +300,7 @@ void main() {
               y: 40.0,
               facingX: 1,
               facingY: 0,
+              movementDirection: i.isEven ? 'right' : null,
               moving: false,
               sprinting: false,
             ),
@@ -314,7 +318,8 @@ void main() {
       for (final player in game.players) {
         expect(player.facing.x, 1);
         expect(player.facing.y, 0);
-        expect(player.animationName, 'idle_right');
+        expect(player.animationName,
+            player.playerId.isEven ? 'idle_right' : 'idle_down_right');
         expect(characterNeedsHorizontalMirror(player.animationName), isTrue);
       }
     });

@@ -67,13 +67,16 @@ Four transparent, game-ready drink sprites: espresso coffee, heart latte,
 strawberry milkshake, and matcha latte. These are used for held items, plated
 orders, thrown items, and HUD order cards.
 
-## characters/cat.png, dog.png, raccoon.png & chicken.png — 192x288 (4 cols x 6 rows), cell 48x48
-JSON sidecars use the character contract with rows:
-`idle_down, idle_left, idle_up, walk_down, walk_left, walk_up`.
+## characters/cat.png, dog.png, raccoon.png, chicken.png & human.png
+
+Each 192×480 atlas uses 48×48 cells and a JSON sidecar listing ten rows.
+The six straight-facing rows use `idle_down, idle_left, idle_up, walk_down,
+walk_left, walk_up`. The four three-quarter rows use `idle_down_left,
+idle_up_left, walk_down_left, walk_up_left`.
 - Four idle frames per direction with subtle breathing and small accessory motion.
 - Four walk frames per direction with distinct stride phases.
 - Feet are bottom-aligned and every sheet is RGBA with transparent background.
-- Right-facing playback mirrors the left row in code; no duplicate right row is stored.
+- Right-facing playback mirrors the matching left-facing row.
 
 ## effects/knife_cutting.png, wash_bubbles.png, sprint_wind.png & dirt_sprint.png — 192x48 (4 cols x 1 row), cell 48x48
 Each standalone effect has four looping frames and its own JSON sidecar. Effects

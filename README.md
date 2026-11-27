@@ -120,7 +120,7 @@ assets/images/items/cafe_drinks.png|json        (coffee, latte, milkshake,
 assets/maps/dishes_kitchen.json                  (16x10 Tiled map export)
 assets/maps/cafe_service.json                    (24x16 Tiled map export)
 assets/images/characters/cat.png|json, dog.png|json, raccoon.png|json,
-      chicken.png|json  (48x48, 6 rows x 4 frames; no stored right rows)
+      chicken.png|json, human.png|json  (48x48, 10 rows x 4 frames)
 assets/images/effects/knife_cutting.png|json, wash_bubbles.png|json,
       sprint_wind.png|json, dirt_sprint.png|json  (48x48, 4 frames each)
 assets/images/ui/icons.png|json                 (coin, star, timer, flame, heart)

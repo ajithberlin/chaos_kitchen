@@ -37,10 +37,12 @@ class _GameScreenState extends State<GameScreen> {
   @override
   void initState() {
     super.initState();
+    final profile = ProfileSettingsService.instance;
     game = ChaosKitchenGame(
       level: widget.level,
       playerCount: widget.playerCount,
-      difficulty: widget.difficulty ?? ProfileSettingsService.instance.difficulty,
+      difficulty: widget.difficulty ?? profile.difficulty,
+      localCharacterId: profile.avatar.id,
       onFinished: _onFinished,
     );
     // Edge-to-edge, chrome-free play area on phones and tablets.

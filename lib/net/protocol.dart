@@ -209,6 +209,7 @@ class PlayerSnapshot {
     required this.moving,
     required this.sprinting,
     this.held,
+    this.movementDirection,
   });
 
   final int id;
@@ -219,6 +220,7 @@ class PlayerSnapshot {
   final bool moving;
   final bool sprinting;
   final String? held;
+  final String? movementDirection;
 
   List<dynamic> toJson() => <dynamic>[
         id,
@@ -229,6 +231,7 @@ class PlayerSnapshot {
         moving ? 1 : 0,
         sprinting ? 1 : 0,
         held,
+        if (movementDirection != null) movementDirection,
       ];
 
   factory PlayerSnapshot.fromJson(List<dynamic> j) => PlayerSnapshot(
@@ -240,6 +243,7 @@ class PlayerSnapshot {
         moving: (j[5] as num) != 0,
         sprinting: (j[6] as num) != 0,
         held: j[7] as String?,
+        movementDirection: j.length > 8 ? j[8] as String? : null,
       );
 }
 

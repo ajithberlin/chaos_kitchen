@@ -79,6 +79,7 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
     this.matchConfig,
     this.roster = const <LobbyPlayer>[],
     this.localPlayerId = 0,
+    this.localCharacterId = 'cat',
   })  : audioManager = audioManager ?? AudioManager.instance,
         super(world: _KitchenWorld());
 
@@ -101,6 +102,9 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
 
   /// Lobby id of the player this device drives.
   final int localPlayerId;
+
+  /// The profile's selected chef for player one in local play.
+  final String localCharacterId;
 
   bool get isNetworked => network != null && roster.isNotEmpty;
   bool get isClient => isNetworked && !network!.isHost;
@@ -260,11 +264,15 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
     }
 
     final spawns = _computeSpawns(playerCount);
+    final firstChef = manifest.characters.containsKey(localCharacterId)
+        ? localCharacterId
+        : 'cat';
+    final secondChef = firstChef == 'dog' ? 'cat' : 'dog';
     for (var i = 0; i < playerCount; i++) {
       final p = Player(
         playerIndex: i,
         controls: i == 0 ? ControlScheme.p1 : ControlScheme.p2,
-        characterId: i == 0 ? 'cat' : 'dog',
+        characterId: i == 0 ? firstChef : secondChef,
       );
       await world.add(p);
       p.position = _spawnPixel(spawns[i]);
@@ -610,6 +618,7 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
             y: p.position.y,
             facingX: p.facingCardinal.x,
             facingY: p.facingCardinal.y,
+            movementDirection: p.movementDirection,
             moving: p.moving,
             sprinting: p.sprinting,
             held: p.held?.netId,
@@ -662,6 +671,7 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
       if (p == null) continue;
       p.position.setValues(ps.x, ps.y);
       p.facing = Vector2(ps.facingX, ps.facingY);
+      p.movementDirection = ps.movementDirection;
       p.moving = ps.moving;
       p.sprinting = ps.sprinting;
       p.held = ps.held == null ? null : Item.fromNetId(ps.held!);
@@ -763,6 +773,7 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
     // Diagonal movement is allowed, but facing is snapped to a cardinal
     // direction so interaction / throwing never target an ambiguous tile.
     p.facing = _resolveFacing(dx, dy, frame.dominantAxis);
+    p.faceMovement(dx, dy);
 
     final len = sqrt(dx * dx + dy * dy);
     final dirX = dx / len;

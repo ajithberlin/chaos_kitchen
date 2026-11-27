@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
+import '../../game/systems/profile_settings_service.dart';
+
 /// Crisp, pixel-art style Chef Hat icon.
 class PixelChefHatIcon extends StatelessWidget {
   const PixelChefHatIcon({
@@ -637,18 +639,9 @@ class PixelCharacterSprite extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (avatarId == 'human') {
-      return SizedBox(
-        width: height * 0.85,
-        height: height,
-        child: _HumanChefAvatar(size: height),
-      );
-    }
-
-    // In assets/images/characters/$avatarId.png, cell [0, 0] is 48x48.
-    // The character body occupies x: 8..38 (w=30) and y: 9..48 (h=39).
-    const spriteW = 30.0;
-    const spriteH = 39.0;
+    // The first 48x48 cell is the front-facing idle pose.
+    const spriteW = 36.0;
+    const spriteH = 42.0;
     final scale = height / spriteH;
     final width = spriteW * scale;
 
@@ -659,15 +652,11 @@ class PixelCharacterSprite extends StatelessWidget {
         child: Stack(
           children: [
             Positioned(
-              left: -8.0 * scale,
-              top: -9.0 * scale,
+              left: -6.0 * scale,
+              top: -6.0 * scale,
               width: 192.0 * scale,
-              height: 288.0 * scale,
               child: Image.asset(
-                'assets/images/characters/$avatarId.png',
-                width: 192.0 * scale,
-                height: 288.0 * scale,
-                fit: BoxFit.fill,
+                ChefAvatar.fromId(avatarId).assetPath,
                 filterQuality: FilterQuality.none,
               ),
             ),
@@ -693,25 +682,6 @@ class PixelAvatarWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget content;
-
-    switch (avatarId) {
-      case 'cat':
-      case 'dog':
-      case 'raccoon':
-      case 'chicken':
-        content = _CharacterSpriteAvatar(
-          asset: 'assets/images/characters/$avatarId.png',
-          size: size,
-          avatarId: avatarId,
-        );
-        break;
-      case 'human':
-      default:
-        content = _HumanChefAvatar(size: size);
-        break;
-    }
-
     return Container(
       width: size,
       height: size,
@@ -723,26 +693,29 @@ class PixelAvatarWidget extends StatelessWidget {
             : null,
       ),
       clipBehavior: Clip.antiAlias,
-      child: Center(child: content),
+      child: Center(
+        child: _CharacterSpriteAvatar(
+          avatar: ChefAvatar.fromId(avatarId),
+          size: size,
+        ),
+      ),
     );
   }
 }
 
 class _CharacterSpriteAvatar extends StatelessWidget {
   const _CharacterSpriteAvatar({
-    required this.asset,
+    required this.avatar,
     required this.size,
-    required this.avatarId,
   });
 
-  final String asset;
+  final ChefAvatar avatar;
   final double size;
-  final String avatarId;
 
   @override
   Widget build(BuildContext context) {
     // Zoom in on the portrait (head, chef hat, face, ears, whiskers) of the character.
-    // In cell [0,0] (48x48) of the 192x288 sprite sheet:
+    // In the first 48x48 cell of the sprite sheet:
     // - Chef hat top is at y ~ 9..11
     // - Eyes, face, cheeks are at y ~ 16..28
     // - Neck/collar is at y ~ 31..33
@@ -752,17 +725,13 @@ class _CharacterSpriteAvatar extends StatelessWidget {
     const cropSize = 24.0;
     final scale = size / cropSize;
     final sheetW = 192.0 * scale;
-    final sheetH = 288.0 * scale;
 
-    double centerX = 23.0;
-    double centerY = 21.0;
-    if (avatarId == 'raccoon') {
-      centerX = 23.0;
-      centerY = 20.0;
-    } else if (avatarId == 'chicken') {
-      centerX = 23.0;
-      centerY = 19.5;
-    }
+    const centerX = 23.0;
+    final centerY = switch (avatar) {
+      ChefAvatar.raccoon => 20.0,
+      ChefAvatar.chicken => 19.5,
+      _ => 21.0,
+    };
 
     final dx = (size / 2.0) - (centerX * scale);
     final dy = (size / 2.0) - (centerY * scale);
@@ -777,12 +746,8 @@ class _CharacterSpriteAvatar extends StatelessWidget {
               left: dx,
               top: dy,
               width: sheetW,
-              height: sheetH,
               child: Image.asset(
-                asset,
-                width: sheetW,
-                height: sheetH,
-                fit: BoxFit.fill,
+                avatar.assetPath,
                 filterQuality: FilterQuality.none,
               ),
             ),
@@ -791,80 +756,4 @@ class _CharacterSpriteAvatar extends StatelessWidget {
       ),
     );
   }
-}
-
-class _HumanChefAvatar extends StatelessWidget {
-  const _HumanChefAvatar({required this.size});
-
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    return CustomPaint(
-      size: Size(size, size),
-      painter: const _HumanAvatarPainter(),
-    );
-  }
-}
-
-class _HumanAvatarPainter extends CustomPainter {
-  const _HumanAvatarPainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-
-    // Brown hair
-    final hairPaint = Paint()..color = const Color(0xFF5A3825);
-    canvas.drawCircle(Offset(w * 0.5, h * 0.48), w * 0.40, hairPaint);
-
-    // Skin face
-    final skinPaint = Paint()..color = const Color(0xFFFFDBAC);
-    canvas.drawCircle(Offset(w * 0.5, h * 0.56), w * 0.32, skinPaint);
-
-    // Hair bangs
-    canvas.drawRect(
-      Rect.fromLTWH(w * 0.22, h * 0.32, w * 0.56, h * 0.20),
-      hairPaint,
-    );
-
-    // Eyes
-    final eyePaint = Paint()..color = const Color(0xFF1E1B2E);
-    canvas.drawRect(
-      Rect.fromLTWH(w * 0.35, h * 0.54, w * 0.09, h * 0.12),
-      eyePaint,
-    );
-    canvas.drawRect(
-      Rect.fromLTWH(w * 0.56, h * 0.54, w * 0.09, h * 0.12),
-      eyePaint,
-    );
-
-    // Blush
-    final blushPaint = Paint()
-      ..color = const Color(0xFFFF8B8B).withValues(alpha: 0.6);
-    canvas.drawCircle(Offset(w * 0.28, h * 0.64), w * 0.06, blushPaint);
-    canvas.drawCircle(Offset(w * 0.72, h * 0.64), w * 0.06, blushPaint);
-
-    // Chef hat top
-    final hatPaint = Paint()..color = Colors.white;
-    final hatOutline = Paint()
-      ..color = const Color(0xFF1E1B2E)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = math.max(1.0, w * 0.06);
-
-    final hatPath = Path()
-      ..addOval(
-        Rect.fromCenter(
-          center: Offset(w * 0.5, h * 0.20),
-          width: w * 0.58,
-          height: h * 0.32,
-        ),
-      );
-    canvas.drawPath(hatPath, hatPaint);
-    canvas.drawPath(hatPath, hatOutline);
-  }
-
-  @override
-  bool shouldRepaint(_HumanAvatarPainter oldDelegate) => false;
 }

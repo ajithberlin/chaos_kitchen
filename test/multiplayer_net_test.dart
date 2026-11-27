@@ -91,6 +91,7 @@ void main() {
             moving: true,
             sprinting: false,
             held: 'tomato_raw',
+            movementDirection: 'left',
           ),
         ],
         stations: [
@@ -118,6 +119,7 @@ void main() {
       expect(decoded.multiplier, closeTo(1.3, 0.01));
       expect(decoded.players.single.held, 'tomato_raw');
       expect(decoded.players.single.facingX, -1);
+      expect(decoded.players.single.movementDirection, 'left');
       expect(decoded.stations.single.cooking, isTrue);
       expect(decoded.stations.single.progress, closeTo(0.5, 0.01));
       expect(decoded.fireTiles, [3, 4, 5]);
@@ -430,7 +432,7 @@ void main() {
 
     test('networkCharacter falls back for unsupported avatars', () {
       expect(networkCharacter('dog', 0), 'dog');
-      expect(networkCharacter('human', 2), characterForSlot(2));
+      expect(networkCharacter('human', 2), 'human');
       expect(networkCharacter('', 1), characterForSlot(1));
     });
   });
@@ -678,23 +680,26 @@ void main() {
       await client.dispose();
     });
 
-    test('the host replaces an unrenderable character with a slot character',
+    test(
+        'the host keeps playable choices and replaces unknown guest characters',
         () async {
       final host = newHost();
       await host.start();
-      final guest = ClientSession(playerName: 'Odd', character: 'human');
+      final human = ClientSession(playerName: 'Hero', character: 'human');
+      final guest = ClientSession(playerName: 'Odd', character: 'unknown');
       addTearDown(() async {
         await guest.dispose();
+        await human.dispose();
         await host.dispose();
       });
+      await human.connect('127.0.0.1', port: host.boundPort!);
+      final humanId = await human.welcomed;
       await guest.connect('127.0.0.1', port: host.boundPort!);
       final id = await guest.welcomed;
       await pump();
 
-      final seated = host.lobby.value.playerById(id);
-      expect(seated, isNotNull);
-      expect(seated!.character, isNot('human'));
-      expect(kCharacterIds, contains(seated.character));
+      expect(host.lobby.value.playerById(humanId)?.character, 'human');
+      expect(host.lobby.value.playerById(id)?.character, characterForSlot(2));
     });
   });
 }

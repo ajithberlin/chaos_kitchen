@@ -22,7 +22,10 @@ enum ChefAvatar {
       id: 'chicken',
       displayName: 'Chef Cluck',
       assetPath: 'assets/images/characters/chicken.png'),
-  human(id: 'human', displayName: 'Chef Hero', assetPath: '');
+  human(
+      id: 'human',
+      displayName: 'Chef Hero',
+      assetPath: 'assets/images/characters/human.png');
 
   const ChefAvatar({
     required this.id,
