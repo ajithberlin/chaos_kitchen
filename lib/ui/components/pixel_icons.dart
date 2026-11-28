@@ -657,6 +657,7 @@ class PixelCharacterSprite extends StatelessWidget {
               width: 192.0 * scale,
               child: Image.asset(
                 ChefAvatar.fromId(avatarId).assetPath,
+                fit: BoxFit.fitWidth,
                 filterQuality: FilterQuality.none,
               ),
             ),
@@ -748,6 +749,7 @@ class _CharacterSpriteAvatar extends StatelessWidget {
               width: sheetW,
               child: Image.asset(
                 avatar.assetPath,
+                fit: BoxFit.fitWidth,
                 filterQuality: FilterQuality.none,
               ),
             ),
