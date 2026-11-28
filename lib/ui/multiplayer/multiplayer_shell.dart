@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../game_brand.dart';
 import '../components/game_top_bar.dart';
 import '../pixel_ui.dart';
 
@@ -26,7 +27,7 @@ class MultiplayerShell extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           Image.asset(
-            'assets/images/hero/home_bg.png',
+            GameBrand.hero,
             fit: BoxFit.cover,
             alignment: Alignment.center,
             filterQuality: FilterQuality.none,

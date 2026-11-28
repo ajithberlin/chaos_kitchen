@@ -1,4 +1,4 @@
-# Chaos Kitchen
+# KAOS KITCHEN
 
 An isometric pixel-art cooking game built with **Flutter + Flame**. Play 18 shifts across ten worlds.
 

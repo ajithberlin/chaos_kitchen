@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../game_brand.dart';
 import 'profile_pill.dart';
 import 'settings_button.dart';
 
@@ -7,7 +8,7 @@ import 'settings_button.dart';
 class GameTopBar extends StatelessWidget {
   const GameTopBar({
     super.key,
-    this.title = 'CHAOS KITCHEN',
+    this.title = GameBrand.title,
     this.subtitle,
     this.onBack,
     this.compact = false,

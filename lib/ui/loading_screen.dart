@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../game/assets_manifest.dart';
 import '../game/content_loader.dart';
+import '../game_brand.dart';
 import '../game/registry/content_database.dart';
 import 'pixel_ui.dart';
 import 'title_screen.dart';
@@ -71,7 +72,7 @@ class _LoadingScreenState extends State<LoadingScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Image.asset(
-              'assets/logo/chaos-kitchen-logo.png',
+              GameBrand.logo,
               key: const ValueKey('loading-logo'),
               width: 330,
               filterQuality: FilterQuality.none,

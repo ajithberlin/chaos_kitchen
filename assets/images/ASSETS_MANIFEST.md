@@ -1,4 +1,4 @@
-# Chaos Kitchen — Pixel Art Assets Manifest
+# Kaos Kitchen — Pixel Art Assets Manifest
 
 All sheets are PNG RGBA (transparent background; floor tiles are opaque within their cell).
 Style: 16-bit pixel, saturated warm palette, uniform 2px dark outline `#3a2a1a`, top-down.
@@ -89,7 +89,7 @@ JSON: `ui/icons.json`
 
 `coin` [0,0], `star` [1,0], `timer` [2,0], `flame` [3,0], `heart` [4,0]
 
-## hero/chaos_kitchen_hero.png — 1672x941 (16:9)
+## hero/kaos_kitchen_hero.png — 16:9
 
 AI-generated landing artwork with a dark left-side text-safe area and the cat
 and raccoon chefs sprinting through the dinner rush on the right.

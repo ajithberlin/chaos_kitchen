@@ -1,6 +1,6 @@
 # Data-Driven Content Framework — Design Document
 
-How to modify Chaos Kitchen so that **maps (with movable collision + animations), recipes, and items are pure data (JSON + sprites)**, and the game adapts automatically — no Dart changes needed to add content.
+How to modify Kaos Kitchen so that **maps (with movable collision + animations), recipes, and items are pure data (JSON + sprites)**, and the game adapts automatically — no Dart changes needed to add content.
 
 ---
 

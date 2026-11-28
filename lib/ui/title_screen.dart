@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../game/systems/audio_manager.dart';
 import '../game/systems/profile_settings_service.dart';
+import '../game_brand.dart';
 import '../net/net_config.dart';
 import 'components/game_top_bar.dart';
 import 'components/menu_action_card.dart';
@@ -10,7 +11,7 @@ import 'level_select.dart';
 import 'multiplayer/multiplayer_menu.dart';
 import 'pixel_ui.dart';
 
-/// Landing screen for the solo-first Chaos Kitchen experience.
+/// Landing screen for the solo-first Kaos Kitchen experience.
 class TitleScreen extends StatefulWidget {
   const TitleScreen({super.key});
 
@@ -43,12 +44,12 @@ class _TitleScreenState extends State<TitleScreen> {
         children: [
           // High-resolution clean pixel background
           Image.asset(
-            'assets/images/hero/home_bg.png',
+            GameBrand.hero,
             fit: BoxFit.cover,
             alignment: Alignment.center,
             filterQuality: FilterQuality.none,
             errorBuilder: (_, __, ___) => Image.asset(
-              'assets/images/hero/chaos_kitchen_hero.png',
+              'assets/images/hero/home_bg.png',
               fit: BoxFit.cover,
               alignment: Alignment.center,
               filterQuality: FilterQuality.none,
@@ -138,7 +139,7 @@ class _WideLanding extends StatelessWidget {
       children: [
         // Top Rail with Title/Subtitle on Left, Profile + Settings on Right
         const GameTopBar(
-          title: 'CHAOS KITCHEN',
+          title: GameBrand.title,
           subtitle: 'COOK • SERVE • TOGETHER',
         ),
         const Spacer(),
@@ -235,7 +236,7 @@ class _CompactLanding extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const GameTopBar(
-          title: 'CHAOS KITCHEN',
+          title: GameBrand.title,
           subtitle: 'COOK • SERVE • TOGETHER',
           compact: true,
         ),
@@ -314,7 +315,7 @@ class _Logo extends StatelessWidget {
     return SizedBox(
       width: width,
       child: Image.asset(
-        'assets/logo/chaos-kitchen-logo.png',
+        GameBrand.logo,
         fit: BoxFit.contain,
         filterQuality: FilterQuality.none,
       ),

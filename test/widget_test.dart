@@ -43,7 +43,7 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: TitleScreen()));
     final semantics = tester.ensureSemantics();
 
-    expect(find.text('CHAOS KITCHEN'), findsOneWidget);
+    expect(find.text('KAOS KITCHEN'), findsOneWidget);
     expect(find.text('SOLO CAMPAIGN'), findsOneWidget);
     expect(find.text('START SHIFT'), findsOneWidget);
     expect(find.text('2 PLAYERS'), findsNothing);

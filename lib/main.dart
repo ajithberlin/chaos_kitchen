@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'game_brand.dart';
 import 'game/systems/audio_manager.dart';
 import 'game/systems/progression_service.dart';
 import 'ui/loading_screen.dart';
@@ -25,7 +26,7 @@ class ChaosKitchenApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Chaos Kitchen',
+      title: GameBrand.title,
       debugShowCheckedModeBanner: false,
       theme: ThemeData.dark(useMaterial3: true).copyWith(
         scaffoldBackgroundColor: KitchenPalette.ink,

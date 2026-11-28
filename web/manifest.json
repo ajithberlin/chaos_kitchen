@@ -1,11 +1,11 @@
 {
-    "name": "chaos_kitchen",
-    "short_name": "chaos_kitchen",
+    "name": "KAOS KITCHEN",
+    "short_name": "KAOS KITCHEN",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#F47A2A",
     "theme_color": "#F47A2A",
-    "description": "Cooking Game",
+    "description": "A fast-paced co-op cooking game.",
     "orientation": "landscape",
     "prefer_related_applications": false,
     "icons": [

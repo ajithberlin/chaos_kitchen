@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../game/systems/profile_settings_service.dart';
 import '../../game/systems/match_balance.dart';
+import '../../game_brand.dart';
 import '../components/pixel_icons.dart';
 import '../pixel_ui.dart';
 
@@ -556,7 +557,7 @@ class _SettingsDialogState extends State<SettingsDialog> {
       child: Row(
         children: [
           const Text(
-            'Chaos Kitchen v1.0.0',
+            '${GameBrand.title} v1.0.0',
             style: TextStyle(
               color: Color(0xFF6B7280),
               fontFamily: 'monospace',

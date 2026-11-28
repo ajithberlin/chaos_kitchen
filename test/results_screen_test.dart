@@ -64,7 +64,7 @@ void main() {
       expect(find.byType(Scrollable), findsNothing);
 
       // Top bar removed
-      expect(find.text('CHAOS KITCHEN'), findsNothing);
+      expect(find.text('KAOS KITCHEN'), findsNothing);
       expect(find.text('WORLD 1'), findsNothing);
 
       // Level designation

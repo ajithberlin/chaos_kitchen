@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../game_brand.dart';
 import '../components/game_top_bar.dart';
 import '../components/menu_action_card.dart';
 import '../components/pixel_icons.dart';
@@ -28,7 +29,7 @@ class MultiplayerMenuScreen extends StatelessWidget {
             alignment: Alignment.center,
             filterQuality: FilterQuality.none,
             errorBuilder: (_, __, ___) => Image.asset(
-              'assets/images/hero/chaos_kitchen_hero.png',
+              GameBrand.hero,
               fit: BoxFit.cover,
               alignment: Alignment.center,
               filterQuality: FilterQuality.none,

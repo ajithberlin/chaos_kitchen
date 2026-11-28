@@ -93,7 +93,7 @@ void main() {
         MaterialApp(
           home: Scaffold(
             body: GameTopBar(
-              title: 'CHAOS KITCHEN',
+              title: 'KAOS KITCHEN',
               subtitle: 'COOK • SERVE • TOGETHER',
               onBack: () {},
             ),
@@ -101,7 +101,7 @@ void main() {
         ),
       );
 
-      expect(find.text('CHAOS KITCHEN'), findsOneWidget);
+      expect(find.text('KAOS KITCHEN'), findsOneWidget);
       expect(find.text('COOK • SERVE • TOGETHER'), findsOneWidget);
       expect(find.byType(ProfilePill), findsOneWidget);
       expect(find.byType(SettingsButton), findsOneWidget);
@@ -123,7 +123,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('CHAOS KITCHEN'), findsOneWidget);
+      expect(find.text('KAOS KITCHEN'), findsOneWidget);
       expect(find.text('COOK • SERVE • TOGETHER'), findsOneWidget);
       expect(find.text('Good food is better together!'), findsOneWidget);
       expect(find.text('SOLO CAMPAIGN'), findsOneWidget);
