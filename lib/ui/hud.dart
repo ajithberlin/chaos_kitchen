@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
@@ -179,11 +181,30 @@ class OrderView {
   }
 }
 
+enum KitchenHudLayout {
+  wide(98),
+  stacked(100),
+  inline(62);
+
+  const KitchenHudLayout(this.height);
+
+  final double height;
+}
+
 /// Flutter overlay HUD: a ticket rail for orders and compact service telemetry.
 class KitchenHud extends StatefulWidget {
-  const KitchenHud({super.key, required this.state});
+  const KitchenHud({
+    super.key,
+    required this.state,
+    this.layout,
+    this.roomRole,
+    this.playArea,
+  });
 
   final ValueListenable<HudState> state;
+  final KitchenHudLayout? layout;
+  final String? roomRole;
+  final Rect? playArea;
 
   @override
   State<KitchenHud> createState() => _KitchenHudState();
@@ -207,47 +228,66 @@ class _KitchenHudState extends State<KitchenHud> {
     return ValueListenableBuilder<HudState>(
       valueListenable: widget.state,
       builder: (context, s, _) {
-        return IgnorePointer(
-          child: Stack(
-            children: [
-              SafeArea(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
-                  child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      if (constraints.maxWidth < 720) {
-                        return _compactHud(s);
-                      }
-                      return _wideHud(s);
-                    },
-                  ),
+        final area = widget.playArea;
+        return Stack(
+          children: [
+            Align(
+              alignment: Alignment.topCenter,
+              child: SafeArea(
+                bottom: false,
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final layout = widget.layout ??
+                        (constraints.maxWidth < 744
+                            ? KitchenHudLayout.stacked
+                            : KitchenHudLayout.wide);
+                    final compact = layout != KitchenHudLayout.wide;
+                    return Padding(
+                      padding: EdgeInsets.fromLTRB(compact ? 8 : 12,
+                          compact ? 8 : 10, compact ? 8 : 12, 0),
+                      child: compact
+                          ? _compactHud(s,
+                              inline: layout == KitchenHudLayout.inline)
+                          : _wideHud(s),
+                    );
+                  },
                 ),
               ),
-              if (s.message.isNotEmpty)
-                Center(
-                  child: PixelPanel(
-                    color: KitchenPalette.ink.withValues(alpha: 0.9),
-                    borderColor: KitchenPalette.butter,
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 24, vertical: 14),
-                    child: Text(
-                      s.message,
-                      style: const TextStyle(
-                        color: KitchenPalette.cream,
-                        fontFamily: 'monospace',
-                        fontSize: 24,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: 1.1,
-                      ),
-                    ),
+            ),
+            if (s.message.isNotEmpty)
+              if (area == null)
+                Center(child: _feedback(s.message))
+              else
+                Positioned.fromRect(
+                  rect: area,
+                  child: Align(
+                    alignment: Alignment.topCenter,
+                    child: _feedback(s.message),
                   ),
                 ),
-            ],
-          ),
+          ],
         );
       },
     );
   }
+
+  Widget _feedback(String message) => IgnorePointer(
+        child: PixelPanel(
+          color: KitchenPalette.ink.withValues(alpha: .9),
+          borderColor: KitchenPalette.butter,
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          child: Text(
+            message,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: KitchenPalette.cream,
+              fontFamily: 'monospace',
+              fontSize: 12,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+        ),
+      );
 
   Widget _wideHud(HudState s) {
     return Row(
@@ -278,7 +318,11 @@ class _KitchenHudState extends State<KitchenHud> {
               Padding(
                 padding: const EdgeInsets.only(left: 4, bottom: 5),
                 child: Text(
-                  '${s.serviceSummary}   ${s.plateSummary}',
+                  [
+                    s.serviceSummary,
+                    s.plateSummary,
+                    if (widget.roomRole != null) widget.roomRole!
+                  ].join('   '),
                   style: const TextStyle(
                     color: KitchenPalette.cream,
                     fontFamily: 'monospace',
@@ -298,41 +342,121 @@ class _KitchenHudState extends State<KitchenHud> {
     );
   }
 
-  Widget _compactHud(HudState s) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
+  Widget _compactHud(HudState s, {required bool inline}) {
+    final orders = SizedBox(
+      height: _OrderCard.compactHeight,
+      child: _OrderRail(orders: s.orders, manifest: _manifest, compact: true),
+    );
+    final status = _compactStatus(s);
+    if (inline) {
+      return LayoutBuilder(
+        builder: (context, constraints) => Row(
           children: [
-            Expanded(
-              child: _MetricPanel(
-                label: 'SERVED',
-                value: '${s.completedDishes} / ${s.nextTarget}',
-                footer: s.plateSummary,
-                accent: KitchenPalette.butter,
-              ),
-            ),
+            SizedBox(
+                width: math.min(244, constraints.maxWidth * .44),
+                child: status),
             const SizedBox(width: 8),
-            _TimerPanel(state: s),
+            Expanded(child: orders),
           ],
         ),
-        const SizedBox(height: 8),
-        Text(
-          '${s.serviceSummary}   ${s.plateSummary}',
-          style: const TextStyle(
-            color: KitchenPalette.cream,
-            fontFamily: 'monospace',
-            fontSize: 9,
-            fontWeight: FontWeight.w900,
-            letterSpacing: 1.1,
+      );
+    }
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [status, const SizedBox(height: 5), orders],
+    );
+  }
+
+  Widget _compactStatus(HudState s) {
+    final urgent = s.timeLeft < 20;
+    final timerColor = urgent ? KitchenPalette.tomato : KitchenPalette.mint;
+    Widget stat(String text, Color color, {double size = 11}) => FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Text(
+            text,
+            style: TextStyle(
+              color: color,
+              fontFamily: 'monospace',
+              fontSize: size,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        );
+
+    return SizedBox(
+      height: 33,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: KitchenPalette.inkSoft,
+          border:
+              Border.all(color: KitchenPalette.smoke.withValues(alpha: .34)),
+          borderRadius: BorderRadius.circular(4),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+          child: Row(
+            children: [
+              Expanded(
+                flex: 3,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Flexible(
+                        child: stat(
+                            'Served ${s.completedDishes}/${s.nextTarget}',
+                            KitchenPalette.butter)),
+                    Flexible(
+                        child: stat(widget.roomRole ?? s.difficulty,
+                            KitchenPalette.smoke,
+                            size: 9)),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                flex: 2,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Flexible(
+                        child: stat(
+                            '${s.cleanPlates} clean', KitchenPalette.cream)),
+                    Flexible(
+                        child: stat(
+                            '${s.dirtyPlates} dirty', KitchenPalette.smoke,
+                            size: 9)),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 6),
+              SizedBox(
+                width: 44,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Flexible(
+                      child: Semantics(
+                        label: 'Time left',
+                        child: stat(_fmtTime(s.timeLeft), timerColor, size: 14),
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    PixelMeter(
+                      value: s.duration <= 0 ? 0 : s.timeLeft / s.duration,
+                      color: timerColor,
+                      height: 3,
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
-        const SizedBox(height: 4),
-        SizedBox(
-          height: 70,
-          child: _OrderRail(orders: s.orders, manifest: _manifest),
-        ),
-      ],
+      ),
     );
   }
 
@@ -483,10 +607,15 @@ class _TimerPanel extends StatelessWidget {
 }
 
 class _OrderRail extends StatelessWidget {
-  const _OrderRail({required this.orders, required this.manifest});
+  const _OrderRail({
+    required this.orders,
+    required this.manifest,
+    this.compact = false,
+  });
 
   final List<OrderView> orders;
   final AssetManifest? manifest;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -506,25 +635,47 @@ class _OrderRail extends StatelessWidget {
         ),
       );
     }
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        children: [
-          for (final view in orders) ...[
-            _OrderCard(view: view, manifest: manifest),
-            const SizedBox(width: 8),
-          ],
-        ],
-      ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final gap = compact ? 6.0 : 8.0;
+        final columns =
+            math.max(1, (constraints.maxWidth + gap) ~/ (118 + gap));
+        final width = compact
+            ? (constraints.maxWidth - (columns - 1) * gap) / columns
+            : 158.0;
+        return SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            spacing: gap,
+            children: [
+              for (final view in orders)
+                _OrderCard(
+                  view: view,
+                  manifest: manifest,
+                  compact: compact,
+                  width: width,
+                ),
+            ],
+          ),
+        );
+      },
     );
   }
 }
 
 class _OrderCard extends StatelessWidget {
-  const _OrderCard({required this.view, required this.manifest});
+  const _OrderCard({
+    required this.view,
+    required this.manifest,
+    required this.compact,
+    required this.width,
+  });
 
+  static const compactHeight = 54.0;
   final OrderView view;
   final AssetManifest? manifest;
+  final bool compact;
+  final double width;
 
   @override
   Widget build(BuildContext context) {
@@ -536,24 +687,51 @@ class _OrderCard extends StatelessWidget {
 
     final ingredients = view.ingredientIcons;
     final isCompactIngredients = ingredients.length >= 3;
-    final ingredientSize = isCompactIngredients ? 18.0 : 20.0;
-    final ingredientSpacing = isCompactIngredients ? 2.0 : 3.0;
+    final ingredientSize =
+        compact ? 15.0 : (isCompactIngredients ? 18.0 : 20.0);
+    final ingredientSpacing = compact || isCompactIngredients ? 2.0 : 3.0;
+    final dishSize = compact ? 19.0 : 26.0;
+    final height = compact ? compactHeight : 70.0;
+    final ingredientChips = Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: ingredientSpacing,
+      children: [
+        for (final ingredient in ingredients)
+          Container(
+            width: ingredientSize,
+            height: ingredientSize,
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.75),
+              borderRadius: BorderRadius.circular(3.5),
+              border: Border.all(color: const Color(0xFFDECBAC), width: 0.8),
+            ),
+            alignment: Alignment.center,
+            child: _KitchenHudState._sheetIcon(
+              manifest?.spriteSheetFor(ingredient),
+              ingredient,
+              ingredientSize - 4,
+            ),
+          ),
+      ],
+    );
 
     return Semantics(
       label: '${view.label} order, ${view.resolvedReward} points',
       container: true,
       child: SizedBox(
-        width: 158,
-        height: 70,
+        width: width,
+        height: height,
         child: Stack(
           fit: StackFit.expand,
           children: [
-            const PixelSticker(
+            PixelSticker(
               source: PixelStickers.ticket,
-              size: Size(158, 70),
+              size: Size(width, height),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(40, 9, 12, 8),
+              padding: compact
+                  ? EdgeInsets.fromLTRB(width * .25 + 2, 6, 9, 6)
+                  : const EdgeInsets.fromLTRB(40, 9, 12, 8),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -565,19 +743,19 @@ class _OrderCard extends StatelessWidget {
                           view.label,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: KitchenPalette.ink,
                             fontFamily: 'monospace',
-                            fontSize: 10,
+                            fontSize: compact ? 9 : 10,
                             fontWeight: FontWeight.w900,
-                            letterSpacing: 0.5,
+                            letterSpacing: compact ? 0 : 0.5,
                           ),
                         ),
                       ),
-                      const SizedBox(width: 4),
+                      SizedBox(width: compact ? 2 : 4),
                       Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 4, vertical: 1),
+                        padding: EdgeInsets.symmetric(
+                            horizontal: compact ? 2 : 4, vertical: 1),
                         decoration: BoxDecoration(
                           color: KitchenPalette.ink,
                           borderRadius: BorderRadius.circular(3),
@@ -609,8 +787,8 @@ class _OrderCard extends StatelessWidget {
                     children: [
                       // Plated Dish Preview Box
                       Container(
-                        width: 26,
-                        height: 26,
+                        width: dishSize,
+                        height: dishSize,
                         decoration: BoxDecoration(
                           color: const Color(0xFFF6EAD2),
                           borderRadius: BorderRadius.circular(4),
@@ -630,7 +808,7 @@ class _OrderCard extends StatelessWidget {
                         child: _KitchenHudState._sheetIcon(
                           manifest?.spriteSheetFor(view.resolvedDishIcon),
                           view.resolvedDishIcon,
-                          22,
+                          dishSize - 4,
                         ),
                       ),
                       const Padding(
@@ -646,35 +824,10 @@ class _OrderCard extends StatelessWidget {
                       ),
                       // Ingredient Chips
                       Expanded(
-                        child: SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          physics: const NeverScrollableScrollPhysics(),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              for (int i = 0; i < ingredients.length; i++) ...[
-                                if (i > 0) SizedBox(width: ingredientSpacing),
-                                Container(
-                                  width: ingredientSize,
-                                  height: ingredientSize,
-                                  decoration: BoxDecoration(
-                                    color: Colors.white.withValues(alpha: 0.75),
-                                    borderRadius: BorderRadius.circular(3.5),
-                                    border: Border.all(
-                                      color: const Color(0xFFDECBAC),
-                                      width: 0.8,
-                                    ),
-                                  ),
-                                  alignment: Alignment.center,
-                                  child: _KitchenHudState._sheetIcon(
-                                    manifest?.spriteSheetFor(ingredients[i]),
-                                    ingredients[i],
-                                    ingredientSize - 4,
-                                  ),
-                                ),
-                              ],
-                            ],
-                          ),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: ingredientChips,
                         ),
                       ),
                     ],

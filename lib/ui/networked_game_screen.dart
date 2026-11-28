@@ -1,16 +1,13 @@
-import 'package:flame/game.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../game/chaos_kitchen_game.dart';
 import '../game/level/level_def.dart';
 import '../net/network_bridge.dart';
-import 'hud.dart';
 import '../game/systems/match_balance.dart';
 import '../game/systems/progression_service.dart';
+import 'match_view.dart';
 import 'results_screen.dart';
-import 'touch_controls.dart';
 
 /// Hosts a networked match: the Flame game renders the shared kitchen while
 /// the [NetworkBridge] moves input up and snapshots down.
@@ -135,66 +132,8 @@ class _NetworkedGameScreenState extends State<NetworkedGameScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final showTouchControls = MediaQuery.sizeOf(context).shortestSide < 600 ||
-        defaultTargetPlatform == TargetPlatform.android ||
-        defaultTargetPlatform == TargetPlatform.iOS;
-
-    return Scaffold(
-      backgroundColor: Colors.black,
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          GameWidget<ChaosKitchenGame>(
-            game: game,
-            overlayBuilderMap: {
-              'hud': (context, g) => KitchenHud(state: g.hud),
-            },
-            initialActiveOverlays: const ['hud'],
-          ),
-          if (showTouchControls) TouchControls(game: game),
-          Positioned(
-            top: 8,
-            left: 12,
-            child: _RoleChip(isHost: widget.bridge.isHost),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _RoleChip extends StatelessWidget {
-  const _RoleChip({required this.isHost});
-
-  final bool isHost;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = isHost ? Colors.orangeAccent : const Color(0xFF42A5F5);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.45),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color.withValues(alpha: 0.7)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(isHost ? Icons.wifi_tethering : Icons.phone_android,
-              color: color, size: 14),
-          const SizedBox(width: 6),
-          Text(
-            isHost ? 'HOST' : 'GUEST',
-            style: TextStyle(
-                color: color,
-                fontSize: 11,
-                fontWeight: FontWeight.bold,
-                letterSpacing: 1.5),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => MatchView(
+        game: game,
+        roomRole: widget.bridge.isHost ? 'Host' : 'Guest',
+      );
 }

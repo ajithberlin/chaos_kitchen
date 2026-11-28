@@ -158,6 +158,7 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
 
   late final IsometricProjection projection;
   bool _gridReady = false;
+  Rect? _playArea;
 
   /// Press order of each key, used to disambiguate facing when the character is
   /// moving diagonally (most recently pressed direction wins).
@@ -335,30 +336,25 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
     _frameKitchen();
   }
 
+  /// The visible area between the HUD, touch controls, and safe-area insets.
+  void setPlayArea(Rect area) {
+    if (_playArea == area) return;
+    _playArea = area;
+    _frameKitchen();
+  }
+
   void _frameKitchen() {
     if (!_gridReady || size.x <= 0 || size.y <= 0) return;
+    final viewport = Rect.fromLTWH(0, 0, size.x, size.y);
+    final playArea = _playArea?.intersect(viewport) ?? viewport.deflate(8);
+    if (playArea.isEmpty) return;
+
     final area = projection.bounds;
-    final top = min(size.y * .33, size.x < 720 ? 170.0 : 104.0);
-    final height = size.y - top - 12;
-    if (height <= 0) return;
-    final fit = min(size.x / area.width, height / area.height);
-    // On small solo screens follow the chef so the worktops stay legible.
-    final follow = (playerCount == 1 || isNetworked) && players.isNotEmpty;
-    final zoom = follow ? max(.88, fit) : fit;
-    final player = follow ? (_localPlayer() ?? players.first) : null;
-    final aim = player == null
-        ? area.center
-        : projection.project(player.position.x, player.position.y);
-    double center(double target, double low, double high, double span) =>
-        span >= high - low
-            ? (low + high) / 2
-            : target.clamp(low + span / 2, high - span / 2).toDouble();
+    final zoom =
+        min(playArea.width / area.width, playArea.height / area.height);
+    final center = area.center + (viewport.center - playArea.center) / zoom;
     camera.viewfinder.zoom = zoom;
-    camera.viewfinder.position = Vector2(
-      center(aim.dx, area.left, area.right, size.x / zoom),
-      center(aim.dy, area.top, area.bottom, height / zoom) -
-          (top - 12) / (2 * zoom),
-    );
+    camera.viewfinder.position = Vector2(center.dx, center.dy);
   }
 
   Vector2 _spawnPixel(List<int> tile) =>
@@ -490,7 +486,6 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
     if (elapsed >= level.duration) {
       _finish();
     }
-    _frameKitchen();
     _publishSnapshotIfHost(dt);
     _pushHud();
   }
@@ -520,7 +515,6 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
     for (final p in players) {
       _syncSprintEffect(p);
     }
-    _frameKitchen();
     _pushHud();
   }
 

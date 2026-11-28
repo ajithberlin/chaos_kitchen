@@ -1,16 +1,14 @@
-import 'package:flutter/foundation.dart';
 import 'package:flame/game.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../game/chaos_kitchen_game.dart';
 import '../game/level/level_def.dart';
-import 'hud.dart';
 import '../game/systems/match_balance.dart';
 import '../game/systems/profile_settings_service.dart';
 import '../game/systems/progression_service.dart';
+import 'match_view.dart';
 import 'results_screen.dart';
-import 'touch_controls.dart';
 
 /// Hosts the Flame [GameWidget] for one level attempt and routes to the
 /// results screen when the game reports completion.
@@ -82,26 +80,5 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final showTouchControls = MediaQuery.sizeOf(context).shortestSide < 600 ||
-        defaultTargetPlatform == TargetPlatform.android ||
-        defaultTargetPlatform == TargetPlatform.iOS;
-
-    return Scaffold(
-      backgroundColor: Colors.black,
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          GameWidget<ChaosKitchenGame>(
-            game: game,
-            overlayBuilderMap: {
-              'hud': (context, g) => KitchenHud(state: g.hud),
-            },
-            initialActiveOverlays: const ['hud'],
-          ),
-          if (showTouchControls) TouchControls(game: game),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => MatchView(game: game);
 }

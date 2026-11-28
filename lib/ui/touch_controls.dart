@@ -7,14 +7,57 @@ import '../game/components/player.dart';
 import 'pixel_ui.dart';
 import 'virtual_joystick.dart';
 
+/// Touch targets and the space the camera leaves for them, inside the safe area.
+class TouchControlLayout {
+  factory TouchControlLayout(Size size) {
+    final sideRails = size.width > size.height && size.width >= 480;
+    final scale =
+        (sideRails ? size.height / 390 : size.width / 400).clamp(.72, 1.0);
+    return TouchControlLayout._(
+      sideRails: sideRails,
+      joystick: sideRails
+          ? (size.height * .26).clamp(84, 100).toDouble()
+          : (size.width * .28).clamp(72, 108).toDouble(),
+      dash: (48 * scale).clamp(44, 48).toDouble(),
+      toss: (52 * scale).clamp(44, 52).toDouble(),
+      use: (60 * scale).clamp(44, 60).toDouble(),
+      inset: size.width < 300 ? 6 : 10,
+      gap: size.width < 300 ? 4 : 8,
+    );
+  }
+
+  const TouchControlLayout._({
+    required this.sideRails,
+    required this.joystick,
+    required this.dash,
+    required this.toss,
+    required this.use,
+    required this.inset,
+    required this.gap,
+  });
+
+  final bool sideRails;
+  final double joystick;
+  final double dash;
+  final double toss;
+  final double use;
+  final double inset;
+  final double gap;
+
+  EdgeInsets get clearance => sideRails
+      ? EdgeInsets.only(left: joystick + inset, right: use + inset)
+      : EdgeInsets.only(bottom: joystick + inset);
+}
+
 /// Mobile controls for Player 1: an analog joystick on the left and a compact
 /// cluster of action stickers on the right. Buttons stay pressed
 /// while the finger is down so held interactions (chop / wash / extinguish)
 /// keep working.
 class TouchControls extends StatefulWidget {
-  const TouchControls({super.key, required this.game});
+  const TouchControls({super.key, required this.game, this.layout});
 
   final ChaosKitchenGame game;
+  final TouchControlLayout? layout;
 
   @override
   State<TouchControls> createState() => _TouchControlsState();
@@ -139,46 +182,58 @@ class _TouchControlsState extends State<TouchControls> {
   Widget build(BuildContext context) {
     const controls = ControlScheme.p1;
     return SafeArea(
-      child: Stack(
-        children: [
-          Positioned(
-            left: 14,
-            bottom: 14,
-            child: VirtualJoystick(onChanged: _onJoystick),
-          ),
-          Positioned(
-            right: 18,
-            bottom: 18,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                _actionButton(
-                  key: controls.sprintKey,
-                  icon: Icons.speed,
-                  label: 'DASH',
-                  semanticLabel: 'Sprint',
-                  size: 62,
-                ),
-                const SizedBox(width: 10),
-                _actionButton(
-                  key: controls.throwKey,
-                  icon: Icons.front_hand,
-                  label: 'THROW',
-                  semanticLabel: 'Throw',
-                  size: 70,
-                ),
-                const SizedBox(width: 10),
-                _actionButton(
-                  key: controls.interact,
-                  icon: Icons.pan_tool_alt,
-                  label: 'USE',
-                  semanticLabel: 'Interact',
-                  size: 78,
-                ),
-              ],
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final layout =
+              widget.layout ?? TouchControlLayout(constraints.biggest);
+          final actions = [
+            _actionButton(
+              key: controls.sprintKey,
+              icon: Icons.speed,
+              label: 'DASH',
+              semanticLabel: 'Sprint',
+              size: layout.dash,
             ),
-          ),
-        ],
+            _actionButton(
+              key: controls.throwKey,
+              icon: Icons.front_hand,
+              label: 'THROW',
+              semanticLabel: 'Throw',
+              size: layout.toss,
+            ),
+            _actionButton(
+              key: controls.interact,
+              icon: Icons.pan_tool_alt,
+              label: 'USE',
+              semanticLabel: 'Interact',
+              size: layout.use,
+            ),
+          ];
+          return Stack(
+            children: [
+              Positioned(
+                left: layout.inset,
+                bottom: layout.inset,
+                child: VirtualJoystick(
+                  onChanged: _onJoystick,
+                  radius: layout.joystick / 2,
+                  knobRadius: layout.joystick * .23,
+                ),
+              ),
+              Positioned(
+                right: layout.inset,
+                bottom: layout.inset,
+                child: Flex(
+                  direction: layout.sideRails ? Axis.vertical : Axis.horizontal,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: layout.gap,
+                  children: actions,
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
