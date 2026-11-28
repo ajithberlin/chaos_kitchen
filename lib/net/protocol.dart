@@ -280,7 +280,7 @@ class StationSnapshot {
       );
 }
 
-/// One HUD order card inside a snapshot.
+/// One pending order for the HUD and customer preview.
 class OrderSnapshot {
   const OrderSnapshot({
     required this.label,
@@ -288,6 +288,7 @@ class OrderSnapshot {
     required this.fraction,
     this.id = 0,
     this.initialPatience = 0,
+    this.dishSprite,
   });
 
   final String label;
@@ -295,9 +296,16 @@ class OrderSnapshot {
   final double fraction;
   final int id;
   final double initialPatience;
+  final String? dishSprite;
 
-  List<dynamic> toJson() =>
-      <dynamic>[label, icons, _round(fraction), id, initialPatience];
+  List<dynamic> toJson() => <dynamic>[
+        label,
+        icons,
+        _round(fraction),
+        id,
+        initialPatience,
+        if (dishSprite != null) dishSprite,
+      ];
 
   factory OrderSnapshot.fromJson(List<dynamic> j) => OrderSnapshot(
         label: j[0] as String? ?? '',
@@ -305,6 +313,35 @@ class OrderSnapshot {
         fraction: (j[2] as num?)?.toDouble() ?? 0,
         id: j.length > 3 ? (j[3] as num).toInt() : 0,
         initialPatience: j.length > 4 ? (j[4] as num).toDouble() : 0,
+        dishSprite: j.length > 5 ? j[5] as String? : null,
+      );
+}
+
+/// A successful handoff to a specific customer at a serving station.
+class DeliverySnapshot {
+  const DeliverySnapshot({
+    required this.sequence,
+    required this.orderId,
+    required this.stationIndex,
+    required this.dishSprite,
+    required this.servedAt,
+  });
+
+  final int sequence;
+  final int orderId;
+  final int stationIndex;
+  final String dishSprite;
+  final double servedAt;
+
+  List<dynamic> toJson() =>
+      [sequence, orderId, stationIndex, dishSprite, _round(servedAt)];
+
+  factory DeliverySnapshot.fromJson(List<dynamic> j) => DeliverySnapshot(
+        sequence: (j[0] as num).toInt(),
+        orderId: (j[1] as num).toInt(),
+        stationIndex: (j[2] as num).toInt(),
+        dishSprite: j[3] as String,
+        servedAt: (j[4] as num).toDouble(),
       );
 }
 
@@ -337,6 +374,7 @@ class GameSnapshot {
     this.missedOrders = 0,
     this.plateState = const {},
     this.floorItems = const [],
+    this.deliveries = const [],
   });
 
   final int completedDishes;
@@ -352,6 +390,7 @@ class GameSnapshot {
   final List<StationSnapshot> stations;
   final List<int> fireTiles;
   final List<OrderSnapshot> orders;
+  final List<DeliverySnapshot> deliveries;
 
   Map<String, dynamic> toJson() => <String, dynamic>{
         'completed': completedDishes,
@@ -367,6 +406,8 @@ class GameSnapshot {
         'st': stations.map((s) => s.toJson()).toList(growable: false),
         'f': fireTiles,
         'o': orders.map((o) => o.toJson()).toList(growable: false),
+        if (deliveries.isNotEmpty)
+          'served': deliveries.map((d) => d.toJson()).toList(growable: false),
       };
 
   factory GameSnapshot.fromJson(Map<String, dynamic> j) => GameSnapshot(
@@ -392,6 +433,9 @@ class GameSnapshot {
             .toList(),
         orders: ((j['o'] as List?) ?? const [])
             .map((e) => OrderSnapshot.fromJson(e as List<dynamic>))
+            .toList(growable: false),
+        deliveries: ((j['served'] as List?) ?? const [])
+            .map((e) => DeliverySnapshot.fromJson(e as List<dynamic>))
             .toList(growable: false),
       );
 }

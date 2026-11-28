@@ -4,6 +4,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:chaos_kitchen/game/chaos_kitchen_game.dart';
+import 'package:chaos_kitchen/game/components/item.dart';
+import 'package:chaos_kitchen/game/components/order.dart';
 import 'package:chaos_kitchen/game/components/player.dart';
 import 'package:chaos_kitchen/game/registry/content_database.dart';
 import 'package:chaos_kitchen/net/net_config.dart';
@@ -187,6 +189,43 @@ void main() {
       expect(remote.movementDirection, 'left');
     });
 
+    testWidgets('a delivery names the matched order and the pass used',
+        (tester) async {
+      final roster = roster6().take(2).toList();
+      final bridge = FakeHostBridge(roster);
+      final game = ChaosKitchenGame(
+        level: ContentDatabase.instance!.levels.byId('1-6'),
+        playerCount: roster.length,
+        onFinished: (_) {},
+        network: bridge,
+        roster: roster,
+      );
+      await loadGame(tester, game);
+      final recipes = ContentDatabase.instance!.recipes;
+      game.orders.active.addAll([
+        Order(recipes.byId('burger'), id: 1),
+        Order(recipes.byId('salad'), id: 2),
+      ]);
+      final cloche =
+          game.stations.singleWhere((s) => s.tileDef.id == 'serving_cloche');
+      final chef = game.players.first;
+      chef.position = game.grid.tileCenter(cloche.gx + 1, cloche.gy);
+      chef.facing.setValues(-1, 0);
+      chef.held = Item.plate(plateId: game.plates.takeClean())
+        ..plateContents.add('tomato_chopped');
+      game.setTouchKey(chef.controls.interact, true);
+      game.update(1 / 15);
+      game.setTouchKey(chef.controls.interact, false);
+
+      final snap = GameSnapshot.fromJson(bridge.lastSnapshot!.toJson());
+      expect(snap.orders.single.id, 1);
+      expect(snap.orders.single.dishSprite, recipes.byId('burger').plateSprite);
+      final delivery = snap.deliveries.single;
+      expect(delivery.orderId, 2);
+      expect(delivery.stationIndex, game.grid.index(cloche.gx, cloche.gy));
+      expect(delivery.dishSprite, recipes.byId('salad').plateSprite);
+    });
+
     testWidgets('consumes a remote press exactly once', (tester) async {
       final roster = roster6();
       final bridge = FakeHostBridge(roster);
@@ -203,6 +242,46 @@ void main() {
   });
 
   group('networked game - client', () {
+    testWidgets('repeated delivery snapshots animate a customer once',
+        (tester) async {
+      final roster = roster6().take(2).toList();
+      final bridge = FakeClientBridge(roster, 1);
+      final game = buildGame(bridge, roster);
+      await loadGame(tester, game);
+      final pass =
+          game.stations.singleWhere((s) => s.tileDef.id == 'serving_window');
+      final renderer = game.world.children.whereType<KitchenRenderer>().single;
+      bridge.snapshot = GameSnapshot(
+        elapsed: 12,
+        score: 40,
+        combo: 1,
+        multiplier: 1,
+        message: '',
+        players: const [],
+        stations: const [],
+        fireTiles: const [],
+        orders: const [],
+        completedDishes: 1,
+        deliveries: [
+          DeliverySnapshot(
+            sequence: 1,
+            orderId: 1,
+            stationIndex: game.grid.index(pass.gx, pass.gy),
+            dishSprite: 'plate_salad',
+            servedAt: 12,
+          ),
+        ],
+      );
+
+      game.update(1 / 60);
+      game.update(1 / 60);
+      expect(renderer.visibleCustomers, 1);
+      for (var i = 0; i < 100; i++) {
+        game.update(1 / 60);
+      }
+      expect(renderer.visibleCustomers, 0);
+    });
+
     testWidgets('sends local input and renders the host snapshot',
         (tester) async {
       final roster = roster6();

@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:flame/game.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -51,6 +53,39 @@ void interact(ChaosKitchenGame game, Station station, [double dt = .016]) {
 }
 
 void main() {
+  testWidgets('the rack visibly changes at two, one, and zero clean plates',
+      (tester) async {
+    final game = await mount(tester);
+    final rack = game.stations.firstWhere((s) =>
+        s.behavior is DispenserBehavior &&
+        (s.behavior as DispenserBehavior).item == 'plate');
+    final renderer = game.world.children.whereType<KitchenRenderer>().single;
+    final at = game.projection.center(rack.gx, rack.gy);
+
+    Future<List<int>> drawStock() async {
+      final recorder = ui.PictureRecorder();
+      final canvas = ui.Canvas(recorder)..translate(14 - at.dx, 37 - at.dy);
+      renderer.render(canvas);
+      final picture = recorder.endRecording();
+      final image = await picture.toImage(28, 21);
+      final bytes = (await image.toByteData())!.buffer.asUint8List();
+      image.dispose();
+      picture.dispose();
+      return bytes;
+    }
+
+    await tester.runAsync(() async {
+      final plates = <List<int>>[];
+      for (var clean = 2; clean >= 0; clean--) {
+        game.plates.takeClean();
+        expect(game.plates.cleanCount, clean);
+        plates.add(await drawStock());
+      }
+      expect(plates[0], isNot(orderedEquals(plates[1])));
+      expect(plates[1], isNot(orderedEquals(plates[2])));
+    });
+  });
+
   testWidgets('partial serves cannot farm score or completed dishes',
       (tester) async {
     final game = await mount(tester);

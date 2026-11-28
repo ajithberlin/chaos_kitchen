@@ -45,6 +45,8 @@ class IsometricAssetsTest(unittest.TestCase):
                     self.assertEqual(floor.getbbox(), (0, 32, 64, 64))
                     self.assertEqual(floor.getpixel((32, 48)), 255)
                     ids = {level["legend"][ch] for row in level["map"] for ch in row}
+                    if ids.intersection({"plate_stack", "dish_rack"}):
+                        self.assertIn("plate_rack_empty", sidecar["tiles"])
                     for tile_id in ids - {"spawn"}:
                         tile = defs[tile_id]
                         self.assertIn(tile["sprite"], sidecar["tiles"])

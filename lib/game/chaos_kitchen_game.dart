@@ -168,6 +168,7 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
   // --- Multiplayer ---
   final Map<int, Station> _stationByIndex = <int, Station>{};
   List<OrderSnapshot> _netOrders = const <OrderSnapshot>[];
+  List<DeliverySnapshot> _deliveries = <DeliverySnapshot>[];
   double _snapshotTimer = 0;
   double _inputSendTimer = 0;
 
@@ -451,6 +452,7 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
     final previousTravel = transportTime;
     final wasStopped = level.serviceStops?.stopped(elapsed);
     elapsed += dt;
+    _deliveries.removeWhere((d) => elapsed - d.servedAt >= _Handoff.duration);
     if (wasStopped != null &&
         wasStopped != level.serviceStops!.stopped(elapsed)) {
       showMessage(
@@ -605,6 +607,7 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
       message: elapsed < _messageUntil ? _message : '',
       completedDishes: orders.completedDishes,
       missedOrders: orders.missedOrders,
+      deliveries: List.of(_deliveries),
       plateState: plates.toJson(),
       floorItems: [
         for (final f in floorItems)
@@ -644,6 +647,7 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
             label: o.recipe.label,
             icons: o.recipe.iconNames(ContentDatabase.instance!.items.asMap),
             fraction: o.fraction,
+            dishSprite: o.recipe.dishSpriteName,
           ),
       ],
     );
@@ -698,6 +702,7 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
 
     _syncStationEffects();
     _netOrders = snap.orders;
+    _deliveries = snap.deliveries;
   }
 
   void _finish() {
@@ -956,7 +961,7 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
         _useTrash(p);
         break;
       case ServingBehavior():
-        _serve(p);
+        _serve(p, st);
         break;
       case ProcessorBehavior():
         if (_isWasher(st)) {
@@ -995,7 +1000,7 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
     }
   }
 
-  void _serve(Player p) {
+  void _serve(Player p, Station pass) {
     final h = p.held;
     if (h == null) {
       showMessage('Hold a plated dish to serve');
@@ -1018,6 +1023,14 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
     final points = scoring.applyServe(result, base);
     switch (result.grade) {
       case ServeGrade.perfect:
+        final order = result.order!;
+        _deliveries.add(DeliverySnapshot(
+          sequence: orders.completedDishes,
+          orderId: order.id,
+          stationIndex: grid.index(pass.gx, pass.gy),
+          dishSprite: order.recipe.dishSpriteName,
+          servedAt: elapsed,
+        ));
         showMessage('PERFECT! +$points');
         AudioManager.instance.playSfx(AudioManager.sfxServePerfect);
         break;
@@ -1362,6 +1375,7 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
                     label: o.label,
                     icons: o.icons,
                     fraction: o.fraction,
+                    dishIcon: o.dishSprite,
                   ))
               .toList(growable: false)
           : orders.active

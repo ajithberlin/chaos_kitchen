@@ -24,12 +24,16 @@ class KitchenRenderer extends PositionComponent
   final _pixels = Paint()
     ..isAntiAlias = false
     ..filterQuality = FilterQuality.none;
+  final _fadedPixels = Paint()
+    ..isAntiAlias = false
+    ..filterQuality = FilterQuality.none;
   final _fixtures = <_Fixture>[];
   final _labels = <String, Paragraph>{};
   final _sprites = <String, Sprite>{};
+  final _itemSprites = <String, Sprite>{};
   final _queue = _ServiceQueue();
   @visibleForTesting
-  int get visibleCustomers => _queue.people.length;
+  int get visibleCustomers => _queue.people.length + _queue.handoffs.length;
   @override
   Future<void> onLoad() async {
     await super.onLoad();
@@ -40,10 +44,16 @@ class KitchenRenderer extends PositionComponent
   void update(double dt) {
     super.update(dt);
     _queue.advance(
-        game.isClient
-            ? game._netOrders.map((o) => o.id)
-            : game.orders.active.map((o) => o.id),
-        dt);
+      game.isClient
+          ? game._netOrders.map(
+              (o) =>
+                  (o.id, o.dishSprite ?? OrderView.defaultDishIconFor(o.label)),
+            )
+          : game.orders.active.map((o) => (o.id, o.recipe.dishSpriteName)),
+      game._deliveries,
+      game.elapsed,
+      dt,
+    );
   }
 
   Picture? _ground;
@@ -126,8 +136,11 @@ class KitchenRenderer extends PositionComponent
             sprite = 'wall_light';
           }
         }
-        _fixtures.add(_Fixture(center, sprite, def.animation,
-            game._stationByIndex[grid.index(x, y)]));
+        final station = game._stationByIndex[grid.index(x, y)];
+        if (station?.behavior case DispenserBehavior(item: 'plate')) {
+          sprite = 'plate_rack_empty';
+        }
+        _fixtures.add(_Fixture(center, sprite, def.animation, station));
       }
     }
     _ground?.dispose();
@@ -181,13 +194,24 @@ class KitchenRenderer extends PositionComponent
       });
     }
     for (final guest in _queue.people.values) {
-      final frame =
-          guest.walking ? ((game.elapsed * 8).floor() + guest.id) % 4 : 0;
-      add(guest.at.dy, 1, () {
-        canvas.drawOval(Rect.fromCenter(center: guest.at, width: 17, height: 6),
-            Paint()..color = const Color(0x55403b42));
-        _item(canvas, 'guest_${guest.id % 4}_$frame',
-            guest.at.translate(0, -16), 38);
+      add(
+          guest.at.dy,
+          1,
+          () => _guest(
+              canvas, guest.id, guest.at, guest.walking, guest.facesRight));
+    }
+    for (final handoff in _queue.handoffs) {
+      if (handoff.age < 0) continue;
+      final at = handoff.at;
+      add(at.dy, 1, () {
+        _guest(canvas, handoff.delivery.orderId, at, handoff.walking,
+            handoff.facesRight,
+            opacity: handoff.opacity);
+        if (handoff.carrying) {
+          _item(canvas, handoff.delivery.dishSprite,
+              _guestHands(at, handoff.facesRight), 22,
+              opacity: handoff.opacity);
+        }
       });
     }
     for (final belt in game._belts) {
@@ -263,16 +287,20 @@ class KitchenRenderer extends PositionComponent
                   game.grid.index(station.gx, station.gy)] ==
               'knife_cutting';
       _tile(canvas, cutting ? 'board_busy' : sprite, fixture.center);
-      if (station != null) _station(canvas, station, fixture.center);
+      if (station != null) {
+        _station(canvas, station, fixture.center);
+        _stockLabel(canvas, station, fixture.center);
+      }
     }
     while (i < actors.length) {
       actors[i++].draw();
     }
-    for (final station in game.stations) {
-      if (station.behavior is DispenserBehavior || game._isWasher(station)) {
-        _stockLabel(
-            canvas, station, game.projection.center(station.gx, station.gy));
-      }
+    for (final guest in _queue.people.values) {
+      final dish = guest.request;
+      if (dish != null) _orderBubble(canvas, guest.at.translate(0, -46), dish);
+    }
+    for (final handoff in _queue.handoffs) {
+      if (handoff.age >= 0) _deliveryEffect(canvas, handoff);
     }
   }
 
@@ -311,7 +339,7 @@ class KitchenRenderer extends PositionComponent
           ..addText(text);
         return builder.build()..layout(const ParagraphConstraints(width: 36));
       });
-      final p = at.translate(-18, -8);
+      final p = at.translate(-18, rack ? -53 : -8);
       canvas.drawRect(
           p & const Size(36, 10), Paint()..color = const Color(0xff343743));
       canvas.drawParagraph(label, p);
@@ -336,12 +364,106 @@ class KitchenRenderer extends PositionComponent
           ..color = kPlayerColors[chef.playerIndex % kPlayerColors.length]);
   }
 
-  void _item(Canvas canvas, String name, Offset center, double size) {
-    final sheet = game.manifest.spriteSheetFor(name);
-    if (sheet?.image == null) return;
-    sheet!.sprite(name).renderRect(
+  void _item(Canvas canvas, String name, Offset center, double size,
+      {double opacity = 1}) {
+    var sprite = _itemSprites[name];
+    if (sprite == null) {
+      final sheet = game.manifest.spriteSheetFor(name);
+      if (sheet?.image == null) return;
+      sprite = _itemSprites[name] = sheet!.sprite(name);
+    }
+    final paint = opacity == 1
+        ? _pixels
+        : (_fadedPixels..color = Color.fromRGBO(255, 255, 255, opacity));
+    sprite.renderRect(
         canvas, Rect.fromCenter(center: center, width: size, height: size),
-        overridePaint: _pixels);
+        overridePaint: paint);
+  }
+
+  void _guest(Canvas canvas, int id, Offset at, bool walking, bool facesRight,
+      {double opacity = 1}) {
+    final frame = walking ? ((game.elapsed * 9).floor() + id) % 4 : 0;
+    canvas.drawOval(Rect.fromCenter(center: at, width: 17, height: 6),
+        Paint()..color = Color.fromRGBO(64, 59, 66, opacity / 3));
+    if (facesRight) {
+      canvas.save();
+      canvas.translate(at.dx * 2, 0);
+      canvas.scale(-1, 1);
+    }
+    _item(canvas, 'guest_${id % 4}_$frame', at.translate(0, -16), 38,
+        opacity: opacity);
+    if (facesRight) canvas.restore();
+  }
+
+  Offset _guestHands(Offset at, bool facesRight) =>
+      at.translate(facesRight ? 7 : -7, -14);
+
+  void _orderBubble(Canvas canvas, Offset center, String dish) {
+    final body = Rect.fromCenter(center: center, width: 27, height: 22);
+    final outline = Path()
+      ..addRRect(RRect.fromRectAndRadius(body, const Radius.circular(4)))
+      ..addPolygon([
+        Offset(center.dx - 4, body.bottom - 2),
+        Offset(center.dx, body.bottom + 5),
+        Offset(center.dx + 4, body.bottom - 2),
+      ], true);
+    outline.fillType = PathFillType.nonZero;
+    canvas.drawPath(outline, Paint()..color = const Color(0xff343743));
+    canvas.drawRRect(
+        RRect.fromRectAndRadius(body.deflate(2), const Radius.circular(2)),
+        Paint()..color = const Color(0xfffff0ce));
+    _item(canvas, dish, center, 22);
+  }
+
+  void _deliveryEffect(Canvas canvas, _Handoff handoff) {
+    final dish = handoff.delivery.dishSprite;
+    final hands = _guestHands(handoff.at, handoff.facesRight);
+    if (!handoff.carrying) {
+      final t = handoff.flight;
+      final at = Offset.lerp(handoff.spot.counter.translate(0, -28), hands, t)!
+          .translate(0, -15 * sin(pi * t));
+      _item(canvas, dish, at, 23);
+      return;
+    }
+    final t = handoff.sparkle;
+    if (t >= 1) return;
+    final paint = Paint()..isAntiAlias = false;
+    for (var i = 0; i < 5; i++) {
+      final angle = i * 2 * pi / 5 - pi / 2;
+      final distance = 10 + 17 * t;
+      final at =
+          hands.translate(cos(angle) * distance, sin(angle) * distance - 8 * t);
+      final radius = i.isEven ? 3.0 : 2.0;
+      paint.color =
+          (i.isEven ? const Color(0xffffe19a) : const Color(0xffffffff))
+              .withValues(alpha: 1 - t);
+      canvas.drawRect(
+          Rect.fromCenter(center: at, width: radius * 2 + 1, height: 1), paint);
+      canvas.drawRect(
+          Rect.fromCenter(center: at, width: 1, height: radius * 2 + 1), paint);
+    }
+  }
+
+  void _plateStock(Canvas canvas, Offset at) {
+    final count = min(game.plates.cleanCount, 9);
+    final paint = Paint()..isAntiAlias = false;
+    for (var i = 0; i < count; i++) {
+      final center = at.translate(0, -22.0 - 3 * i);
+      canvas.drawOval(Rect.fromCenter(center: center, width: 28, height: 9),
+          paint..color = const Color(0xff758b93));
+      canvas.drawOval(
+          Rect.fromCenter(
+              center: center.translate(0, -1), width: 27, height: 7),
+          paint..color = const Color(0xfff5ead5));
+    }
+    if (count > 0) {
+      canvas.drawOval(
+          Rect.fromCenter(
+              center: at.translate(0, -23.0 - 3 * (count - 1)),
+              width: 15,
+              height: 3),
+          paint..color = const Color(0xffc6cbbc));
+    }
   }
 
   void _bar(Canvas c, Offset at, double fraction, Color color) {
@@ -355,6 +477,9 @@ class KitchenRenderer extends PositionComponent
   void _station(Canvas canvas, Station station, Offset at) {
     final item = station.item;
     final b = station.behavior;
+    if (b case DispenserBehavior(item: 'plate')) {
+      _plateStock(canvas, at);
+    }
     if (item != null && b is! ConveyorBehavior) {
       final bob = station.cooking ? (game.elapsed * 6).floor() % 2 : 0;
       final spot = at.translate(0, -30.0 - bob);

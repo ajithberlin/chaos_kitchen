@@ -10,7 +10,7 @@ void main() {
         for (var chefs = 1; chefs <= 6; chefs++) {
           final config = MatchBalanceResolver.resolve(
               level: level, playerCount: chefs, difficulty: difficulty);
-          var time = 3.0;
+          var time = OrderPacing.firstTicketSeconds;
           var offered = 0;
           while (time <= level.duration - config.referencePrepSeconds) {
             offered++;

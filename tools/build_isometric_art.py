@@ -279,6 +279,9 @@ def make_tile(name, tile, palette, icon=None, frame=0):
             if name == "cutting_board":
                 d.polygon([(22, 21), (34, 25), (33, 28), (21, 23)], fill="#d5e3dd")
                 d.line([(34, 26), (40, 28)], fill=INK, width=3)
+        elif name == "plate_rack_empty":
+            t.box(6, 6, 20, 20, 21, 1, "#8c6b59")
+            t.box(7, 7, 18, 18, 22, 1, "#a98568")
         elif name in ("plate_stack", "dish_rack"):
             for y in [27, 24, 21]:
                 d.ellipse((18, y - 4, 45, y + 5), fill="#758b93")
@@ -381,6 +384,8 @@ def build():
                 frames[state] = make_tile(state, {}, palette)
         for i in range(4):
             frames[f"flame_{i}"] = make_tile(f"flame_{i}", {}, palette, frame=i)
+        if ids.intersection({"plate_stack", "dish_rack"}):
+            frames["plate_rack_empty"] = make_tile("plate_rack_empty", {}, palette)
         atlas = Image.new("RGBA", (8 * 64, math.ceil(len(frames) / 8) * 64))
         cells = {}
         for i, (name, img) in enumerate(frames.items()):

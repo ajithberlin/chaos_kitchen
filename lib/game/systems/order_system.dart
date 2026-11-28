@@ -24,7 +24,7 @@ class OrderSystem extends Component with HasGameReference<ChaosKitchenGame> {
   String? _lastRecipe;
   int _consecutive = 0;
 
-  double _spawnTimer = 3;
+  double _spawnTimer = OrderPacing.firstTicketSeconds;
   bool _rushAnnounced = false;
 
   double get _currentInterval =>

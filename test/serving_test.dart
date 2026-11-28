@@ -92,4 +92,32 @@ void main() {
     expect(game.orders.completedDishes, 1);
     expect(game.orders.active, isEmpty);
   });
+
+  testWidgets('a served customer stays for pickup before walking away',
+      (tester) async {
+    final game = await loadGame(tester);
+    final renderer = game.world.children.whereType<KitchenRenderer>().single;
+    game.elapsed = game.level.duration - 5;
+    game.orders.active.add(
+      Order(ContentDatabase.instance!.recipes.byId('salad'), id: 1),
+    );
+    for (var i = 0; i < 15; i++) {
+      game.update(1 / 60);
+    }
+    expect(renderer.visibleCustomers, 1);
+
+    faceWindow(game);
+    game.players.single.held = Item.plate(plateId: game.plates.takeClean())
+      ..plateContents.add('tomato_chopped');
+    await tapInteract(tester, game);
+    for (var i = 0; i < 57; i++) {
+      game.update(1 / 60);
+    }
+    expect(game.orders.active, isEmpty);
+    expect(renderer.visibleCustomers, 1, reason: 'Customer is carrying food');
+    for (var i = 0; i < 36; i++) {
+      game.update(1 / 60);
+    }
+    expect(renderer.visibleCustomers, 0, reason: 'Customer finished leaving');
+  });
 }
