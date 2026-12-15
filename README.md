@@ -1,11 +1,13 @@
-# KAOS KITCHEN
+# kOZ Kitchen
 
 An isometric pixel-art cooking game built with **Flutter + Flame**. Play 18 shifts across ten worlds.
 
 Chop tomatoes, grill patties, assemble burgers, wash plates, put out fires and
 survive the dinner rush — solo, with a friend on the same keyboard, or with up to six chefs over LAN.
 
-![Cloudline Galley during service](docs/worlds/cloudline-galley.png)
+![kOZ Kitchen title screen](docs/koz/title.png)
+
+[Explore the Golden Brick Road](docs/koz/road.png) · [See Poppy Picnic in play](docs/koz/kitchen.png)
 
 ## Run
 
@@ -67,8 +69,8 @@ sprint) with compact translucent USE / THROW / DASH buttons on the right.
   boss rush increases the order rate by difficulty after 2:30.
 - **Throwing** (4.9): toss the held item 2 tiles; it lands on an empty
   counter or on the floor (walk over it to pick it up).
-- **Levels** include seven Kitchen District shifts, six food destinations, the three-shift Night Ferry route, Alpine Tram and Lantern Terminal. First Crossing introduces the Deck Breakfast. Galley Relay adds a retractable aisle gate and the three-ingredient Galley Bento. Last Boat Home combines two timed gates with stove work, fires and a late rush. Earn a star to open the next ferry shift.
-- **Transit kitchens** feature worktop conveyors and a moving prep trolley. Put food or a plate on a belt to send it to the next free belt or counter. Pick it up from either side. The trolley pauses at each endpoint for loading and unloading. Alpine Tram stops at a platform for four seconds every 24 seconds, pausing its machinery. Lantern Terminal runs two belts in opposite directions.
+- **Levels** include seven Golden Brick Road shifts, six food destinations, the three-shift Moonlit Ferry route, Rainbow Tram and Emerald City. Silver Crossing introduces the Dawn Tray. Mermaid Relay adds a retractable aisle gate and the three-ingredient Tide Bento. Midnight Tide combines two timed gates with stove work, fires and a late rush. Earn a star to open the next ferry shift.
+- **Transit kitchens** feature worktop conveyors and a moving prep trolley. Put food or a plate on a belt to send it to the next free belt or counter. Pick it up from either side. The trolley pauses at each endpoint for loading and unloading. Rainbow Tram stops at a platform for four seconds every 24 seconds, pausing its machinery. Emerald City runs two belts in opposite directions.
 - **Customers** enter the pickup deck as their tickets appear, advance when the line moves and leave when their ticket is served or expires.
 - **Flow**: Logo boot -> solo title -> Level select -> Game -> Results (stars, score,
   retry / next level), via Flutter `Navigator` + `GameWidget` overlays.
@@ -95,7 +97,7 @@ sprint) with compact translucent USE / THROW / DASH buttons on the right.
 
 ### Rebuilding isometric art
 
-Run `python3 tools/build_isometric_art.py` from the repository root with Pillow installed. It builds the eleven theme atlases and the level cards from the registered kitchens. The cells are 64×64 RGBA with a 64×32 floor footprint centred at (32,48). The square logic grid still drives recipes, collision and multiplayer snapshots.
+Run `flutter test tools/bake_costumes.dart` to rebuild the five wardrobes and launcher artwork from the original animations. Run `python3 tools/build_isometric_art.py` from the repository root with Pillow installed. It builds the eleven theme atlases and the level cards from the registered kitchens. The cells are 64×64 RGBA with a 64×32 floor footprint centred at (32,48). The square logic grid still drives recipes, collision and multiplayer snapshots.
 
 Run `flutter test test/all_levels_realtime_test.dart` to play the solo campaign on Easy, Normal and Hard through the keyboard controls. Run `python3 -m unittest test/isometric_assets_test.py` to check the tile coverage and animated frames.
 
@@ -119,8 +121,8 @@ assets/images/items/cafe_drinks.png|json        (coffee, latte, milkshake,
       matcha latte)
 assets/maps/dishes_kitchen.json                  (16x10 Tiled map export)
 assets/maps/cafe_service.json                    (24x16 Tiled map export)
-assets/images/characters/cat.png|json, dog.png|json, raccoon.png|json,
-      chicken.png|json, human.png|json  (48x48, 10 rows x 4 frames)
+assets/images/characters/oz_*.png (48x48, 10 rows x 4 frames, original JSON sidecars)
+assets/images/items/oz_pantry.png|json (32px cells, enchanted ingredients and drinks)
 assets/images/effects/knife_cutting.png|json, wash_bubbles.png|json,
       sprint_wind.png|json, dirt_sprint.png|json  (48x48, 4 frames each)
 assets/images/ui/icons.png|json                 (coin, star, timer, flame, heart)

@@ -37,8 +37,10 @@ class IsoPanelDecoration extends Decoration {
     c.drawRect(Rect.fromLTRB(2, rise + 2, w - e - 2, h - 2), p..color = face);
     if (w > 55 && h > 28) {
       for (final x in [4.0, w - e - 6]) {
-        c.drawRect(Rect.fromLTWH(x, rise + 4, 2, 2),
-            p..color = highlight.withValues(alpha: .7));
+        for (final y in [rise + 6, h - 6]) {
+          c.drawRect(Rect.fromLTWH(x - 1, y, 5, 1), p..color = highlight);
+          c.drawRect(Rect.fromLTWH(x + 1, y - 2, 1, 5), p);
+        }
       }
     }
   }
@@ -58,15 +60,15 @@ class _IsoBoxPainter extends BoxPainter {
 
 /// Shared visual language for the game's Flutter UI layer.
 abstract final class KitchenPalette {
-  static const ink = Color(0xFF171527);
-  static const inkSoft = Color(0xFF25233D);
-  static const inkRaised = Color(0xFF312E4E);
-  static const ember = Color(0xFFF97316);
-  static const butter = Color(0xFFF9C74F);
+  static const ink = Color(0xFF100f24);
+  static const inkSoft = Color(0xFF172f38);
+  static const inkRaised = Color(0xFF215057);
+  static const ember = Color(0xFF49e2b5);
+  static const butter = Color(0xFFffce57);
   static const cream = Color(0xFFFFF1D0);
   static const tomato = Color(0xFFE85D4A);
   static const mint = Color(0xFFB7E4C7);
-  static const smoke = Color(0xFF9C9AB4);
+  static const smoke = Color(0xFFb2cfcf);
 }
 
 /// Returns true if running in a mobile/touch environment where physical keyboards are absent.
@@ -253,8 +255,10 @@ class PixelSticker extends StatelessWidget {
     required this.source,
     required this.size,
     this.alignment = Alignment.center,
+    this.active = false,
   });
 
+  final bool active;
   final Rect source;
   final Size size;
   final Alignment alignment;
@@ -270,6 +274,25 @@ class PixelSticker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (source == PixelStickers.action) {
+      return SizedBox.fromSize(
+          size: size,
+          child: DecoratedBox(
+              decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(color: KitchenPalette.butter, width: 2),
+            gradient: RadialGradient(
+                center: Alignment.topLeft,
+                radius: 1.6,
+                colors: active
+                    ? const [KitchenPalette.cream, KitchenPalette.butter]
+                    : const [
+                        Color(0xff1f9981),
+                        Color(0xff0e534f),
+                        Color(0xff221535)
+                      ]),
+          )));
+    }
     if (source == PixelStickers.ticket) {
       return Image.asset('assets/images/ui/iso_ticket.png',
           width: size.width,

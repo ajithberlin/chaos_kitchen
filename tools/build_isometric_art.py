@@ -1,10 +1,11 @@
-"""Bake Chaos Kitchen's diamond tiles and level cards. Requires Python 3 and Pillow."""
+"""Bake kOZ Kitchen's diamond tiles and level cards. Requires Python 3 and Pillow."""
 
 import json
 import math
 from pathlib import Path
 
 from PIL import Image, ImageColor, ImageDraw
+from oz_pantry import build as build_pantry
 from build_service_art import build as build_service_art
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -15,17 +16,17 @@ CREAM = "#fff0ce"
 BRASS = "#efb955"
 # Ceramic, alternate ceramic, cabinet enamel, accent glaze
 PALETTES = {
-    "kitchen": ("#eed5a8", "#e3c29a", "#52948c", "#db6749"),
-    "cafe": ("#d8bfaa", "#ceb39c", "#587f63", "#e9ad87"),
-    "pancake": ("#efd4a5", "#e5c6a2", "#aa686a", "#f2af51"),
-    "singapore": ("#d6d9bb", "#c4cba9", "#3d8c80", "#ea8766"),
-    "chinese": ("#e0c593", "#d0b586", "#a34446", "#e6ab47"),
-    "hotpot": ("#ceb9b2", "#c3a9a6", "#78546f", "#ee7351"),
-    "burger": ("#e2cdae", "#c9bba4", "#486f80", "#e9a13f"),
-    "hawker": ("#e1c892", "#d3bc90", "#64824f", "#df713e"),
-    "tram": ("#ddd5b8", "#c9c8ae", "#477963", "#d89d4e"),
-    "terminal": ("#cdbeaf", "#bcada5", "#536779", "#dd9753"),
-    "ferry": ("#c0c9bb", "#acbcaf", "#426780", "#df8153"),
+    "kitchen": ("#ffdc78", "#f2bb59", "#188d79", "#ffb844"),
+    "cafe": ("#efc6df", "#d9afe1", "#764d9d", "#fcc74e"),
+    "pancake": ("#ffdb86", "#f0ba68", "#388668", "#eb5861"),
+    "singapore": ("#bbe8bf", "#9ad4b0", "#18746d", "#e77bab"),
+    "chinese": ("#ffc394", "#f59b7c", "#9e375d", "#f9cb55"),
+    "hotpot": ("#c8adec", "#ae91d7", "#5f4490", "#6ef1bd"),
+    "burger": ("#ffd68b", "#eba365", "#943955", "#ffb13b"),
+    "hawker": ("#f9c89f", "#f4ae8c", "#3f9070", "#d93462"),
+    "tram": ("#b2e7ed", "#99cadf", "#5765a7", "#feca46"),
+    "terminal": ("#a8e9c2", "#8ad9ba", "#07856b", "#ffd85b"),
+    "ferry": ("#abbced", "#929fda", "#375791", "#f8b952"),
 }
 
 
@@ -70,10 +71,10 @@ def make_tile(name, tile, palette, icon=None, frame=0):
     t = Tile()
     d = t.draw
     if name == "queue_deck":
-        t.box(0, 0, 32, 32, 0, 1, "#95755d")
+        t.box(0, 0, 32, 32, 0, 1, "#9f5832")
         for u in (1, 9, 17, 25):
-            t.box(u, 1, 6, 30, 1, 1, "#b49272")
-            t.line((u + 2, 6, 2), (u + 2, 18, 2), "#bda180")
+            t.box(u, 1, 6, 30, 1, 1, "#f7b542")
+            t.line((u + 2, 6, 2), (u + 2, 18, 2), "#ffe985")
         t.box(2, 2, 3, 3, 2, 1, BRASS)
     elif name.startswith("belt_"):
         t.box(1, 2, 30, 28, 0, 13, enamel)
@@ -139,10 +140,17 @@ def make_tile(name, tile, palette, icon=None, frame=0):
     elif name.startswith("floor"):
         c = floor if name == "floor_a" else alt
         t.box(0, 0, 32, 32, 0, 0, shade_hex(c, 0.82))
-        t.box(1, 1, 30, 30, 0, 0, c)
-        t.line((2, 2, 0), (28, 2, 0), shade(c, 1.06))
-        for u, v in [(5, 12), (23, 24), (26, 6)]:
-            t.line((u, v, 0), (u + 1, v, 0), shade(c, 0.94))
+        # Running bond of gilded bricks. Keep the original diamond footprint.
+        for row in range(2):
+            v = 1 + 16 * row
+            edges = [1, 16, 31] if row == 0 else [1, 8, 24, 31]
+            for left, right in zip(edges, edges[1:]):
+                t.box(left, v, right-left-1, 14, 0, 0, c)
+                t.line((left, v, 0), (right-1, v, 0), shade(c, 1.13))
+                t.line((left, v+13, 0), (right-1, v+13, 0), shade(c, 0.94))
+        if name == "floor_a":
+            d.line((31, 44, 31, 51), fill=shade(c, 1.12))
+            d.line((26, 47, 36, 47), fill=shade(c, 1.12))
     elif name.startswith("wall"):
         low = name == "wall_low"
         h = 5 if low else 22
@@ -183,11 +191,25 @@ def make_tile(name, tile, palette, icon=None, frame=0):
                         fill="#45795b",
                     )
                     d.line([(x, y), (x + 3, y - 8)], fill="#8ab66e", width=2)
+                # Scarlet poppies with dark centres above the hedge.
+                for x, y in [(22, 9), (32, 5), (41, 11)]:
+                    d.ellipse((x-4,y-3,x+4,y+3), fill="#a92d57")
+                    d.ellipse((x-3,y-3,x+3,y+1), fill="#ff5555")
+                    d.rectangle((x-1,y,x+1,y+1), fill=INK)
+                    d.point((x-2,y-2), fill=CREAM)
         if not low:
             for k in [5, 16, 27]:
                 t.line((k, 32, 3), (k, 32, 15), shade(enamel, 0.53))
                 t.line((32, k, 3), (32, k, 15), shade(enamel, 0.40))
             if name == "wall_light":
+                # Emerald palace turrets with contrasting facets and gold finials.
+                for x, y, h in [(21,23,12),(42,23,15),(32,27,24)]:
+                    d.polygon([(x-6,y),(x-6,y-h+6),(x,y-h),(x+6,y-h+6),(x+6,y),(x,y+3)],fill=INK)
+                    d.polygon([(x-5,y),(x-5,y-h+6),(x,y-h+1),(x,y+2)],fill="#22daa1")
+                    d.polygon([(x,y+2),(x,y-h+1),(x+5,y-h+6),(x+5,y)],fill="#007268")
+                    d.line((x-3,y-h+6,x-3,y-2),fill="#baffe0")
+                    d.rectangle((x-1,y-h-2,x+1,y-h),fill=BRASS)
+                    d.line((x-4,y-1,x+4,y-1), fill=BRASS)
                 for x, y in [(17, 40), (46, 40)]:
                     d.ellipse((x - 4, y - 5, x + 4, y + 3), fill=INK)
                     d.ellipse((x - 3, y - 4, x + 3, y + 2), fill=BRASS)
@@ -250,15 +272,22 @@ def make_tile(name, tile, palette, icon=None, frame=0):
         t.line((15, 30, 6), (15, 30, 15), shade(enamel, 0.47))
         t.line((18, 30, 13), (22, 30, 13), BRASS, 2)
         t.line((30, 7, 6), (30, 7, 14), shade(enamel, 0.46))
-        t.box(1, 1, 30, 30, 17, 2, "#825e4c")
-        t.box(1, 1, 30, 30, 19, 2, "#e1b988")
+        for x in (17, 46):
+            d.polygon([(x-4,45),(x,40),(x+4,45),(x,50)],fill=BRASS)
+            d.polygon([(x-2,45),(x,42),(x+2,45),(x,48)],fill="#136964")
+            d.point((x,44),fill=CREAM)
+        t.box(1, 1, 30, 30, 17, 2, BRASS)
+        t.box(1, 1, 30, 30, 19, 2, "#ffedc5")
         kind = tile.get("station", {}).get("type")
         if kind == "cooker" or name == "oven":
             t.box(3, 3, 26, 26, 21, 2, "#57707a")
-            d.ellipse((19, 18, 44, 30), fill=INK)
-            d.ellipse((21, 20, 42, 28), fill=accent)
-            d.ellipse((24, 20, 40, 26), fill="#50505a")
-            d.line([(39, 22), (49, 18)], fill=INK, width=3)
+            d.ellipse((18, 14, 45, 34), fill=INK)
+            d.ellipse((20, 16, 43, 32), fill="#644078")
+            d.ellipse((18, 13, 45, 27), fill=BRASS)
+            d.ellipse((20, 15, 43, 25), fill=INK)
+            d.ellipse((21, 17, 42, 24), fill="#55efb7")
+            d.ellipse((24+frame, 18, 29+frame, 21), fill=CREAM)
+            d.rectangle((30, 28, 33, 31), fill=BRASS)
             for i in range(2):
                 x = 27 + 7 * i + (frame % 2)
                 y = 11 - (frame + i) % 4
@@ -328,7 +357,7 @@ def make_tile(name, tile, palette, icon=None, frame=0):
             t.line((8, 25, 31), (14, 25, 27), CREAM, 2)
         else:
             for k in (10, 20):
-                t.line((3, k, 21), (28, k, 21), "#d4a474")
+                t.line((3, k, 21), (28, k, 21), "#e3bf8e")
     return t.image
 
 
@@ -338,6 +367,7 @@ def shade_hex(color, factor):
 
 def build():
     build_service_art()
+    build_pantry()
     index = read("assets/content/content_index.json")
     defs = {d["id"]: d for f in index["tileFiles"] for d in read(f)["tiles"]}
     items = {d["id"]: d["sprite"] for f in index["itemFiles"] for d in read(f)["items"]}
@@ -403,7 +433,7 @@ def build():
 def make_card(level, frames, defs):
     rows = level["map"]
     h, w = len(rows), len(rows[0])
-    img = Image.new("RGB", ((h + w) * 32 + 32, (h + w) * 16 + 72), "#222c3b")
+    img = Image.new("RGB", ((h + w) * 32 + 32, (h + w) * 16 + 72), "#192538")
     cells = sorted(((x, y) for y in range(h) for x in range(w)), key=lambda p: sum(p))
     gates = {
         tuple(cell)

@@ -1,5 +1,5 @@
 name: chaos_kitchen
-description: "Kaos Kitchen - an Overcooked-style 2D kitchen time-management game built with Flame."
+description: "kOZ Kitchen - a magical cooking race along the Golden Brick Road."
 publish_to: 'none'
 version: 1.0.0+1
 
@@ -28,27 +28,27 @@ dev_dependencies:
   flutter_launcher_icons: ^0.14.4
 
 flutter_launcher_icons:
-  image_path: assets/logo/kaos-kitchen-logo.png
+  image_path: assets/logo/oz_icon.png
   android: true
   min_sdk_android: 21
-  adaptive_icon_background: "#F47A2A"
-  adaptive_icon_foreground: assets/logo/kaos-kitchen-logo.png
+  adaptive_icon_background: "#123d3c"
+  adaptive_icon_foreground: assets/logo/oz_icon.png
   ios: true
-  image_path_ios: assets/logo/kaos-kitchen-logo-opaque.png
+  image_path_ios: assets/logo/oz_icon.png
   remove_alpha_ios: true
-  background_color_ios: "#F47A2A"
+  background_color_ios: "#123d3c"
   web:
     generate: true
-    image_path: assets/logo/kaos-kitchen-logo.png
-    background_color: "#F47A2A"
-    theme_color: "#F47A2A"
+    image_path: assets/logo/oz_icon.png
+    background_color: "#123d3c"
+    theme_color: "#123d3c"
   windows:
     generate: true
-    image_path: assets/logo/kaos-kitchen-logo.png
+    image_path: assets/logo/oz_icon.png
     icon_size: 256
   macos:
     generate: true
-    image_path: assets/logo/kaos-kitchen-logo.png
+    image_path: assets/logo/oz_icon.png
 
 flutter:
   uses-material-design: true
@@ -61,8 +61,9 @@ flutter:
     - assets/content/balance/
     - assets/content/levels/
     - assets/content/progression/
-    - assets/logo/
-    - assets/images/hero/
+    - assets/logo/koz.png
+    - assets/images/hero/emerald_road.png
+    - assets/images/hero/forest.png
     - assets/images/tiles/
     - assets/images/items/
     - assets/images/characters/

@@ -7,11 +7,11 @@ import 'package:chaos_kitchen/game/level/level_loader.dart';
 import 'package:chaos_kitchen/game/registry/content_database.dart';
 
 void main() {
-  test('Café Service is a playable dish-focused level', () {
+  test('Moonbeam Café is a playable dish-focused level', () {
     final level = ContentDatabase.instance!.levels.byId('1-6');
     final loaded = LevelLoader.load(level);
 
-    expect(level.name, 'Café Service');
+    expect(level.name, 'Moonbeam Café');
     expect(level.tileset, 'cafe');
     expect(loaded.grid.cols, 24);
     expect(loaded.grid.rows, 16);

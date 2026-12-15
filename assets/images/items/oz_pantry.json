@@ -1,0 +1,53 @@
+{
+  "tile_size": 32,
+  "tiles": {
+    "tomato_raw": [
+      0,
+      0
+    ],
+    "tomato_chopped": [
+      1,
+      0
+    ],
+    "patty_raw": [
+      2,
+      0
+    ],
+    "patty_cooked": [
+      3,
+      0
+    ],
+    "bun": [
+      4,
+      0
+    ],
+    "plate_salad": [
+      5,
+      0
+    ],
+    "plate_burger": [
+      0,
+      1
+    ],
+    "plate_full": [
+      1,
+      1
+    ],
+    "drink_coffee": [
+      2,
+      1
+    ],
+    "drink_latte": [
+      3,
+      1
+    ],
+    "drink_milkshake": [
+      4,
+      1
+    ],
+    "drink_matcha_latte": [
+      5,
+      1
+    ]
+  }
+}

@@ -51,11 +51,12 @@ class SprintTrail {
       }
 
       final r = radius.toDouble();
-      block(-r - 1, 0, 2 * r + 2, r, const Color(0xffbe8259));
-      block(-r, -r, 2 * r, 2 * r, const Color(0xffffefd1));
-      block(1 - r, -r - 1, r, r, const Color(0xfffff9df));
-      block(r * step.side - 1, -r, r, r + 1, const Color(0xfffff9df));
-      block((r + 2) * step.side, -r - 2, 2, 2, const Color(0xfffff9df));
+      final tint =
+          step.side > 0 ? const Color(0xffffca37) : const Color(0xff35ffd2);
+      block(-r - 1, 0, 2 * r + 3, 1, tint);
+      block(0, -r - 2, 1, 2 * r + 5, tint);
+      block(-1, -1, 3, 3, const Color(0xfffffee0));
+      block(5 * step.side.toDouble(), -4, 2, 2, tint);
     }
     if (strength == 0) return;
     // Stagger three short, stepped glints behind the silhouette.

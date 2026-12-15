@@ -42,7 +42,7 @@ void main() {
     await tester
         .pumpWidget(const MaterialApp(home: LevelSelectScreen(playerCount: 1)));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('First Shift'));
+    await tester.tap(find.text('Poppy Picnic'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 350));
     expect(find.byType(AlertDialog), findsNothing);

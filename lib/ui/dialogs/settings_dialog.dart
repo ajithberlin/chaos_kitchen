@@ -29,7 +29,7 @@ class _SettingsDialogState extends State<SettingsDialog> {
             width: 580,
             constraints: const BoxConstraints(maxHeight: 560),
             decoration: BoxDecoration(
-              color: const Color(0xFF171527),
+              color: const Color(0xFF100f24),
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
                 color: const Color(0xFFD97706),
@@ -84,13 +84,13 @@ class _SettingsDialogState extends State<SettingsDialog> {
                           key: const ValueKey('difficulty-setting'),
                           value: settings.difficulty,
                           isExpanded: true,
-                          dropdownColor: const Color(0xFF22263C),
+                          dropdownColor: const Color(0xFF17373e),
                           items: [for (final d in GameDifficulty.values)
                             DropdownMenuItem(value: d, child: Text(d.label))],
                           onChanged: (value) { if (value != null) settings.setDifficulty(value); },
                         ),
                         const Text('Applies to all levels and rooms you host. Changes apply to the next shift.',
-                          style: TextStyle(color: Color(0xFF9C9AB4), fontSize: 12)),
+                          style: TextStyle(color: Color(0xFFb2cfcf), fontSize: 12)),
                         const SizedBox(height: 12),
                         _buildSwitchRow(
                           icon: Icons.vibration_rounded,
@@ -122,15 +122,15 @@ class _SettingsDialogState extends State<SettingsDialog> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
       decoration: const BoxDecoration(
-        color: Color(0xFF22263C),
+        color: Color(0xFF17373e),
         borderRadius: BorderRadius.vertical(top: Radius.circular(13)),
         border: Border(
-          bottom: BorderSide(color: Color(0xFF38405F), width: 1.5),
+          bottom: BorderSide(color: Color(0xFF29605e), width: 1.5),
         ),
       ),
       child: Row(
         children: [
-          const PixelGearIcon(size: 20, color: Color(0xFFF9C74F)),
+          const PixelGearIcon(size: 20, color: Color(0xFFffce57)),
           const SizedBox(width: 10),
           const Text(
             'SETTINGS',
@@ -145,7 +145,7 @@ class _SettingsDialogState extends State<SettingsDialog> {
           const Spacer(),
           IconButton(
             onPressed: () => Navigator.of(context).pop(),
-            icon: const Icon(Icons.close_rounded, color: Color(0xFF9C9AB4), size: 22),
+            icon: const Icon(Icons.close_rounded, color: Color(0xFFb2cfcf), size: 22),
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(),
             tooltip: 'Close',
@@ -162,7 +162,7 @@ class _SettingsDialogState extends State<SettingsDialog> {
           width: 4,
           height: 12,
           decoration: BoxDecoration(
-            color: const Color(0xFFF9C74F),
+            color: const Color(0xFFffce57),
             borderRadius: BorderRadius.circular(2),
           ),
         ),
@@ -170,7 +170,7 @@ class _SettingsDialogState extends State<SettingsDialog> {
         Text(
           title,
           style: const TextStyle(
-            color: Color(0xFFF9C74F),
+            color: Color(0xFFffce57),
             fontFamily: 'monospace',
             fontSize: 11,
             fontWeight: FontWeight.w900,
@@ -185,15 +185,15 @@ class _SettingsDialogState extends State<SettingsDialog> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: const Color(0xFF1F2338),
+        color: const Color(0xFF17313c),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: const Color(0xFF353C58)),
+        border: Border.all(color: const Color(0xFF245358)),
       ),
       child: Row(
         children: [
           Icon(
             settings.muted ? Icons.volume_off_rounded : Icons.volume_up_rounded,
-            color: settings.muted ? const Color(0xFFEF4444) : const Color(0xFF52B788),
+            color: settings.muted ? const Color(0xFFEF4444) : const Color(0xFF41d6a3),
             size: 22,
           ),
           const SizedBox(width: 12),
@@ -231,16 +231,16 @@ class _SettingsDialogState extends State<SettingsDialog> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: const Color(0xFF1F2338),
+        color: const Color(0xFF17313c),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: const Color(0xFF353C58)),
+        border: Border.all(color: const Color(0xFF245358)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(icon, color: enabled ? const Color(0xFFF9C74F) : const Color(0xFF6B7280), size: 18),
+              Icon(icon, color: enabled ? const Color(0xFFffce57) : const Color(0xFF6B7280), size: 18),
               const SizedBox(width: 10),
               Text(
                 label,
@@ -255,7 +255,7 @@ class _SettingsDialogState extends State<SettingsDialog> {
               Text(
                 '$pct%',
                 style: TextStyle(
-                  color: enabled ? const Color(0xFFF9C74F) : const Color(0xFF6B7280),
+                  color: enabled ? const Color(0xFFffce57) : const Color(0xFF6B7280),
                   fontFamily: 'monospace',
                   fontSize: 12,
                   fontWeight: FontWeight.w900,
@@ -267,7 +267,7 @@ class _SettingsDialogState extends State<SettingsDialog> {
           SliderTheme(
             data: const SliderThemeData(
               trackHeight: 6,
-              activeTrackColor: Color(0xFFF9C74F),
+              activeTrackColor: Color(0xFFffce57),
               inactiveTrackColor: Color(0xFF323852),
               thumbColor: Color(0xFFFBBF24),
               thumbShape: RoundSliderThumbShape(enabledThumbRadius: 8),
@@ -295,13 +295,13 @@ class _SettingsDialogState extends State<SettingsDialog> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: const Color(0xFF1F2338),
+        color: const Color(0xFF17313c),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: const Color(0xFF353C58)),
+        border: Border.all(color: const Color(0xFF245358)),
       ),
       child: Row(
         children: [
-          Icon(icon, color: const Color(0xFFF9C74F), size: 20),
+          Icon(icon, color: const Color(0xFFffce57), size: 20),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -319,7 +319,7 @@ class _SettingsDialogState extends State<SettingsDialog> {
                 Text(
                   subtitle,
                   style: const TextStyle(
-                    color: Color(0xFF9C9AB4),
+                    color: Color(0xFFb2cfcf),
                     fontFamily: 'monospace',
                     fontSize: 9.5,
                   ),
@@ -330,8 +330,8 @@ class _SettingsDialogState extends State<SettingsDialog> {
           Switch(
             value: value,
             onChanged: onChanged,
-            activeThumbColor: const Color(0xFF52B788),
-            activeTrackColor: const Color(0x6652B788),
+            activeThumbColor: const Color(0xFF41d6a3),
+            activeTrackColor: const Color(0x6641d6a3),
           ),
         ],
       ),
@@ -342,13 +342,13 @@ class _SettingsDialogState extends State<SettingsDialog> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: const Color(0xFF1F2338),
+        color: const Color(0xFF17313c),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: const Color(0xFF353C58)),
+        border: Border.all(color: const Color(0xFF245358)),
       ),
       child: Row(
         children: [
-          const Icon(Icons.touch_app_rounded, color: Color(0xFFF9C74F), size: 20),
+          const Icon(Icons.touch_app_rounded, color: Color(0xFFffce57), size: 20),
           const SizedBox(width: 12),
           const Expanded(
             child: Text(
@@ -363,10 +363,10 @@ class _SettingsDialogState extends State<SettingsDialog> {
           ),
           DropdownButton<String>(
             value: settings.touchControls,
-            dropdownColor: const Color(0xFF1E2235),
+            dropdownColor: const Color(0xFF102e36),
             underline: const SizedBox.shrink(),
             style: const TextStyle(
-              color: Color(0xFFF9C74F),
+              color: Color(0xFFffce57),
               fontFamily: 'monospace',
               fontSize: 11,
               fontWeight: FontWeight.w800,
@@ -423,14 +423,14 @@ class _SettingsDialogState extends State<SettingsDialog> {
             icon: Icons.sports_esports_rounded,
             title: 'VIRTUAL JOYSTICK',
             desc: 'Drag on left screen to steer chef',
-            accentColor: Color(0xFF52B788),
+            accentColor: Color(0xFF41d6a3),
           ),
           SizedBox(height: 8),
           _TouchGuideRow(
             icon: Icons.restaurant_rounded,
             title: 'ACTION BUTTON',
             desc: 'Tap right button to chop, wash, cook & plate',
-            accentColor: Color(0xFFF9C74F),
+            accentColor: Color(0xFFffce57),
           ),
           SizedBox(height: 8),
           _TouchGuideRow(
@@ -548,10 +548,10 @@ class _SettingsDialogState extends State<SettingsDialog> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
       decoration: const BoxDecoration(
-        color: Color(0xFF1E2235),
+        color: Color(0xFF102e36),
         borderRadius: BorderRadius.vertical(bottom: Radius.circular(13)),
         border: Border(
-          top: BorderSide(color: Color(0xFF38405F), width: 1.5),
+          top: BorderSide(color: Color(0xFF29605e), width: 1.5),
         ),
       ),
       child: Row(
@@ -568,8 +568,8 @@ class _SettingsDialogState extends State<SettingsDialog> {
           ElevatedButton(
             onPressed: () => Navigator.of(context).pop(),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFF9C74F),
-              foregroundColor: const Color(0xFF171527),
+              backgroundColor: const Color(0xFFffce57),
+              foregroundColor: const Color(0xFF100f24),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
             ),

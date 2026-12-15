@@ -13,7 +13,7 @@ void main() {
 
   const testLevel = LevelDef(
     id: '1-1',
-    name: 'First Shift',
+    name: 'Poppy Picnic',
     legend: {'#': 'counter', '.': 'floor', 'P': 'spawn'},
     map: [
       '####',
@@ -64,11 +64,11 @@ void main() {
       expect(find.byType(Scrollable), findsNothing);
 
       // Top bar removed
-      expect(find.text('KAOS KITCHEN'), findsNothing);
+      expect(find.text('kOZ Kitchen'), findsNothing);
       expect(find.text('WORLD 1'), findsNothing);
 
       // Level designation
-      expect(find.text('1-1 First Shift'), findsOneWidget);
+      expect(find.text('1-1 Poppy Picnic'), findsOneWidget);
 
       // Score and star threshold guide
       expect(find.text('Score: '), findsOneWidget);
@@ -113,7 +113,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(Scrollable), findsNothing);
-      expect(find.text('1-1 First Shift'), findsOneWidget);
+      expect(find.text('1-1 Poppy Picnic'), findsOneWidget);
       expect(find.text('RETRY'), findsOneWidget);
       expect(find.text('NEXT LEVEL'), findsOneWidget);
       expect(find.text('LEVEL SELECT'), findsOneWidget);

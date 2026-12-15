@@ -93,7 +93,7 @@ void main() {
         MaterialApp(
           home: Scaffold(
             body: GameTopBar(
-              title: 'KAOS KITCHEN',
+              title: 'kOZ Kitchen',
               subtitle: 'COOK • SERVE • TOGETHER',
               onBack: () {},
             ),
@@ -101,7 +101,7 @@ void main() {
         ),
       );
 
-      expect(find.text('KAOS KITCHEN'), findsOneWidget);
+      expect(find.text('kOZ Kitchen'), findsOneWidget);
       expect(find.text('COOK • SERVE • TOGETHER'), findsOneWidget);
       expect(find.byType(ProfilePill), findsOneWidget);
       expect(find.byType(SettingsButton), findsOneWidget);
@@ -123,13 +123,13 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('KAOS KITCHEN'), findsOneWidget);
+      expect(find.text('kOZ Kitchen'), findsOneWidget);
       expect(find.text('COOK • SERVE • TOGETHER'), findsOneWidget);
-      expect(find.text('Good food is better together!'), findsOneWidget);
+      expect(find.text('A pinch of magic in every dish!'), findsOneWidget);
       expect(find.text('SOLO CAMPAIGN'), findsOneWidget);
       expect(find.text('START SHIFT'), findsOneWidget);
       expect(find.text('MULTIPLAYER'), findsOneWidget);
-      expect(find.text('WORLD 1  |  KITCHEN DISTRICT'), findsOneWidget);
+      expect(find.text('WORLD 1  |  GOLDEN BRICK ROAD'), findsOneWidget);
 
       // In mobile view (default in test environment), laptop keyboard controls are removed
       expect(find.text('W A S D'), findsNothing);
@@ -271,7 +271,7 @@ void main() {
       expect(find.text('How it works'), findsOneWidget);
       expect(find.text('COOK  •  SERVE  •  HAVE FUN  •  TOGETHER'),
           findsOneWidget);
-      expect(find.text('Good food\nis better\ntogether!'), findsOneWidget);
+      expect(find.text('Cook up\nmagic\ntogether!'), findsOneWidget);
       expect(find.byType(PixelCharacterSprite), findsOneWidget);
 
       // Confirm raccoon sticker is completely removed
@@ -334,10 +334,10 @@ void main() {
 
       // District Banner & Parchment
       // The active district appears in both the banner and world selector.
-      expect(find.text('Kitchen district'), findsNWidgets(2));
+      expect(find.text('Golden Brick Road'), findsNWidgets(2));
       expect(
           find.text(
-              'The neighborhood is hungry.\nBuild your streak one order at a time.'),
+              'Follow the road to Emerald City.\nFeed the travellers along the way.'),
           findsOneWidget);
       expect(find.text('COOK'), findsOneWidget);
       expect(find.text('SERVE'), findsOneWidget);
@@ -348,15 +348,15 @@ void main() {
       expect(find.text('SHIFTS'), findsOneWidget);
       expect(find.text('DRAG TO EXPLORE >'), findsOneWidget);
 
-      // Unlocked First Shift Card (1-1) with Cat Chef Mascot badge
+      // Unlocked Poppy Picnic Card (1-1) with Cat Chef Mascot badge
       expect(find.text('1-1'), findsOneWidget);
-      expect(find.text('First Shift'), findsOneWidget);
+      expect(find.text('Poppy Picnic'), findsOneWidget);
       expect(
           find.byKey(const ValueKey('level-select-sticker')), findsOneWidget);
 
       // Locked Shift Cards
       expect(find.text('1-2'), findsOneWidget);
-      expect(find.text('Lunch Rush'), findsOneWidget);
+      expect(find.text('Pixie Rush'), findsOneWidget);
       expect(find.byIcon(Icons.lock_rounded), findsWidgets);
     });
   });

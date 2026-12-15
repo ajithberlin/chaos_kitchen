@@ -126,14 +126,14 @@ class _JoystickPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(radius, radius);
-    canvas.drawCircle(center, radius, Paint()..color = const Color(0x22000000));
+    canvas.drawCircle(center, radius, Paint()..color = const Color(0x77122637));
     canvas.drawCircle(
       center,
       radius,
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2
-        ..color = active ? const Color(0x66FFFFFF) : const Color(0x33FFFFFF),
+        ..color = active ? const Color(0xeeffcf58) : const Color(0x99ffcf58),
     );
 
     final knobCenter = center + knob;
@@ -141,7 +141,7 @@ class _JoystickPainter extends CustomPainter {
       knobCenter,
       knobRadius,
       Paint()
-        ..color = active ? const Color(0x99FFFFFF) : const Color(0x55FFFFFF),
+        ..color = active ? const Color(0xdd39ebbd) : const Color(0xaa18856a),
     );
     canvas.drawCircle(
       knobCenter,
@@ -149,7 +149,7 @@ class _JoystickPainter extends CustomPainter {
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2
-        ..color = const Color(0x88FFFFFF),
+        ..color = const Color(0xbbfff8bd),
     );
   }
 

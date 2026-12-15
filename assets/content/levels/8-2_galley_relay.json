@@ -1,7 +1,7 @@
 {
   "id": "8-2",
-  "name": "Galley Relay",
-  "worldName": "Night Ferry",
+  "name": "Mermaid Relay",
+  "worldName": "Moonlit Ferry",
   "tileset": "ferry",
   "legend": {
     "#": "wall",

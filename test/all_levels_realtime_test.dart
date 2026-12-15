@@ -25,7 +25,7 @@ void main() {
   }
 
   testWidgets(
-    '1-Boss "Dinner Inferno" plays start-to-finish in realtime (2P)',
+    '1-Boss "Emerald Inferno" plays start-to-finish in realtime (2P)',
     (tester) async {
       await _runShift(
           tester, ContentDatabase.instance!.levels.byId('1-Boss'), 2);

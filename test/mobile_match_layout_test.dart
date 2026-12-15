@@ -48,7 +48,7 @@ void main() {
             fraction: .7),
       ],
       message: '',
-      levelName: 'First Shift',
+      levelName: 'Poppy Picnic',
     );
     game.hud.value = sampleHud;
     await tester.pump();

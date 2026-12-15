@@ -27,12 +27,12 @@ class MultiplayerShell extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           Image.asset(
-            GameBrand.hero,
+            GameBrand.forest,
             fit: BoxFit.cover,
             alignment: Alignment.center,
             filterQuality: FilterQuality.none,
             errorBuilder: (_, __, ___) => Image.asset(
-              'assets/images/hero/multiplayer_bg.png',
+              GameBrand.hero,
               fit: BoxFit.cover,
               alignment: Alignment.center,
               filterQuality: FilterQuality.none,

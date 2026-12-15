@@ -23,10 +23,10 @@ class HowItWorksDialog extends StatelessWidget {
         width: 540,
         constraints: const BoxConstraints(maxHeight: 520),
         decoration: BoxDecoration(
-          color: const Color(0xFF171527),
+          color: const Color(0xFF100f24),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: const Color(0xFFF9C74F),
+            color: const Color(0xFFffce57),
             width: 2.5,
           ),
           boxShadow: const [
@@ -54,10 +54,10 @@ class HowItWorksDialog extends StatelessWidget {
                           'All chefs must be on the same local Wi-Fi or connected to the host\'s personal hotspot.',
                       icon: Icon(
                         Icons.wifi_rounded,
-                        color: Color(0xFF52B788),
+                        color: Color(0xFF41d6a3),
                         size: 22,
                       ),
-                      accentColor: Color(0xFF52B788),
+                      accentColor: Color(0xFF41d6a3),
                     ),
                     SizedBox(height: 12),
                     _StepRow(
@@ -70,7 +70,7 @@ class HowItWorksDialog extends StatelessWidget {
                         color: Color(0xFFD8F3DC),
                         outlineColor: Color(0xFF143825),
                       ),
-                      accentColor: Color(0xFF52B788),
+                      accentColor: Color(0xFF41d6a3),
                     ),
                     SizedBox(height: 12),
                     _StepRow(
@@ -96,7 +96,7 @@ class HowItWorksDialog extends StatelessWidget {
                         color: Colors.white,
                         outlineColor: Color(0xFF1E1B2E),
                       ),
-                      accentColor: Color(0xFFF9C74F),
+                      accentColor: Color(0xFFffce57),
                     ),
                   ],
                 ),
@@ -113,10 +113,10 @@ class HowItWorksDialog extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
       decoration: const BoxDecoration(
-        color: Color(0xFF22263C),
+        color: Color(0xFF17373e),
         borderRadius: BorderRadius.vertical(top: Radius.circular(13)),
         border: Border(
-          bottom: BorderSide(color: Color(0xFF38405F), width: 1.5),
+          bottom: BorderSide(color: Color(0xFF29605e), width: 1.5),
         ),
       ),
       child: Row(
@@ -136,7 +136,7 @@ class HowItWorksDialog extends StatelessWidget {
           const Spacer(),
           IconButton(
             onPressed: () => Navigator.of(context).pop(),
-            icon: const Icon(Icons.close_rounded, color: Color(0xFF9C9AB4), size: 22),
+            icon: const Icon(Icons.close_rounded, color: Color(0xFFb2cfcf), size: 22),
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(),
             tooltip: 'Close',
@@ -150,10 +150,10 @@ class HowItWorksDialog extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
       decoration: const BoxDecoration(
-        color: Color(0xFF1E2235),
+        color: Color(0xFF102e36),
         borderRadius: BorderRadius.vertical(bottom: Radius.circular(13)),
         border: Border(
-          top: BorderSide(color: Color(0xFF38405F), width: 1.5),
+          top: BorderSide(color: Color(0xFF29605e), width: 1.5),
         ),
       ),
       child: Row(
@@ -170,8 +170,8 @@ class HowItWorksDialog extends StatelessWidget {
           ElevatedButton(
             onPressed: () => Navigator.of(context).pop(),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFF9C74F),
-              foregroundColor: const Color(0xFF171527),
+              backgroundColor: const Color(0xFFffce57),
+              foregroundColor: const Color(0xFF100f24),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
             ),
@@ -210,7 +210,7 @@ class _StepRow extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E2235),
+        color: const Color(0xFF102e36),
         borderRadius: BorderRadius.circular(10),
         border: Border.all(
           color: accentColor.withValues(alpha: 0.45),
@@ -273,7 +273,7 @@ class _StepRow extends StatelessWidget {
                 Text(
                   description,
                   style: const TextStyle(
-                    color: Color(0xFF9C9AB4),
+                    color: Color(0xFFb2cfcf),
                     fontFamily: 'monospace',
                     fontSize: 10.5,
                     height: 1.35,

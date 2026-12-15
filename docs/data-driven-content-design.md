@@ -1,6 +1,6 @@
 # Data-Driven Content Framework — Design Document
 
-How to modify Kaos Kitchen so that **maps (with movable collision + animations), recipes, and items are pure data (JSON + sprites)**, and the game adapts automatically — no Dart changes needed to add content.
+How to modify kOZ Kitchen so that **maps (with movable collision + animations), recipes, and items are pure data (JSON + sprites)**, and the game adapts automatically — no Dart changes needed to add content.
 
 ---
 
@@ -89,7 +89,7 @@ Keep the ASCII-rows idea (compact, diff-friendly, matches existing `_spec.json`)
 ```json
 {
   "id": "2-1",
-  "name": "Café Service",
+  "name": "Moonbeam Café",
   "tileset": "cafe",
   "legend": { "#": "wall", ".": "floor_a", "C": "coffee_machine", "1": "spawn", "2": "spawn" },
   "layers": {

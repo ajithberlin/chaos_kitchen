@@ -136,7 +136,9 @@ class _TouchControlsState extends State<TouchControls> {
               fit: StackFit.expand,
               children: [
                 PixelSticker(
-                    source: PixelStickers.action, size: Size.square(size)),
+                    source: PixelStickers.action,
+                    size: Size.square(size),
+                    active: active),
                 Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [

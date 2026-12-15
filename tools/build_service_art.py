@@ -5,7 +5,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[1] / "assets/images"
-INK = "#322d3a"
+INK = "#281a3c"
 CREAM = "#fff0ce"
 
 
@@ -59,6 +59,17 @@ def customer(style, frame):
     else:
         d.rectangle((10, 3 + bob, 20, 7 + bob), fill="#6e909a")
         d.rectangle((8, 6 + bob, 20, 8 + bob), fill="#b6d4d1")
+    # Travellers wear a feather, crown, wizard hat or crystal helm.
+    if style == 0:
+        d.polygon([(16,6+bob),(20,bob),(25,bob),(20,5+bob)],fill="#82ffc3")
+    elif style == 1:
+        d.polygon([(10,6+bob),(9,1+bob),(13,4+bob),(15,bob),(17,4+bob),(21,1+bob),(20,6+bob)],fill="#ffc040")
+    elif style == 2:
+        d.polygon([(6,7+bob),(16,bob),(23,7+bob)],fill="#9961d2")
+        d.line((7,7+bob,22,7+bob),fill="#ffcb47")
+    else:
+        d.polygon([(11,5+bob),(15,bob),(19,5+bob),(15,8+bob)],fill="#26ddab")
+    d.rectangle((13,16+bob,15,18+bob),fill="#ffcf58")
     return image
 
 
@@ -91,10 +102,10 @@ def action_strip(name):
                     (x + 1, y + 5),
                     (x - 3, y + 5),
                 ],
-                fill="#a9c4c6",
+                fill="#84eeca",
             )
             d.line([(x - 3, y + 5), (x + 1, y + 5), (hx - 3, hy + 3)], fill=CREAM)
-            d.line([(hx - 4, hy + 1), (hx + 3, hy - 3)], fill="#754d40", width=4)
+            d.line([(hx - 4, hy + 1), (hx + 3, hy - 3)], fill="#246459", width=4)
             if i == 2:
                 for a, b in [(15, 30), (19, 26), (33, 32)]:
                     d.rectangle((a, b, a + 2, b + 1), fill="#ed6745")
@@ -105,9 +116,13 @@ def action_strip(name):
                 y = 32 - phase * 5 - j % 2 * 4
                 r = 1 + (j + phase) % 3
                 d.ellipse(
-                    (x - r, y - r, x + r, y + r), fill="#75bed0", outline="#ceeae0"
+                    (x - r, y - r, x + r, y + r), fill="#9462e9", outline="#ceeae0"
                 )
                 d.point((x - 1, y - 1), fill="white")
+        for j in range(3):
+            x, y = 9 + j*14, 26 - (i+j)%4*6
+            d.line((x-2,y,x+2,y), fill="#ffdb58")
+            d.line((x,y-3,x,y+3), fill=CREAM)
         strip.paste(frame, (48 * i, 0))
     strip.save(ROOT / f"effects/{name}.png", optimize=True)
 
@@ -124,7 +139,7 @@ def build():
             y = 18 - ((i + j) % 4) * 3
             d.line(
                 [(x, y + 5), (x - 2, y + 2), (x + 1, y - 1), (x, y - 4)],
-                fill="#e9dec1",
+                fill="#bcfff3",
                 width=2,
             )
         frames[f"sizzle_{i}"] = image
@@ -176,13 +191,19 @@ def scenery():
         f = ImageDraw.Draw(near)
         alpine = theme == "tram"
         colors = (
-            ["#7198a5", "#91b0b4", "#c7cbb2", "#e4d0a3"]
+            ["#554787", "#c07899", "#fcc992", "#e4d0a3"]
             if alpine
             else ["#303650", "#44435b", "#705970", "#ba8077"]
         )
         for i, color in enumerate(colors):
             d.rectangle((0, 64 * i, 255, 64 * i + 63), fill=color)
+        for x in range(3, 255, 11):
+            y = 7 + (x*37)%53
+            d.line((x-1,y,x+1,y), fill=CREAM)
+            d.line((x,y-2,x,y+2), fill=CREAM)
         if alpine:
+            for i, color in enumerate(["#fe8391","#fec468","#ffe790","#57dbaa","#75bcec","#ab79db"]):
+                d.arc((24,28+3*i,232,215-3*i),180,360,fill=color,width=3)
             for y, amp, color in [
                 (119, 28, "#99b0ae"),
                 (153, 33, "#718e91"),
@@ -218,8 +239,11 @@ def scenery():
         else:
             rng = random.Random(52)
             for x in range(0, 256, 12):
-                y = rng.randrange(110, 160)
-                d.rectangle((x, y, x + 11, 255), fill="#50546a")
+                y = rng.randrange(64, 148)
+                d.rectangle((x, y, x + 11, 255), fill="#12665d")
+                d.rectangle((x, y, x + 4, 190), fill="#24bd8f")
+                d.polygon([(x,y),(x+5,y-16),(x+11,y)],fill="#1ee3a4")
+                d.line((x+5,y-19,x+5,y-15),fill="#ffda76")
                 for by in range(y + 5, 180, 8):
                     if rng.randrange(3):
                         d.rectangle((x + 3, by, x + 5, by + 1), fill="#deb67f")
@@ -254,14 +278,17 @@ def order_ticket():
     d = ImageDraw.Draw(img)
     d.polygon([(0, 7), (12, 1), (157, 1), (157, 61), (145, 69), (0, 69)], fill=INK)
     d.polygon([(2, 8), (13, 3), (154, 3), (144, 8)], fill="#fff0ca")
-    d.polygon([(146, 9), (155, 4), (155, 60), (146, 65)], fill="#9a7356")
-    d.rectangle((2, 9, 144, 66), fill="#eedbb8")
+    d.polygon([(146, 9), (155, 4), (155, 60), (146, 65)], fill="#ae752e")
+    d.rectangle((2, 9, 144, 66), fill="#ffcb59")
     d.rectangle((4, 11, 142, 64), fill="#fff0d1")
-    d.rectangle((4, 11, 31, 64), fill="#397977")
+    d.rectangle((4, 11, 31, 64), fill="#08715f")
     for y in range(14, 63, 6):
         d.rectangle((33, y, 34, y + 2), fill="#bf9974")
     d.ellipse((7, 37, 28, 43), fill="#254b52")
     d.pieslice((8, 27, 27, 45), 180, 360, fill="#f3c567")
     d.rectangle((16, 25, 19, 27), fill="#fff2c9")
     d.line((7, 38, 28, 38), fill=CREAM, width=2)
+    for y in (18,55):
+        d.polygon([(12,y),(17,y-5),(22,y),(17,y+5)], fill="#ffcf58")
+        d.polygon([(14,y),(17,y-3),(20,y),(17,y+3)], fill="#5cf3bd")
     img.save(ROOT / "ui/iso_ticket.png", optimize=True)

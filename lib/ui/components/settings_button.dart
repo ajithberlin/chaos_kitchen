@@ -41,12 +41,12 @@ class _SettingsButtonState extends State<SettingsButton> {
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: const Color(0xFF1B1E30).withValues(alpha: 0.92),
+              color: const Color(0xFF162536).withValues(alpha: 0.92),
               borderRadius: BorderRadius.circular(8),
               border: Border.all(
                 color: _hovered
-                    ? const Color(0xFF6374A6)
-                    : const Color(0xFF38415F),
+                    ? const Color(0xFF519f8e)
+                    : const Color(0xFF22625b),
                 width: 1.5,
               ),
               boxShadow: [
@@ -57,7 +57,7 @@ class _SettingsButtonState extends State<SettingsButton> {
                 ),
                 if (_hovered)
                   BoxShadow(
-                    color: const Color(0xFF4C5D8C).withValues(alpha: 0.35),
+                    color: const Color(0xFF41847a).withValues(alpha: 0.35),
                     blurRadius: 8,
                     spreadRadius: 1,
                   ),

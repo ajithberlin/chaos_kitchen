@@ -2,7 +2,7 @@
   "recipes": [
     {
       "id": "deck_breakfast",
-      "label": "Deck Breakfast",
+      "label": "Dawn Tray",
       "requires": [
         "coffee",
         "bun"
@@ -14,7 +14,7 @@
     },
     {
       "id": "galley_bento",
-      "label": "Galley Bento",
+      "label": "Tide Bento",
       "requires": [
         "sushi",
         "tomato_chopped",

@@ -31,6 +31,7 @@ class KitchenRenderer extends PositionComponent
   final _labels = <String, Paragraph>{};
   final _sprites = <String, Sprite>{};
   final _itemSprites = <String, Sprite>{};
+  Image? _forest;
   final _queue = _ServiceQueue();
   @visibleForTesting
   int get visibleCustomers => _queue.people.length + _queue.handoffs.length;
@@ -38,6 +39,10 @@ class KitchenRenderer extends PositionComponent
   Future<void> onLoad() async {
     await super.onLoad();
     _queue.place(game);
+    if (!const {'tram', 'terminal'}.contains(game.level.tileset)) {
+      _forest = await Flame.images
+          .load(GameBrand.forest.substring('assets/images/'.length));
+    }
   }
 
   @override
@@ -57,13 +62,8 @@ class KitchenRenderer extends PositionComponent
   }
 
   Picture? _ground;
-  Picture? _room;
-  int _revision = -1;
-  bool _groundInsideRoom = false;
 
-  bool get _insideRoom =>
-      game._followChef &&
-      !const {'ferry', 'tram', 'terminal'}.contains(game.level.tileset);
+  int _revision = -1;
 
   void _tile(Canvas canvas, String name, Offset center, {Paint? paint}) {
     final sheet = game.manifest.sheets['iso_${game.level.tileset}'];
@@ -83,79 +83,6 @@ class KitchenRenderer extends PositionComponent
     sprite.renderRect(
         canvas, Rect.fromLTWH(center.dx - 32, center.dy - 48, 64, 64),
         overridePaint: paint ?? _pixels);
-  }
-
-  // Continue the tiled floor past the cutaway rails and give the rear of the
-  // kitchen full-height walls. This dressing stays outside the collision grid.
-  Picture _buildRoom() {
-    final iso = game.projection;
-    final recorder = PictureRecorder();
-    final canvas = Canvas(recorder);
-    final floorPaint = Paint()
-      ..isAntiAlias = false
-      ..filterQuality = FilterQuality.none
-      ..colorFilter =
-          const ColorFilter.mode(Color(0x80603d32), BlendMode.srcATop);
-    // At close-camera zoom the visible floor extends at most ten tiles beyond
-    // the chef after accounting for the HUD offset and the isometric angle.
-    const margin = 12;
-    for (var y = -margin; y < iso.rows + margin; y++) {
-      for (var x = -margin; x < iso.cols + margin; x++) {
-        if (game.grid.inside(x, y)) continue;
-        _tile(canvas, (x + y).isEven ? 'floor_a' : 'floor_b', iso.center(x, y),
-            paint: floorPaint);
-      }
-    }
-
-    const tile = Grid.tileSize;
-    final corner = iso.project(0, 0);
-    final wallRows = iso.rows + margin;
-    final wallCols = iso.cols + margin;
-    _roomWall(
-        canvas, corner, iso.project(0, wallRows * tile.toDouble()), wallRows,
-        lit: false);
-    _roomWall(
-        canvas, corner, iso.project(wallCols * tile.toDouble(), 0), wallCols,
-        lit: true);
-    return recorder.endRecording();
-  }
-
-  void _roomWall(Canvas canvas, Offset start, Offset end, int length,
-      {required bool lit}) {
-    final step = (end - start) / length.toDouble();
-    final paint = Paint()..isAntiAlias = false;
-
-    void panel(Offset a, Offset b, double bottom, double top, Color color) {
-      canvas.drawPath(
-        Path()
-          ..addPolygon([
-            a.translate(0, -bottom),
-            b.translate(0, -bottom),
-            b.translate(0, -top),
-            a.translate(0, -top),
-          ], true),
-        paint..color = color,
-      );
-    }
-
-    panel(start, end, 0, 288,
-        lit ? const Color(0xffa37e67) : const Color(0xff866652));
-    panel(start, end, 0, 58,
-        lit ? const Color(0xff4b6961) : const Color(0xff37534e));
-    panel(start, end, 55, 63, const Color(0xff583b34));
-    panel(start, end, 61, 64, const Color(0xffce9b6f));
-    for (var i = 0; i < length; i++) {
-      final a = start + step * i.toDouble();
-      final b = a + step;
-      panel(a, a + step * .06, 0, 55, const Color(0xff314741));
-      for (var height = 66.0; height < 288; height += 18) {
-        panel(a, b, height, height + 1,
-            lit ? const Color(0xff8e6c57) : const Color(0xff755646));
-        final seam = a + step * (height.toInt() % 4 == 0 ? .5 : .04);
-        panel(seam, seam + step * .035, height + 1, height + 18,
-            lit ? const Color(0xff8e6c57) : const Color(0xff755646));
-      }
-    }
   }
 
   late final Path _platform = Path()
@@ -189,9 +116,9 @@ class KitchenRenderer extends PositionComponent
         c.drawRect(Rect.fromLTWH(x + width, y - 2, 4, 2), paint);
       }
     }
-    if (!_insideRoom) {
-      c.drawPath(_platform, Paint()..color = const Color(0xff494453));
-    }
+    c.drawPath(_platform.shift(const Offset(0, 7)),
+        Paint()..color = const Color(0x88331945));
+    c.drawPath(_platform, Paint()..color = const Color(0xff442958));
     for (final cell in _queue.deck) {
       _tile(c, "queue_deck", cell);
     }
@@ -228,13 +155,12 @@ class KitchenRenderer extends PositionComponent
     _ground?.dispose();
     _ground = recorder.endRecording();
     _revision = grid.revision;
-    _groundInsideRoom = _insideRoom;
   }
 
   @override
   void onRemove() {
     _ground?.dispose();
-    _room?.dispose();
+
     for (final label in _labels.values) {
       label.dispose();
     }
@@ -243,13 +169,11 @@ class KitchenRenderer extends PositionComponent
 
   @override
   void render(Canvas canvas) {
-    if (_revision != game.grid.revision || _groundInsideRoom != _insideRoom) {
+    if (_revision != game.grid.revision) {
       _prepare();
     }
     _scenery(canvas);
-    if (_insideRoom) {
-      canvas.drawPicture(_room ??= _buildRoom());
-    }
+
     canvas.drawPicture(_ground!);
     final actors =
         <({double depth, int layer, int serial, void Function() draw})>[];
@@ -375,6 +299,15 @@ class KitchenRenderer extends PositionComponent
                   game.grid.index(station.gx, station.gy)] ==
               'knife_cutting';
       _tile(canvas, cutting ? 'board_busy' : sprite, fixture.center);
+      if (sprite == 'wall_light') {
+        _spark(canvas, fixture.center.translate(0, -47),
+            (game.elapsed % 1) * 2 * pi + fixture.center.dx);
+      }
+      if (station?.behavior case DispenserBehavior(:final item)
+          when item != 'plate') {
+        final phase = (game.elapsed % 1) * 2 * pi + fixture.center.dy;
+        _spark(canvas, fixture.center.translate(11, -42), phase);
+      }
       if (station != null) {
         _station(canvas, station, fixture.center);
         _stockLabel(canvas, station, fixture.center);
@@ -392,9 +325,47 @@ class KitchenRenderer extends PositionComponent
     }
   }
 
+  final _glint = Paint()..isAntiAlias = false;
+  void _spark(Canvas canvas, Offset at, double phase) {
+    final pulse = (1 + sin(phase)) * .5;
+    final r = (3 * pulse).roundToDouble();
+    if (r == 0) return;
+    _glint.color = const Color(0xffffdc63).withValues(alpha: pulse);
+    final x = at.dx.roundToDouble(), y = at.dy.roundToDouble();
+    canvas.drawRect(Rect.fromLTWH(x - r, y, 2 * r + 1, 1), _glint);
+    canvas.drawRect(Rect.fromLTWH(x, y - r - 1, 1, 2 * r + 3), _glint);
+    canvas.drawRect(
+        Rect.fromLTWH(x, y, 1, 1), _glint..color = const Color(0xfffff9dc));
+  }
+
   void _scenery(Canvas canvas) {
     final theme = game.level.tileset;
-    if (theme != 'tram' && theme != 'terminal') return;
+    final forest = _forest;
+    if (forest != null) {
+      final screen = game.camera.visibleWorldRect;
+      if (screen.isEmpty) return;
+      final scale =
+          max(screen.width / forest.width, screen.height / forest.height);
+      canvas.drawImageRect(
+          forest,
+          Rect.fromLTWH(
+              0, 0, forest.width.toDouble(), forest.height.toDouble()),
+          Rect.fromCenter(
+              center: screen.center,
+              width: forest.width * scale,
+              height: forest.height * scale),
+          _pixels);
+      canvas.drawRect(screen,
+          Paint()..color = Color(theme == 'ferry' ? 0xbc10254e : 0x8c160e32));
+      for (int i = 0; i < 36; i++) {
+        final phase = (game.elapsed % 1) * 2 * pi + i * 2.39;
+        final pos = Offset(
+            screen.left + screen.width * ((i * .618 + sin(phase) * .003) % 1),
+            screen.top + screen.height * ((i * .377 + cos(phase) * .007) % 1));
+        _spark(canvas, pos, phase);
+      }
+      return;
+    }
     final sheet = game.manifest.sheets['transit_scenery'];
     if (sheet?.image == null) return;
     final view = game.camera.visibleWorldRect;
@@ -573,6 +544,10 @@ class KitchenRenderer extends PositionComponent
       final spot = at.translate(0, -30.0 - bob);
       _item(canvas, item.spriteName, spot, 25);
       if (station.cooking) {
+        for (int i = 0; i < 3; i++) {
+          final t = (game.elapsed * 1.25 + i / 3) % 1;
+          _spark(canvas, spot.translate(14 * cos(t * pi * 2), -19 * t), t * pi);
+        }
         _item(canvas, 'sizzle_${(game.elapsed * 6).floor() % 4}',
             spot.translate(0, -9), 24);
       }

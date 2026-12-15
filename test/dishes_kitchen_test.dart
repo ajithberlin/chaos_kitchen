@@ -23,12 +23,12 @@ void main() {
     expect(platedRamen.spriteName, 'dish_ramen');
   });
 
-  test('Dishes Kitchen includes one source station for every new dish', () {
+  test('Crystal Feast includes one source station for every new dish', () {
     final db = ContentDatabase.instance!;
     final level = db.levels.byId('1-5');
     final loaded = LevelLoader.load(level);
 
-    expect(level.name, 'Dishes Kitchen');
+    expect(level.name, 'Crystal Feast');
     expect(loaded.grid.cols, 16);
     expect(loaded.grid.rows, 10);
     expect(

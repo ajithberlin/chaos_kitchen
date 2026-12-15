@@ -1,10 +1,14 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
+import '../game_brand.dart';
 import '../game/chaos_kitchen_game.dart';
 import '../game/registry/content_database.dart';
 import 'components/pixel_nine_slice_button.dart';
 import 'game_screen.dart';
+import 'components/pixel_icons.dart';
+import 'pixel_ui.dart';
+import '../game/systems/profile_settings_service.dart';
 import '../game/systems/match_balance.dart';
 import 'generated/shift_buttons.g.dart';
 
@@ -35,7 +39,7 @@ class ResultsScreen extends StatelessWidget {
         children: [
           // 1. Ambient Cozy Kitchen Background
           Image.asset(
-            'assets/images/hero/shift_complete_bg.png',
+            GameBrand.forest,
             fit: BoxFit.cover,
             filterQuality: FilterQuality.none,
             errorBuilder: (_, __, ___) => const ColoredBox(
@@ -45,7 +49,7 @@ class ResultsScreen extends StatelessWidget {
 
           // 2. Dark Atmospheric Scrim for foreground contrast
           Container(
-            color: const Color(0x9E0E0C1A),
+            color: const Color(0x82140422),
           ),
 
           // 3. Non-scrollable Screen Content (Fitted to screen)
@@ -87,7 +91,7 @@ class ResultsScreen extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        // 1. Hero Wooden Banner with Cat Chef Mascot placed high at the top
+        // 1. Shift outcome with the selected chef
         _buildHeroBanner(isSuccess),
 
         const SizedBox(height: 4),
@@ -159,7 +163,7 @@ class ResultsScreen extends StatelessWidget {
               Text(
                 '${result.score}',
                 style: const TextStyle(
-                  color: Color(0xFFF9C74F),
+                  color: Color(0xFFffce57),
                   fontFamily: 'monospace',
                   fontSize: 20,
                   fontWeight: FontWeight.w900,
@@ -200,44 +204,26 @@ class ResultsScreen extends StatelessWidget {
   }
 
   Widget _buildHeroBanner(bool isSuccess) {
-    if (isSuccess) {
-      return Image.asset(
-        'assets/images/ui/generated/shift_complete_banner.png',
-        width: 320,
-        fit: BoxFit.contain,
-        filterQuality: FilterQuality.none,
-      );
-    }
-
-    // Failed shift fallback: Wooden banner with SHIFT OVER
-    return Container(
-      width: 290,
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-      decoration: BoxDecoration(
-        color: const Color(0xFF4A3428),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFF281C15), width: 3),
-        boxShadow: const [
-          BoxShadow(
-            color: Colors.black54,
-            blurRadius: 8,
-            offset: Offset(0, 4),
-          ),
-        ],
-      ),
-      child: const Center(
-        child: Text(
-          'SHIFT OVER',
-          style: TextStyle(
-            color: Color(0xFFF9C74F),
-            fontFamily: 'monospace',
-            fontSize: 24,
-            fontWeight: FontWeight.w900,
-            letterSpacing: 1.5,
-          ),
+    return Column(mainAxisSize: MainAxisSize.min, children: [
+      PixelCharacterSprite(
+          avatarId: ProfileSettingsService.instance.avatar.id, height: 74),
+      Container(
+        width: 308,
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        decoration: IsoPanelDecoration(
+          face: isSuccess ? const Color(0xff0c6558) : const Color(0xff492955),
+          trim: KitchenPalette.butter,
         ),
+        child: Text(isSuccess ? 'SHIFT COMPLETE' : 'SHIFT OVER',
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+                color: KitchenPalette.cream,
+                fontFamily: 'monospace',
+                fontSize: 22,
+                fontWeight: FontWeight.w900,
+                letterSpacing: 1.5)),
       ),
-    );
+    ]);
   }
 
   Widget _buildButtonsRow(
@@ -382,7 +368,7 @@ class _ResultsStarRow extends StatelessWidget {
         child: CustomPaint(
           size: Size(size, size),
           painter: const _PixelStarPainter(
-            fillColor: Color(0xFFF9C74F),
+            fillColor: Color(0xFFffce57),
             coreColor: Color(0xFFFFF0A6),
             borderColor: Color(0xFF1E1428),
           ),
@@ -487,7 +473,7 @@ class _SparklesPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = const Color(0xFFF9C74F)
+      ..color = const Color(0xFFffce57)
       ..strokeWidth = 1.6
       ..strokeCap = StrokeCap.square;
 

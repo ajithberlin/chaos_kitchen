@@ -16,7 +16,7 @@ class PixelNineSliceButton extends StatefulWidget {
     this.textColor,
     this.fontSize = 13.5,
     this.showFocusCorners = false,
-    this.focusCornerColor = const Color(0xFFF9C74F),
+    this.focusCornerColor = const Color(0xFFffce57),
   });
 
   final String label;

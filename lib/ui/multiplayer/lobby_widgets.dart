@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../net/net_config.dart';
 import '../../net/protocol.dart';
 import '../pixel_ui.dart';
+import '../components/pixel_icons.dart';
 
 /// Per-slot accent colours, matching the six seats of a room.
 const List<Color> kSlotColors = <Color>[
@@ -39,8 +40,7 @@ class PlayerSlotGrid extends StatelessWidget {
       runSpacing: 12,
       alignment: WrapAlignment.center,
       children: [
-        for (var slot = 0; slot < kMaxPlayers; slot++)
-          _slot(context, slot),
+        for (var slot = 0; slot < kMaxPlayers; slot++) _slot(context, slot),
       ],
     );
   }
@@ -57,13 +57,13 @@ class PlayerSlotGrid extends StatelessWidget {
         decoration: BoxDecoration(
           color: KitchenPalette.inkSoft.withValues(alpha: 0.9),
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: KitchenPalette.smoke.withValues(alpha: 0.3)),
+          border:
+              Border.all(color: KitchenPalette.smoke.withValues(alpha: 0.3)),
         ),
         child: const Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.add_circle_outline,
-                color: Color(0x66FFFFFF), size: 30),
+            Icon(Icons.add_circle_outline, color: Color(0x66FFFFFF), size: 30),
             SizedBox(height: 6),
             Text('OPEN',
                 style: TextStyle(
@@ -91,7 +91,8 @@ class PlayerSlotGrid extends StatelessWidget {
           color: KitchenPalette.inkRaised.withValues(alpha: 0.95),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isLocal ? KitchenPalette.cream : accent.withValues(alpha: 0.6),
+            color:
+                isLocal ? KitchenPalette.cream : accent.withValues(alpha: 0.6),
             width: isLocal ? 2.5 : 2,
           ),
           boxShadow: [
@@ -108,7 +109,8 @@ class PlayerSlotGrid extends StatelessWidget {
             CircleAvatar(
               radius: compact ? 20 : 24,
               backgroundColor: accent.withValues(alpha: 0.22),
-              child: Icon(Icons.pets, color: accent, size: compact ? 22 : 26),
+              child: PixelAvatarWidget(
+                  avatarId: player.character, size: compact ? 40 : 48),
             ),
             const SizedBox(height: 8),
             Text(
@@ -229,8 +231,7 @@ class HotspotHintCard extends StatelessWidget {
                   letterSpacing: 2)),
           const SizedBox(height: 4),
           if (addresses.isEmpty)
-            const Text(
-                'No WiFi address detected — connect to a network first.',
+            const Text('No WiFi address detected — connect to a network first.',
                 style: TextStyle(
                     color: KitchenPalette.smoke,
                     fontFamily: 'monospace',

@@ -2,6 +2,12 @@
   "version": 1,
   "sheets": [
     {
+      "name": "oz_pantry",
+      "role": "items",
+      "image": "assets/images/items/oz_pantry.png",
+      "index": "assets/images/items/oz_pantry.json"
+    },
+    {
       "name": "kitchen_tiles",
       "role": "tiles",
       "theme": "kitchen",
@@ -168,27 +174,27 @@
   "characters": [
     {
       "id": "cat",
-      "image": "assets/images/characters/cat.png",
+      "image": "assets/images/characters/oz_cat.png",
       "index": "assets/images/characters/cat.json"
     },
     {
       "id": "dog",
-      "image": "assets/images/characters/dog.png",
+      "image": "assets/images/characters/oz_dog.png",
       "index": "assets/images/characters/dog.json"
     },
     {
       "id": "raccoon",
-      "image": "assets/images/characters/raccoon.png",
+      "image": "assets/images/characters/oz_raccoon.png",
       "index": "assets/images/characters/raccoon.json"
     },
     {
       "id": "chicken",
-      "image": "assets/images/characters/chicken.png",
+      "image": "assets/images/characters/oz_chicken.png",
       "index": "assets/images/characters/chicken.json"
     },
     {
       "id": "human",
-      "image": "assets/images/characters/human.png",
+      "image": "assets/images/characters/oz_human.png",
       "index": "assets/images/characters/human.json"
     }
   ],

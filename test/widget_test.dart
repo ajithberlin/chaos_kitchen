@@ -43,7 +43,7 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: TitleScreen()));
     final semantics = tester.ensureSemantics();
 
-    expect(find.text('KAOS KITCHEN'), findsOneWidget);
+    expect(find.text('kOZ Kitchen'), findsOneWidget);
     expect(find.text('SOLO CAMPAIGN'), findsOneWidget);
     expect(find.text('START SHIFT'), findsOneWidget);
     expect(find.text('2 PLAYERS'), findsNothing);
@@ -66,7 +66,7 @@ void main() {
 
     expect(find.text('WORLD 1'), findsOneWidget);
     expect(find.text('SERVICE BOARD'), findsOneWidget);
-    expect(find.text('First Shift'), findsOneWidget);
+    expect(find.text('Poppy Picnic'), findsOneWidget);
     expect(find.text('BEST RUN'), findsOneWidget);
   });
 
@@ -126,7 +126,7 @@ void main() {
         duration: 150,
         orders: [],
         message: '',
-        levelName: 'First Shift',
+        levelName: 'Poppy Picnic',
       ),
     );
 
@@ -157,7 +157,7 @@ void main() {
           ),
         ],
         message: '',
-        levelName: 'First Shift',
+        levelName: 'Poppy Picnic',
       ),
     );
 
@@ -182,7 +182,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('SERVICE BOARD'), findsOneWidget);
-    expect(find.text('First Shift'), findsOneWidget);
+    expect(find.text('Poppy Picnic'), findsOneWidget);
   });
 
   testWidgets('opens the multiplayer menu from the landing CTA',
@@ -222,7 +222,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('keeps the Dishes Kitchen card reachable on a short board',
+  testWidgets('keeps the Crystal Feast card reachable on a short board',
       (WidgetTester tester) async {
     await tester.binding.setSurfaceSize(const Size(956, 440));
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -235,10 +235,10 @@ void main() {
     await tester.pump();
 
     await tester.scrollUntilVisible(
-      find.text('Dishes Kitchen'),
+      find.text('Crystal Feast'),
       240,
       scrollable: find.byType(Scrollable).first,
     );
-    expect(find.text('Dishes Kitchen'), findsOneWidget);
+    expect(find.text('Crystal Feast'), findsOneWidget);
   });
 }

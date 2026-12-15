@@ -1,7 +1,7 @@
 {
   "id": "4-1",
-  "name": "Lantern Lane",
-  "worldName": "Chinese Shops",
+  "name": "Glowcap Lane",
+  "worldName": "Lantern Glade",
   "tileset": "chinese",
   "legend": {
     "#": "wall",

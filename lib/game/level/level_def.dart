@@ -17,7 +17,7 @@ class LevelDef {
     required this.orderIntervalStart,
     required this.orderIntervalEnd,
     this.tileset = 'kitchen',
-    this.worldName = 'Kitchen district',
+    this.worldName = 'Golden Brick Road',
     this.fireEnabled = false,
     this.fireStartTime = 0,
     this.isBoss = false,
@@ -98,7 +98,7 @@ class LevelDef {
           (throw ContentParseException('level missing id')),
       name: json['name'] as String? ?? json['id'] as String? ?? '?',
       tileset: json['tileset'] as String? ?? 'kitchen',
-      worldName: json['worldName'] as String? ?? 'Kitchen district',
+      worldName: json['worldName'] as String? ?? 'Golden Brick Road',
       legend: legendRaw.map((key, value) => MapEntry(key, value.toString())),
       map: mapRaw.map((e) => e.toString()).toList(growable: false),
       orderPool: ((json['orderPool'] as List?) ?? const [])

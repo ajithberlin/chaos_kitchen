@@ -1,4 +1,4 @@
-# Kaos Kitchen — Pixel Art Assets Manifest
+# kOZ Kitchen — Pixel Art Assets Manifest
 
 All sheets are PNG RGBA (transparent background; floor tiles are opaque within their cell).
 Style: 16-bit pixel, saturated warm palette, uniform 2px dark outline `#3a2a1a`, top-down.
@@ -64,10 +64,11 @@ This preserves the original ingredient/plate cells and adds `dish_ramen`,
 JSON: `items/cafe_drinks.json`
 
 Four transparent, game-ready drink sprites: espresso coffee, heart latte,
-strawberry milkshake, and matcha latte. These are used for held items, plated
-orders, thrown items, and HUD order cards.
+strawberry milkshake, and matcha latte. The first registered item atlas, `items/oz_pantry.png`, overrides these four drinks and supplies the ruby tomato, patties, bun and finished dishes across tickets, stations and held items.
 
-## characters/cat.png, dog.png, raccoon.png, chicken.png & human.png
+## characters/oz_*.png
+
+The source sheets retain their original filenames. The costume baker reads the bright toque position per frame and draws the witch hat, scout cap, tin funnel, crown or wizard hat above a contrasting tunic. It preserves the foot pivot, row timing and collision shapes.
 
 Each 192×480 atlas uses 48×48 cells and a JSON sidecar listing ten rows.
 The six straight-facing rows use `idle_down, idle_left, idle_up, walk_down,
@@ -89,10 +90,15 @@ JSON: `ui/icons.json`
 
 `coin` [0,0], `star` [1,0], `timer` [2,0], `flame` [3,0], `heart` [4,0]
 
-## hero/kaos_kitchen_hero.png — 16:9
+## Emerald Road art direction
 
-AI-generated landing artwork with a dark left-side text-safe area and the cat
-and raccoon chefs sprinting through the dinner rush on the right.
+Use 64×32 isometric diamonds, a 48px chef cell and nearest sampling. Keep gold bricks low contrast beneath actors, with deep plum outlines, jade enamel and warm upper-left highlights. Keep the HUD inside the platform safe area. Camera effects follow the simulation clock.
+
+The following original assets were generated with OpenAI ImageGen from text prompts and stored at source resolution.
+
+- `hero/emerald_road.png` pairs an orange cat witch and a feather-capped dog with a cooking stall, yellow brick road and Emerald City at sunset. Keep the left third dark for the title.
+- `hero/forest.png` frames a twilight clearing with poppies, mushrooms and an emerald skyline. Keep the centre clear for the kitchen.
+- `../logo/koz.png` uses faceted emerald lettering, a gold outline, purple hat, ribbon and crossed kitchen utensils on transparency.
 
 ## ui/generated/chaos_kitchen_ui_stickers.png — 1254x1254 RGBA
 

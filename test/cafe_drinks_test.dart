@@ -25,7 +25,7 @@ void main() {
     }
   });
 
-  test('Café Service has a complete drink bar workflow', () {
+  test('Moonbeam Café has a complete drink bar workflow', () {
     final level = ContentDatabase.instance!.levels.byId('1-6');
     final loaded = LevelLoader.load(level);
 

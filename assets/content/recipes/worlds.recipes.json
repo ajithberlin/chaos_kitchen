@@ -2,7 +2,7 @@
   "recipes": [
     {
       "id": "pancake_recipe_1",
-      "label": "Strawberry Stack",
+      "label": "Ruby Stack",
       "requires": [
         "pancakes",
         "strawberries"
@@ -14,7 +14,7 @@
     },
     {
       "id": "pancake_recipe_2",
-      "label": "Blueberry Stack",
+      "label": "Dusk Stack",
       "requires": [
         "pancakes",
         "blueberries"
@@ -26,7 +26,7 @@
     },
     {
       "id": "pancake_recipe_3",
-      "label": "Maple Butter Stack",
+      "label": "Sun Stack",
       "requires": [
         "pancakes",
         "maple_syrup",
@@ -39,7 +39,7 @@
     },
     {
       "id": "singapore_recipe_1",
-      "label": "Hainanese Chicken Rice",
+      "label": "Cloud Rice",
       "requires": [
         "chicken_poached",
         "fragrant_rice",
@@ -52,7 +52,7 @@
     },
     {
       "id": "singapore_recipe_2",
-      "label": "Kaya Toast",
+      "label": "Fey Toast",
       "requires": [
         "kaya_toast"
       ],
@@ -63,7 +63,7 @@
     },
     {
       "id": "singapore_recipe_3",
-      "label": "Kopi Breakfast",
+      "label": "Dawn Kopi",
       "requires": [
         "kaya_toast",
         "kopi"
@@ -75,7 +75,7 @@
     },
     {
       "id": "chinese_recipe_1",
-      "label": "Garden Dumplings",
+      "label": "Bloom Bao",
       "requires": [
         "dumplings_steamed",
         "bok_choy"
@@ -87,7 +87,7 @@
     },
     {
       "id": "chinese_recipe_2",
-      "label": "Chili Dumplings",
+      "label": "Fire Bao",
       "requires": [
         "dumplings_steamed",
         "chili_oil"
@@ -99,7 +99,7 @@
     },
     {
       "id": "chinese_recipe_3",
-      "label": "Dumpling Noodles",
+      "label": "Silk Noodles",
       "requires": [
         "dumplings_steamed",
         "noodles",
@@ -112,7 +112,7 @@
     },
     {
       "id": "hotpot_recipe_1",
-      "label": "Mushroom Beef Pot",
+      "label": "Glowcap Pot",
       "requires": [
         "beef_cooked",
         "mushrooms"
@@ -124,7 +124,7 @@
     },
     {
       "id": "hotpot_recipe_2",
-      "label": "Tofu Beef Pot",
+      "label": "Mist Tofu",
       "requires": [
         "beef_cooked",
         "tofu"
@@ -136,7 +136,7 @@
     },
     {
       "id": "hotpot_recipe_3",
-      "label": "Spicy Garden Pot",
+      "label": "Ember Pot",
       "requires": [
         "beef_cooked",
         "napa_cabbage",
@@ -149,7 +149,7 @@
     },
     {
       "id": "burger_recipe_1",
-      "label": "Flame Classic",
+      "label": "Fire Burger",
       "requires": [
         "crown_patty_grilled",
         "sesame_bun"
@@ -161,7 +161,7 @@
     },
     {
       "id": "burger_recipe_2",
-      "label": "Crown Cheeseburger",
+      "label": "Royal Melt",
       "requires": [
         "crown_patty_grilled",
         "sesame_bun",
@@ -174,7 +174,7 @@
     },
     {
       "id": "burger_recipe_3",
-      "label": "Pickle Crown",
+      "label": "Fey Pickle",
       "requires": [
         "crown_patty_grilled",
         "sesame_bun",
@@ -188,7 +188,7 @@
     },
     {
       "id": "hawker_recipe_1",
-      "label": "Satay Rice",
+      "label": "Star Satay",
       "requires": [
         "satay_grilled",
         "hawker_rice"
@@ -200,7 +200,7 @@
     },
     {
       "id": "hawker_recipe_2",
-      "label": "Peanut Satay",
+      "label": "Nut Satay",
       "requires": [
         "satay_grilled",
         "hawker_cucumber",
@@ -213,7 +213,7 @@
     },
     {
       "id": "hawker_recipe_3",
-      "label": "Sambal Satay",
+      "label": "Fire Satay",
       "requires": [
         "satay_grilled",
         "hawker_rice",

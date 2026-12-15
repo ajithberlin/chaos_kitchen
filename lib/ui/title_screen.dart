@@ -11,7 +11,7 @@ import 'level_select.dart';
 import 'multiplayer/multiplayer_menu.dart';
 import 'pixel_ui.dart';
 
-/// Landing screen for the solo-first Kaos Kitchen experience.
+/// Landing screen for the solo-first kOZ Kitchen experience.
 class TitleScreen extends StatefulWidget {
   const TitleScreen({super.key});
 
@@ -25,7 +25,8 @@ class _TitleScreenState extends State<TitleScreen> {
     super.initState();
     final service = ProfileSettingsService.instance;
     if (!service.muted) {
-      AudioManager.instance.playBgm(AudioManager.bgmMenu, volume: service.bgmVolume);
+      AudioManager.instance
+          .playBgm(AudioManager.bgmMenu, volume: service.bgmVolume);
     }
   }
 
@@ -49,7 +50,7 @@ class _TitleScreenState extends State<TitleScreen> {
             alignment: Alignment.center,
             filterQuality: FilterQuality.none,
             errorBuilder: (_, __, ___) => Image.asset(
-              'assets/images/hero/home_bg.png',
+              GameBrand.forest,
               fit: BoxFit.cover,
               alignment: Alignment.center,
               filterQuality: FilterQuality.none,
@@ -62,17 +63,17 @@ class _TitleScreenState extends State<TitleScreen> {
                 begin: Alignment.centerLeft,
                 end: Alignment.centerRight,
                 colors: [
-                  Color(0xF5141224),
-                  Color(0xDC141224),
-                  Color(0x40141224),
-                  Color(0x80141224),
+                  Color(0x77110826),
+                  Color(0x52110826),
+                  Color(0x00110826),
+                  Color(0x13110826),
                 ],
-                stops: [0, 0.40, 0.75, 1],
+                stops: [0, 0.30, 0.52, 1],
               ),
             ),
           ),
-          // Subtle retro grid lines
-          CustomPaint(painter: _BackdropTexturePainter()),
+          if (MediaQuery.sizeOf(context).aspectRatio < 1.3)
+            const ColoredBox(color: Color(0x86170829)),
           // Content layer
           SafeArea(
             child: LayoutBuilder(
@@ -101,7 +102,8 @@ class _LandingContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final compact = availableWidth < 820;
+    final compact =
+        availableWidth < 820 && availableWidth < availableHeight * 1.3;
     final horizontalPadding = compact ? 18.0 : 44.0;
     final composition = compact
         ? const SizedBox(width: 460, height: 680, child: _CompactLanding())
@@ -149,15 +151,15 @@ class _WideLanding extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             // Mascot Logo
-            const _Logo(width: 290),
+            const _Logo(width: 336),
             const SizedBox(height: 10),
             // Tagline
             const Padding(
               padding: EdgeInsets.only(left: 6),
               child: Text(
-                'Good food is better together!',
+                'A pinch of magic in every dish!',
                 style: TextStyle(
-                  color: Color(0xFFC7C5DD),
+                  color: Color(0xFFFFEDC1),
                   fontFamily: 'monospace',
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
@@ -210,15 +212,22 @@ class _WideLanding extends StatelessWidget {
               const Spacer(),
             ],
             if (isMobileView(context)) const Spacer(),
-            const Text(
-              'WORLD 1  |  KITCHEN DISTRICT',
-              style: TextStyle(
-                color: Color(0xFF8E8BA7),
-                fontFamily: 'monospace',
-                fontSize: 10,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 1.4,
-              ),
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                  color: Color(0xd8101024),
+                  borderRadius: BorderRadius.all(Radius.circular(4))),
+              child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  child: Text(
+                    'WORLD 1  |  GOLDEN BRICK ROAD',
+                    style: TextStyle(
+                      color: Color(0xFFFFE6A1),
+                      fontFamily: 'monospace',
+                      fontSize: 10,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 1.4,
+                    ),
+                  )),
             ),
           ],
         ),
@@ -245,9 +254,9 @@ class _CompactLanding extends StatelessWidget {
         const SizedBox(height: 8),
         const Center(
           child: Text(
-            'Good food is better together!',
+            'A pinch of magic in every dish!',
             style: TextStyle(
-              color: Color(0xFFC7C5DD),
+              color: Color(0xFFFFEDC1),
               fontFamily: 'monospace',
               fontSize: 11,
               fontWeight: FontWeight.w700,
@@ -314,10 +323,20 @@ class _Logo extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       width: width,
-      child: Image.asset(
-        GameBrand.logo,
-        fit: BoxFit.contain,
-        filterQuality: FilterQuality.none,
+      child: TweenAnimationBuilder<double>(
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : const Duration(milliseconds: 650),
+        tween: Tween(begin: .88, end: 1),
+        curve: Curves.easeOutBack,
+        builder: (_, scale, child) =>
+            Transform.scale(scale: scale, child: child),
+        child: Image.asset(
+          GameBrand.logo,
+          height: width / 2,
+          fit: BoxFit.contain,
+          filterQuality: FilterQuality.none,
+        ),
       ),
     );
   }
@@ -385,22 +404,4 @@ class _ControlHint extends StatelessWidget {
       ],
     );
   }
-}
-
-class _BackdropTexturePainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = KitchenPalette.cream.withValues(alpha: 0.04)
-      ..strokeWidth = 1;
-    for (var x = 0.0; x < size.width; x += 32) {
-      canvas.drawLine(Offset(x, 0), Offset(x, size.height), paint);
-    }
-    for (var y = 0.0; y < size.height; y += 32) {
-      canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_BackdropTexturePainter oldDelegate) => false;
 }

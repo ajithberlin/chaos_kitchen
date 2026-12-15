@@ -475,7 +475,7 @@ class _GearPainter extends CustomPainter {
       center,
       r * 0.32,
       Paint()
-        ..color = const Color(0xFF1F2338)
+        ..color = const Color(0xFF17313c)
         ..style = PaintingStyle.fill,
     );
   }
@@ -601,8 +601,8 @@ class PixelKeycap extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E2235),
-        border: Border.all(color: const Color(0xFF434C6D), width: 1.5),
+        color: const Color(0xFF102e36),
+        border: Border.all(color: const Color(0xFF306965), width: 1.5),
         borderRadius: BorderRadius.circular(4),
         boxShadow: const [
           BoxShadow(
@@ -641,7 +641,7 @@ class PixelCharacterSprite extends StatelessWidget {
   Widget build(BuildContext context) {
     // The first 48x48 cell is the front-facing idle pose.
     const spriteW = 36.0;
-    const spriteH = 42.0;
+    const spriteH = 46.0;
     final scale = height / spriteH;
     final width = spriteW * scale;
 
@@ -653,7 +653,7 @@ class PixelCharacterSprite extends StatelessWidget {
           children: [
             Positioned(
               left: -6.0 * scale,
-              top: -6.0 * scale,
+              top: -2.0 * scale,
               width: 192.0 * scale,
               child: Image.asset(
                 ChefAvatar.fromId(avatarId).assetPath,
@@ -687,10 +687,10 @@ class PixelAvatarWidget extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: const Color(0xFF272C42),
+        color: const Color(0xFF143C3C),
         shape: BoxShape.circle,
         border: showBorder
-            ? Border.all(color: const Color(0xFF4C5880), width: 1.5)
+            ? Border.all(color: const Color(0xFF427d79), width: 1.5)
             : null,
       ),
       clipBehavior: Clip.antiAlias,
@@ -715,23 +715,16 @@ class _CharacterSpriteAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Zoom in on the portrait (head, chef hat, face, ears, whiskers) of the character.
-    // In the first 48x48 cell of the sprite sheet:
-    // - Chef hat top is at y ~ 9..11
-    // - Eyes, face, cheeks are at y ~ 16..28
-    // - Neck/collar is at y ~ 31..33
-    // - Horizontal center is at x = 23.0
-    // A 24x24 crop window centered at (23.0, 21.0) captures the portrait
-    // so it fills the circular avatar edge-to-edge as a true portrait.
-    const cropSize = 24.0;
+    // Keep the tallest hat and the collar inside the first idle cell.
+    const cropSize = 33.0;
     final scale = size / cropSize;
     final sheetW = 192.0 * scale;
 
     const centerX = 23.0;
     final centerY = switch (avatar) {
-      ChefAvatar.raccoon => 20.0,
-      ChefAvatar.chicken => 19.5,
-      _ => 21.0,
+      ChefAvatar.raccoon => 18.0,
+      ChefAvatar.chicken => 18.0,
+      _ => 19.0,
     };
 
     final dx = (size / 2.0) - (centerX * scale);

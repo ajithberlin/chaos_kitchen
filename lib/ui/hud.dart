@@ -683,7 +683,7 @@ class _OrderCard extends StatelessWidget {
     final warning = view.fraction < 0.5;
     final meterColor = urgent
         ? KitchenPalette.tomato
-        : (warning ? KitchenPalette.butter : const Color(0xFF48BB78));
+        : (warning ? KitchenPalette.butter : const Color(0xFF00ab84));
 
     final ingredients = view.ingredientIcons;
     final isCompactIngredients = ingredients.length >= 3;
@@ -739,18 +739,21 @@ class _OrderCard extends StatelessWidget {
                   Row(
                     children: [
                       Expanded(
-                        child: Text(
-                          view.label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: KitchenPalette.ink,
-                            fontFamily: 'monospace',
-                            fontSize: compact ? 9 : 10,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: compact ? 0 : 0.5,
-                          ),
-                        ),
+                        child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              view.label,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: KitchenPalette.ink,
+                                fontFamily: 'monospace',
+                                fontSize: compact ? 9 : 10,
+                                fontWeight: FontWeight.w900,
+                                letterSpacing: compact ? 0 : 0.5,
+                              ),
+                            )),
                       ),
                       SizedBox(width: compact ? 2 : 4),
                       Container(
@@ -838,7 +841,7 @@ class _OrderCard extends StatelessWidget {
                     height: 5,
                     width: double.infinity,
                     decoration: BoxDecoration(
-                      color: const Color(0xFF2C241E),
+                      color: const Color(0xFF2e1738),
                       borderRadius: BorderRadius.circular(2),
                       border: Border.all(
                         color: urgent

@@ -48,10 +48,10 @@ class _ProfileDialogState extends State<ProfileDialog> {
             width: 580,
             constraints: const BoxConstraints(maxHeight: 560),
             decoration: BoxDecoration(
-              color: const Color(0xFF171527),
+              color: const Color(0xFF100f24),
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
-                color: const Color(0xFFF9C74F),
+                color: const Color(0xFFffce57),
                 width: 2.5,
               ),
               boxShadow: const [
@@ -99,15 +99,15 @@ class _ProfileDialogState extends State<ProfileDialog> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
       decoration: const BoxDecoration(
-        color: Color(0xFF22263C),
+        color: Color(0xFF17373e),
         borderRadius: BorderRadius.vertical(top: Radius.circular(13)),
         border: Border(
-          bottom: BorderSide(color: Color(0xFF38405F), width: 1.5),
+          bottom: BorderSide(color: Color(0xFF29605e), width: 1.5),
         ),
       ),
       child: Row(
         children: [
-          const PixelChefHatIcon(size: 22, color: Color(0xFFF9C74F)),
+          const PixelChefHatIcon(size: 22, color: Color(0xFFffce57)),
           const SizedBox(width: 10),
           const Text(
             'CHEF PROFILE',
@@ -123,7 +123,7 @@ class _ProfileDialogState extends State<ProfileDialog> {
           IconButton(
             onPressed: () => Navigator.of(context).pop(),
             icon: const Icon(Icons.close_rounded,
-                color: Color(0xFF9C9AB4), size: 22),
+                color: Color(0xFFb2cfcf), size: 22),
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(),
             tooltip: 'Close',
@@ -140,7 +140,7 @@ class _ProfileDialogState extends State<ProfileDialog> {
           width: 4,
           height: 12,
           decoration: BoxDecoration(
-            color: const Color(0xFFF9C74F),
+            color: const Color(0xFFffce57),
             borderRadius: BorderRadius.circular(2),
           ),
         ),
@@ -148,7 +148,7 @@ class _ProfileDialogState extends State<ProfileDialog> {
         Text(
           title,
           style: const TextStyle(
-            color: Color(0xFFF9C74F),
+            color: Color(0xFFffce57),
             fontFamily: 'monospace',
             fontSize: 11,
             fontWeight: FontWeight.w900,
@@ -166,10 +166,10 @@ class _ProfileDialogState extends State<ProfileDialog> {
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF242A42), Color(0xFF1B1E30)],
+          colors: [Color(0xFF242A42), Color(0xFF162536)],
         ),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFF4C5880), width: 1.5),
+        border: Border.all(color: const Color(0xFF427d79), width: 1.5),
       ),
       child: Row(
         children: [
@@ -179,10 +179,10 @@ class _ProfileDialogState extends State<ProfileDialog> {
             height: 70,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              border: Border.all(color: const Color(0xFFF9C74F), width: 2.5),
+              border: Border.all(color: const Color(0xFFffce57), width: 2.5),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFFF9C74F).withValues(alpha: 0.3),
+                  color: const Color(0xFFffce57).withValues(alpha: 0.3),
                   blurRadius: 10,
                   spreadRadius: 1,
                 ),
@@ -216,7 +216,7 @@ class _ProfileDialogState extends State<ProfileDialog> {
                       ),
                       IconButton(
                         icon: const Icon(Icons.edit_rounded,
-                            size: 16, color: Color(0xFFF9C74F)),
+                            size: 16, color: Color(0xFFffce57)),
                         padding: const EdgeInsets.symmetric(horizontal: 8),
                         constraints: const BoxConstraints(),
                         tooltip: 'Edit Name',
@@ -239,7 +239,7 @@ class _ProfileDialogState extends State<ProfileDialog> {
                                 horizontal: 8, vertical: 4),
                             focusedBorder: UnderlineInputBorder(
                               borderSide: BorderSide(
-                                  color: Color(0xFFF9C74F), width: 2),
+                                  color: Color(0xFFffce57), width: 2),
                             ),
                           ),
                           onSubmitted: (_) => _saveName(),
@@ -247,7 +247,7 @@ class _ProfileDialogState extends State<ProfileDialog> {
                       ),
                       IconButton(
                         icon: const Icon(Icons.check_rounded,
-                            size: 20, color: Color(0xFF52B788)),
+                            size: 20, color: Color(0xFF41d6a3)),
                         padding: const EdgeInsets.symmetric(horizontal: 6),
                         constraints: const BoxConstraints(),
                         onPressed: _saveName,
@@ -259,7 +259,7 @@ class _ProfileDialogState extends State<ProfileDialog> {
                 Text(
                   profile.chefTitle,
                   style: const TextStyle(
-                    color: Color(0xFF52B788),
+                    color: Color(0xFF41d6a3),
                     fontFamily: 'monospace',
                     fontSize: 11,
                     fontWeight: FontWeight.w800,
@@ -273,7 +273,7 @@ class _ProfileDialogState extends State<ProfileDialog> {
                     Text(
                       'Lv. ${profile.level}',
                       style: const TextStyle(
-                        color: Color(0xFFF9C74F),
+                        color: Color(0xFFffce57),
                         fontFamily: 'monospace',
                         fontSize: 11,
                         fontWeight: FontWeight.w900,
@@ -289,7 +289,7 @@ class _ProfileDialogState extends State<ProfileDialog> {
                           minHeight: 8,
                           backgroundColor: const Color(0xFF131522),
                           valueColor: const AlwaysStoppedAnimation<Color>(
-                              Color(0xFFF9C74F)),
+                              Color(0xFFffce57)),
                         ),
                       ),
                     ),
@@ -297,7 +297,7 @@ class _ProfileDialogState extends State<ProfileDialog> {
                     Text(
                       '${profile.levelProgressXp}/${profile.levelRequiredXp} XP',
                       style: const TextStyle(
-                        color: Color(0xFF9C9AB4),
+                        color: Color(0xFFb2cfcf),
                         fontFamily: 'monospace',
                         fontSize: 9.5,
                         fontWeight: FontWeight.w700,
@@ -328,18 +328,18 @@ class _ProfileDialogState extends State<ProfileDialog> {
             decoration: BoxDecoration(
               color: isSelected
                   ? const Color(0xFF2C3452)
-                  : const Color(0xFF1F2338),
+                  : const Color(0xFF17313c),
               borderRadius: BorderRadius.circular(10),
               border: Border.all(
                 color: isSelected
-                    ? const Color(0xFFF9C74F)
-                    : const Color(0xFF38415F),
+                    ? const Color(0xFFffce57)
+                    : const Color(0xFF22625b),
                 width: isSelected ? 2.0 : 1.0,
               ),
               boxShadow: [
                 if (isSelected)
                   BoxShadow(
-                    color: const Color(0xFFF9C74F).withValues(alpha: 0.35),
+                    color: const Color(0xFFffce57).withValues(alpha: 0.35),
                     blurRadius: 10,
                     spreadRadius: 1,
                   ),
@@ -361,7 +361,7 @@ class _ProfileDialogState extends State<ProfileDialog> {
                   style: TextStyle(
                     color: isSelected
                         ? const Color(0xFFFFF1D0)
-                        : const Color(0xFF9C9AB4),
+                        : const Color(0xFFb2cfcf),
                     fontFamily: 'monospace',
                     fontSize: 9,
                     fontWeight: isSelected ? FontWeight.w900 : FontWeight.w700,
@@ -379,9 +379,9 @@ class _ProfileDialogState extends State<ProfileDialog> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF1F2338),
+        color: const Color(0xFF17313c),
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFF353C58)),
+        border: Border.all(color: const Color(0xFF245358)),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -391,23 +391,23 @@ class _ProfileDialogState extends State<ProfileDialog> {
             value: '${profile.coins}',
             label: 'COINS',
           ),
-          Container(width: 1, height: 32, color: const Color(0xFF353C58)),
+          Container(width: 1, height: 32, color: const Color(0xFF245358)),
           const _StatColumn(
             icon: Icon(Icons.star_rounded, color: Color(0xFFFBBF24), size: 22),
             value: '0 / 21',
             label: 'STARS',
           ),
-          Container(width: 1, height: 32, color: const Color(0xFF353C58)),
+          Container(width: 1, height: 32, color: const Color(0xFF245358)),
           _StatColumn(
             icon: const Icon(Icons.restaurant_rounded,
-                color: Color(0xFF52B788), size: 20),
+                color: Color(0xFF41d6a3), size: 20),
             value: '${profile.shiftsCompleted}',
             label: 'SHIFTS',
           ),
-          Container(width: 1, height: 32, color: const Color(0xFF353C58)),
+          Container(width: 1, height: 32, color: const Color(0xFF245358)),
           _StatColumn(
             icon: const Icon(Icons.emoji_events_rounded,
-                color: Color(0xFFF97316), size: 20),
+                color: Color(0xFF49e2b5), size: 20),
             value: '${profile.highScore}',
             label: 'BEST SCORE',
           ),
@@ -420,10 +420,10 @@ class _ProfileDialogState extends State<ProfileDialog> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
       decoration: const BoxDecoration(
-        color: Color(0xFF1E2235),
+        color: Color(0xFF102e36),
         borderRadius: BorderRadius.vertical(bottom: Radius.circular(13)),
         border: Border(
-          top: BorderSide(color: Color(0xFF38405F), width: 1.5),
+          top: BorderSide(color: Color(0xFF29605e), width: 1.5),
         ),
       ),
       child: Row(
@@ -445,8 +445,8 @@ class _ProfileDialogState extends State<ProfileDialog> {
               Navigator.of(context).pop();
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFF9C74F),
-              foregroundColor: const Color(0xFF171527),
+              backgroundColor: const Color(0xFFffce57),
+              foregroundColor: const Color(0xFF100f24),
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8)),
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
@@ -495,7 +495,7 @@ class _StatColumn extends StatelessWidget {
         Text(
           label,
           style: const TextStyle(
-            color: Color(0xFF9C9AB4),
+            color: Color(0xFFb2cfcf),
             fontFamily: 'monospace',
             fontSize: 8.5,
             fontWeight: FontWeight.w800,

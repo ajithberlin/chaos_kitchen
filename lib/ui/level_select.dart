@@ -5,6 +5,8 @@ import '../game/level/level_def.dart';
 import '../game/registry/content_database.dart';
 import 'components/game_top_bar.dart';
 import 'game_screen.dart';
+import '../game_brand.dart';
+import 'components/pixel_icons.dart';
 import '../game/systems/progression_service.dart';
 import 'pixel_ui.dart';
 
@@ -35,7 +37,7 @@ class Progress {
 ///
 /// Designed to match the 16-bit retro service board mockup:
 /// - TopBar: GameTopBar with World 1 title, profile pill, and settings button.
-/// - Banner: Panoramic Kitchen District illustration with cream parchment stats,
+/// - Banner: Panoramic Golden Brick Road illustration with cream parchment stats,
 ///   action tags (COOK, SERVE, EXPLORE), and BEST RUN gold pill.
 /// - Rail: Horizontal scrolling shifts with parchment active cards, pixel corner brackets,
 ///   cat chef mascot, and themed silhouettes for locked shifts.
@@ -132,7 +134,10 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
                         isDense: true,
                         dropdownColor: KitchenPalette.ink,
                         style: const TextStyle(
-                            color: Color(0xFFFFF1D0), fontSize: 12),
+                            fontFamily: "monospace",
+                            fontWeight: FontWeight.bold,
+                            color: KitchenPalette.butter,
+                            fontSize: 12),
                         items: [
                           for (final entry in worlds.entries)
                             DropdownMenuItem(
@@ -208,7 +213,7 @@ class _WorldSummaryBanner extends StatelessWidget {
               child: Image.asset(
                 world != null && world!.worldId != '1'
                     ? levelArtAsset(world!)
-                    : 'assets/images/ui/generated/levels/world1_district_banner.png',
+                    : GameBrand.forest,
                 fit: BoxFit.cover,
                 alignment: const Alignment(0.2, -0.22),
                 filterQuality: FilterQuality.none,
@@ -235,7 +240,7 @@ class _WorldSummaryBanner extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        world?.worldName ?? 'Kitchen district',
+                        world?.worldName ?? 'Golden Brick Road',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -250,7 +255,7 @@ class _WorldSummaryBanner extends StatelessWidget {
                       Text(
                         world != null && world!.worldId != '1'
                             ? '${world!.orderPool.length} signature recipes.\nCook, plate and serve together.'
-                            : 'The neighborhood is hungry.\nBuild your streak one order at a time.',
+                            : 'Follow the road to Emerald City.\nFeed the travellers along the way.',
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -392,9 +397,9 @@ class _WorldSummaryBanner extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
       decoration: BoxDecoration(
-        color: const Color(0xFF4E3220),
+        color: const Color(0xFF0D5449),
         borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: const Color(0xFF8B5A36), width: 1.2),
+        border: Border.all(color: const Color(0xFFDBA542), width: 1.2),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.4),
@@ -582,9 +587,9 @@ class _LevelCardState extends State<_LevelCard> {
               ),
               decoration: IsoPanelDecoration(
                 face:
-                    locked ? const Color(0xff252638) : const Color(0xfffff2d4),
+                    locked ? const Color(0xff1c2438) : const Color(0xfffff2d4),
                 trim:
-                    locked ? const Color(0xff474657) : const Color(0xffd59c52),
+                    locked ? const Color(0xff35535b) : const Color(0xffd59c52),
                 bevel: 10,
               ),
               child: Stack(
@@ -662,14 +667,14 @@ class _LevelCardState extends State<_LevelCard> {
 
                       // Level title
                       Padding(
-                        padding: const EdgeInsets.only(right: 68),
+                        padding: const EdgeInsets.only(right: 10),
                         child: Text(
                           widget.level.name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: locked
-                                ? const Color(0xFF767290)
+                                ? const Color(0xFFBDB5D6)
                                 : const Color(0xFF1C1A27),
                             fontFamily: 'monospace',
                             fontSize: widget.compact ? 12 : 13.5,
@@ -681,14 +686,14 @@ class _LevelCardState extends State<_LevelCard> {
 
                       // Duration / tileset subtitle
                       Padding(
-                        padding: const EdgeInsets.only(right: 68),
+                        padding: const EdgeInsets.only(right: 10),
                         child: Text(
-                          '${widget.level.duration.ceil()} SEC / ${widget.level.tileset.toUpperCase()}',
+                          '${widget.level.duration.ceil()} SEC / ${widget.level.worldName.toUpperCase()}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: locked
-                                ? const Color(0xFF4F4C68)
+                                ? const Color(0xFF9BA1BB)
                                 : const Color(0xFF6B667C),
                             fontFamily: 'monospace',
                             fontSize: widget.compact ? 7.5 : 8.5,
@@ -697,14 +702,31 @@ class _LevelCardState extends State<_LevelCard> {
                         ),
                       ),
                       Expanded(
-                        child: Center(
-                          child: Opacity(
-                            opacity: locked ? .44 : 1,
-                            child: Image.asset(levelArtAsset(widget.level),
-                                fit: BoxFit.contain,
-                                filterQuality: FilterQuality.none),
-                          ),
-                        ),
+                        child: LayoutBuilder(
+                            builder: (context, bounds) => Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Flexible(
+                                          child: Opacity(
+                                        opacity: locked ? .58 : 1,
+                                        child: Image.asset(
+                                            levelArtAsset(widget.level),
+                                            fit: BoxFit.contain,
+                                            filterQuality: FilterQuality.none),
+                                      )),
+                                      if (bounds.maxHeight > 176) ...[
+                                        const SizedBox(height: 16),
+                                        Text(
+                                            '${widget.level.orderPool.length} recipes',
+                                            style: TextStyle(
+                                                fontFamily: 'monospace',
+                                                fontWeight: FontWeight.w800,
+                                                fontSize: 12,
+                                                color: locked
+                                                    ? KitchenPalette.smoke
+                                                    : const Color(0xff086253))),
+                                      ],
+                                    ])),
                       ),
 
                       // Stars row
@@ -720,7 +742,7 @@ class _LevelCardState extends State<_LevelCard> {
                                         ? Icons.star_rounded
                                         : Icons.star_border_rounded),
                                 color: locked
-                                    ? const Color(0xFF2E2C48)
+                                    ? const Color(0xFF4B5669)
                                     : (s < starCount
                                         ? const Color(0xFFF4C542)
                                         : const Color(0xFFAFA798)),
@@ -765,7 +787,7 @@ class _LevelCardState extends State<_LevelCard> {
   }
 }
 
-/// Active shift mascot sticker: cat chef badge with spatula for 1-1.
+/// Costumed guides for the Golden Brick Road.
 class _ShiftActiveMascot extends StatelessWidget {
   const _ShiftActiveMascot({
     required this.level,
@@ -779,12 +801,22 @@ class _ShiftActiveMascot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // 1-1 displays the cat chef badge holding spatula
+    if (level.worldId == '1') {
+      return PixelCharacterSprite(
+        key: index == 0 ? const ValueKey('level-select-sticker') : null,
+        avatarId: const [
+          'cat',
+          'dog',
+          'chicken',
+          'raccoon',
+          'human'
+        ][index % 5],
+        height: compact ? 52 : 62,
+      );
+    }
     return ClipOval(
       child: Image.asset(
-        level.worldId == '1'
-            ? 'assets/images/ui/generated/cat_chef_badge.png'
-            : levelArtAsset(level),
+        levelArtAsset(level),
         key: index == 0 ? const ValueKey('level-select-sticker') : null,
         width: compact ? 52 : 62,
         height: compact ? 52 : 62,
@@ -804,8 +836,8 @@ class _ShiftSilhouette extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const size = 52.0;
-    const color = Color(0xFF28263F);
-    const highlight = Color(0xFF343252);
+    const color = Color(0xFF153139);
+    const highlight = Color(0xFF235152);
 
     switch (levelId) {
       case '1-2':
@@ -1299,8 +1331,7 @@ class _PixelInfernoSilhouettePainter extends CustomPainter {
       false;
 }
 
-/// Bottom cobblestone street trim with the sitting calico kitten on the left
-/// and the chalkboard sign on the right, matching the reference mockup.
+/// A strip of poppies and the golden road anchors the service board.
 class _BottomGroundTrim extends StatelessWidget {
   const _BottomGroundTrim({this.height = 54});
 
@@ -1313,9 +1344,9 @@ class _BottomGroundTrim extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          // Background district banner aligned to the bottom cobblestones, kitten & blackboard
+          // Frame the path at the bottom of the panorama.
           Image.asset(
-            'assets/images/ui/generated/levels/world1_district_banner.png',
+            GameBrand.forest,
             fit: BoxFit.cover,
             alignment: Alignment.bottomCenter,
             filterQuality: FilterQuality.none,

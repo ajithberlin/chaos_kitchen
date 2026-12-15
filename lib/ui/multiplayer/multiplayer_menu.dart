@@ -24,7 +24,7 @@ class MultiplayerMenuScreen extends StatelessWidget {
         children: [
           // Clean AI pixel kitchen background (chefs cooking, warm lighting, chalkboard)
           Image.asset(
-            'assets/images/hero/multiplayer_bg.png',
+            GameBrand.forest,
             fit: BoxFit.cover,
             alignment: Alignment.center,
             filterQuality: FilterQuality.none,
@@ -131,7 +131,7 @@ class _MenuContent extends StatelessWidget {
                       child: const Text(
                         'PARTY ENTRY',
                         style: TextStyle(
-                          color: Color(0xFFF9C74F),
+                          color: Color(0xFFffce57),
                           fontFamily: 'monospace',
                           fontSize: 9.5,
                           fontWeight: FontWeight.w900,
@@ -166,7 +166,7 @@ class _MenuContent extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: const Color(0xFF9C9AB4),
+                    color: const Color(0xFFb2cfcf),
                     fontFamily: 'monospace',
                     fontSize: compact ? 11 : 13.5,
                     height: 1.35,
@@ -186,7 +186,7 @@ class _MenuContent extends StatelessWidget {
                         title: 'HOST GAME',
                         subtitle: 'Open a room and show a QR code',
                         primaryColor: const Color(0xFF143525),
-                        accentColor: const Color(0xFF52B788),
+                        accentColor: const Color(0xFF41d6a3),
                         iconBgColor: const Color(0xFF0F261B),
                         compact: compact,
                         onTap: () => Navigator.of(context).push(
@@ -276,7 +276,7 @@ class _BottomRail extends StatelessWidget {
   }
 }
 
-/// Charming sitting kitten with heart and speech bubble ("Good food is better together!").
+/// Charming sitting kitten with heart and speech bubble ("A pinch of magic in every dish!").
 class _SittingKittenSpeechBubble extends StatelessWidget {
   const _SittingKittenSpeechBubble();
 
@@ -303,9 +303,9 @@ class _SittingKittenSpeechBubble extends StatelessWidget {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           decoration: BoxDecoration(
-            color: const Color(0xFF1B1E30).withValues(alpha: 0.92),
+            color: const Color(0xFF162536).withValues(alpha: 0.92),
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: const Color(0xFF434C6D), width: 1.5),
+            border: Border.all(color: const Color(0xFF306965), width: 1.5),
             boxShadow: const [
               BoxShadow(
                 color: Color(0x66000000),
@@ -315,7 +315,7 @@ class _SittingKittenSpeechBubble extends StatelessWidget {
             ],
           ),
           child: const Text(
-            'Good food\nis better\ntogether!',
+            'Cook up\nmagic\ntogether!',
             style: TextStyle(
               color: Color(0xFFFFF1D0),
               fontFamily: 'monospace',

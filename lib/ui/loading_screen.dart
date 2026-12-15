@@ -67,43 +67,51 @@ class _LoadingScreenState extends State<LoadingScreen> {
     final error = _error;
     return Scaffold(
       backgroundColor: KitchenPalette.ink,
-      body: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Image.asset(
-              GameBrand.logo,
-              key: const ValueKey('loading-logo'),
-              width: 330,
-              filterQuality: FilterQuality.none,
-            ),
-            const SizedBox(height: 32),
-            if (error == null)
-              const SizedBox(
-                width: 220,
-                child: PixelMeter(
-                  value: 0.7,
-                  color: KitchenPalette.ember,
-                  height: 6,
+      body: Stack(fit: StackFit.expand, children: [
+        Image.asset(GameBrand.forest,
+            fit: BoxFit.cover, filterQuality: FilterQuality.none),
+        const ColoredBox(color: Color(0x99120927)),
+        Center(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Image.asset(
+                  GameBrand.logo,
+                  key: const ValueKey('loading-logo'),
+                  width: 330,
+                  filterQuality: FilterQuality.none,
                 ),
-              )
-            else
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 32),
-                child: Text(
-                  error,
-                  key: const ValueKey('loading-error'),
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: KitchenPalette.tomato,
-                    fontFamily: 'monospace',
-                    fontSize: 12,
+                const SizedBox(height: 32),
+                if (error == null)
+                  const SizedBox(
+                    width: 220,
+                    child: PixelMeter(
+                      value: 0.7,
+                      color: KitchenPalette.ember,
+                      height: 6,
+                    ),
+                  )
+                else
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 32),
+                    child: Text(
+                      error,
+                      key: const ValueKey('loading-error'),
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: KitchenPalette.tomato,
+                        fontFamily: 'monospace',
+                        fontSize: 12,
+                      ),
+                    ),
                   ),
-                ),
-              ),
-          ],
+              ],
+            ),
+          ),
         ),
-      ),
+      ]),
     );
   }
 }

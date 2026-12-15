@@ -124,9 +124,9 @@ void main() {
     expect(find.byKey(const ValueKey('world-selector')), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('world-selector')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Pancake Shop').last);
+    await tester.tap(find.text('Maple Woods').last);
     await tester.pumpAndSettle();
-    expect(find.text('Maple Morning'), findsOneWidget);
+    expect(find.text('Starlit Stacks'), findsOneWidget);
     expect(find.text('WORLD 2'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

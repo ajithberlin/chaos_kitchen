@@ -8,24 +8,24 @@ import 'progression_service.dart';
 enum ChefAvatar {
   cat(
       id: 'cat',
-      displayName: 'Chef Whiskers',
-      assetPath: 'assets/images/characters/cat.png'),
+      displayName: 'Witch Whiskers',
+      assetPath: 'assets/images/characters/oz_cat.png'),
   dog(
       id: 'dog',
-      displayName: 'Chef Barkly',
-      assetPath: 'assets/images/characters/dog.png'),
+      displayName: 'Scout Barkly',
+      assetPath: 'assets/images/characters/oz_dog.png'),
   raccoon(
       id: 'raccoon',
-      displayName: 'Chef Bandit',
-      assetPath: 'assets/images/characters/raccoon.png'),
+      displayName: 'Tin Bandit',
+      assetPath: 'assets/images/characters/oz_raccoon.png'),
   chicken(
       id: 'chicken',
-      displayName: 'Chef Cluck',
-      assetPath: 'assets/images/characters/chicken.png'),
+      displayName: 'Queen Cluck',
+      assetPath: 'assets/images/characters/oz_chicken.png'),
   human(
       id: 'human',
-      displayName: 'Chef Hero',
-      assetPath: 'assets/images/characters/human.png');
+      displayName: 'Wizard Pip',
+      assetPath: 'assets/images/characters/oz_human.png');
 
   const ChefAvatar({
     required this.id,

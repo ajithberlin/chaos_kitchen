@@ -1,7 +1,7 @@
 {
   "id": "8-1",
-  "name": "First Crossing",
-  "worldName": "Night Ferry",
+  "name": "Silver Crossing",
+  "worldName": "Moonlit Ferry",
   "tileset": "ferry",
   "legend": {
     "#": "wall",

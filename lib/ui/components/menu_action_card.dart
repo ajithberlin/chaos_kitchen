@@ -34,7 +34,7 @@ class _PrimaryHeroButtonState extends State<PrimaryHeroButton> {
   Widget build(BuildContext context) {
     final borderColor = widget.primary
         ? (_hovered ? const Color(0xFFFFE082) : const Color(0xFFD97706))
-        : (_hovered ? const Color(0xFF6B7BA8) : const Color(0xFF414A6E));
+        : (_hovered ? const Color(0xFF91ffcd) : const Color(0xFF47bd98));
 
     final textColor =
         widget.primary ? const Color(0xFF1E1B2E) : const Color(0xFFF3F4F8);
@@ -66,8 +66,8 @@ class _PrimaryHeroButtonState extends State<PrimaryHeroButton> {
               padding: const EdgeInsets.symmetric(horizontal: 20),
               decoration: IsoPanelDecoration(
                 face: widget.primary
-                    ? const Color(0xffffbd45)
-                    : const Color(0xff32364b),
+                    ? const Color(0xffffd35b)
+                    : const Color(0xff126451),
                 trim: borderColor,
                 bevel: _pressed ? 4 : 10,
               ),
@@ -283,7 +283,7 @@ class _InfoCardState extends State<InfoCard> {
             vertical: widget.compact ? 10 : 14,
           ),
           decoration: BoxDecoration(
-            color: const Color(0xFF1E2235).withValues(alpha: 0.88),
+            color: const Color(0xFF102e36).withValues(alpha: 0.88),
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
               color:
@@ -327,7 +327,7 @@ class _InfoCardState extends State<InfoCard> {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        color: const Color(0xFF9C9AB4),
+                        color: const Color(0xFFb2cfcf),
                         fontFamily: 'monospace',
                         fontSize: widget.compact ? 9.5 : 11,
                       ),
@@ -377,17 +377,17 @@ class _HowItWorksChipState extends State<HowItWorksChip> {
           duration: const Duration(milliseconds: 140),
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
           decoration: BoxDecoration(
-            color: const Color(0xFF1E2235).withValues(alpha: 0.92),
+            color: const Color(0xFF102e36).withValues(alpha: 0.92),
             borderRadius: BorderRadius.circular(6),
             border: Border.all(
               color:
-                  _hovered ? const Color(0xFFF9C74F) : const Color(0xFF454E70),
+                  _hovered ? const Color(0xFFffce57) : const Color(0xFF454E70),
               width: 1.5,
             ),
             boxShadow: [
               if (_hovered)
                 BoxShadow(
-                  color: const Color(0xFFF9C74F).withValues(alpha: 0.25),
+                  color: const Color(0xFFffce57).withValues(alpha: 0.25),
                   blurRadius: 8,
                   spreadRadius: 1,
                 ),
@@ -398,7 +398,7 @@ class _HowItWorksChipState extends State<HowItWorksChip> {
             children: [
               const Icon(
                 Icons.lightbulb_outline_rounded,
-                color: Color(0xFFF9C74F),
+                color: Color(0xFFffce57),
                 size: 15,
               ),
               const SizedBox(width: 6),
@@ -416,7 +416,7 @@ class _HowItWorksChipState extends State<HowItWorksChip> {
               Icon(
                 Icons.chevron_right_rounded,
                 color: _hovered
-                    ? const Color(0xFFF9C74F)
+                    ? const Color(0xFFffce57)
                     : const Color(0xFF8B92AB),
                 size: 16,
               ),
