@@ -159,6 +159,7 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
   late final IsometricProjection projection;
   bool _gridReady = false;
   Rect? _playArea;
+  bool _followChef = false;
 
   /// Press order of each key, used to disambiguate facing when the character is
   /// moving diagonally (most recently pressed direction wins).
@@ -337,9 +338,10 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
   }
 
   /// The visible area between the HUD, touch controls, and safe-area insets.
-  void setPlayArea(Rect area) {
-    if (_playArea == area) return;
+  void setPlayArea(Rect area, {bool followChef = false}) {
+    if (_playArea == area && _followChef == followChef) return;
     _playArea = area;
+    _followChef = followChef;
     _frameKitchen();
   }
 
@@ -349,12 +351,42 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
     final playArea = _playArea?.intersect(viewport) ?? viewport.deflate(8);
     if (playArea.isEmpty) return;
 
+    if (_followChef && players.isNotEmpty) {
+      // Keep nearby stations readable across portrait and landscape layouts.
+      camera.viewfinder.zoom =
+          max(1.05, max(viewport.width / 470, viewport.height / 465));
+      _trackChef(viewport.center - playArea.center, 1);
+      return;
+    }
+
     final area = projection.bounds;
     final zoom =
         min(playArea.width / area.width, playArea.height / area.height);
     final center = area.center + (viewport.center - playArea.center) / zoom;
     camera.viewfinder.zoom = zoom;
     camera.viewfinder.position = Vector2(center.dx, center.dy);
+  }
+
+  void _trackChef(Offset screenOffset, double blend) {
+    final chef = players[_localTouchPlayerIndex];
+    final viewfinder = camera.viewfinder;
+    final target = projection.project(chef.x, chef.y).translate(0, -14) +
+        screenOffset / viewfinder.zoom;
+    final position = viewfinder.position;
+    final x = target.dx - position.x;
+    final y = target.dy - position.y;
+    // Settle once the residual movement is smaller than a screen pixel.
+    if (x.abs() + y.abs() < .25 / viewfinder.zoom) return;
+    viewfinder.position =
+        Vector2(position.x + x * blend, position.y + y * blend);
+  }
+
+  void _followLocalChef(double dt) {
+    if (!_followChef || players.isEmpty) return;
+    final viewport = Rect.fromLTWH(0, 0, size.x, size.y);
+    final playArea = _playArea!.intersect(viewport);
+    if (playArea.isEmpty) return;
+    _trackChef(viewport.center - playArea.center, 1 - exp(-12 * dt));
   }
 
   Vector2 _spawnPixel(List<int> tile) =>
@@ -442,6 +474,7 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
 
     if (isClient) {
       _updateClient(dt);
+      _followLocalChef(dt);
       return;
     }
 
@@ -487,6 +520,7 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
       _finish();
     }
     _publishSnapshotIfHost(dt);
+    _followLocalChef(dt);
     _pushHud();
   }
 

@@ -38,7 +38,10 @@ class MatchView extends StatelessWidget {
             screen.width - safe.right - clearance.right - 6,
             screen.height - safe.bottom - clearance.bottom - 6,
           );
-          game.setPlayArea(playArea);
+          game.setPlayArea(
+            playArea,
+            followChef: game.playerCount == 1 && (showTouch || kIsWeb),
+          );
 
           return Stack(
             fit: StackFit.expand,

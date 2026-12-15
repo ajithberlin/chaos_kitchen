@@ -57,9 +57,15 @@ class KitchenRenderer extends PositionComponent
   }
 
   Picture? _ground;
+  Picture? _room;
   int _revision = -1;
+  bool _groundInsideRoom = false;
 
-  void _tile(Canvas canvas, String name, Offset center) {
+  bool get _insideRoom =>
+      game._followChef &&
+      !const {'ferry', 'tram', 'terminal'}.contains(game.level.tileset);
+
+  void _tile(Canvas canvas, String name, Offset center, {Paint? paint}) {
     final sheet = game.manifest.sheets['iso_${game.level.tileset}'];
     if (sheet?.image == null || !sheet!.has(name)) {
       final diamond = Path()
@@ -76,8 +82,90 @@ class KitchenRenderer extends PositionComponent
     final sprite = _sprites.putIfAbsent(name, () => sheet.sprite(name));
     sprite.renderRect(
         canvas, Rect.fromLTWH(center.dx - 32, center.dy - 48, 64, 64),
-        overridePaint: _pixels);
+        overridePaint: paint ?? _pixels);
   }
+
+  // Continue the tiled floor past the cutaway rails and give the rear of the
+  // kitchen full-height walls. This dressing stays outside the collision grid.
+  Picture _buildRoom() {
+    final iso = game.projection;
+    final recorder = PictureRecorder();
+    final canvas = Canvas(recorder);
+    final floorPaint = Paint()
+      ..isAntiAlias = false
+      ..filterQuality = FilterQuality.none
+      ..colorFilter =
+          const ColorFilter.mode(Color(0x80603d32), BlendMode.srcATop);
+    // At close-camera zoom the visible floor extends at most ten tiles beyond
+    // the chef after accounting for the HUD offset and the isometric angle.
+    const margin = 12;
+    for (var y = -margin; y < iso.rows + margin; y++) {
+      for (var x = -margin; x < iso.cols + margin; x++) {
+        if (game.grid.inside(x, y)) continue;
+        _tile(canvas, (x + y).isEven ? 'floor_a' : 'floor_b', iso.center(x, y),
+            paint: floorPaint);
+      }
+    }
+
+    const tile = Grid.tileSize;
+    final corner = iso.project(0, 0);
+    final wallRows = iso.rows + margin;
+    final wallCols = iso.cols + margin;
+    _roomWall(
+        canvas, corner, iso.project(0, wallRows * tile.toDouble()), wallRows,
+        lit: false);
+    _roomWall(
+        canvas, corner, iso.project(wallCols * tile.toDouble(), 0), wallCols,
+        lit: true);
+    return recorder.endRecording();
+  }
+
+  void _roomWall(Canvas canvas, Offset start, Offset end, int length,
+      {required bool lit}) {
+    final step = (end - start) / length.toDouble();
+    final paint = Paint()..isAntiAlias = false;
+
+    void panel(Offset a, Offset b, double bottom, double top, Color color) {
+      canvas.drawPath(
+        Path()
+          ..addPolygon([
+            a.translate(0, -bottom),
+            b.translate(0, -bottom),
+            b.translate(0, -top),
+            a.translate(0, -top),
+          ], true),
+        paint..color = color,
+      );
+    }
+
+    panel(start, end, 0, 288,
+        lit ? const Color(0xffa37e67) : const Color(0xff866652));
+    panel(start, end, 0, 58,
+        lit ? const Color(0xff4b6961) : const Color(0xff37534e));
+    panel(start, end, 55, 63, const Color(0xff583b34));
+    panel(start, end, 61, 64, const Color(0xffce9b6f));
+    for (var i = 0; i < length; i++) {
+      final a = start + step * i.toDouble();
+      final b = a + step;
+      panel(a, a + step * .06, 0, 55, const Color(0xff314741));
+      for (var height = 66.0; height < 288; height += 18) {
+        panel(a, b, height, height + 1,
+            lit ? const Color(0xff8e6c57) : const Color(0xff755646));
+        final seam = a + step * (height.toInt() % 4 == 0 ? .5 : .04);
+        panel(seam, seam + step * .035, height + 1, height + 18,
+            lit ? const Color(0xff8e6c57) : const Color(0xff755646));
+      }
+    }
+  }
+
+  late final Path _platform = Path()
+    ..moveTo(0, game.grid.rows * 16.0)
+    ..relativeLineTo(game.grid.cols * 32.0, game.grid.cols * 16.0)
+    ..relativeLineTo(game.grid.rows * 32.0, -game.grid.rows * 16.0)
+    ..relativeLineTo(0, 8)
+    ..relativeLineTo(-game.grid.rows * 32.0, game.grid.rows * 16.0)
+    ..relativeLineTo(-game.grid.cols * 32.0, -game.grid.cols * 16.0)
+    ..close();
 
   void _prepare() {
     final grid = game.grid;
@@ -101,15 +189,9 @@ class KitchenRenderer extends PositionComponent
         c.drawRect(Rect.fromLTWH(x + width, y - 2, 4, 2), paint);
       }
     }
-    final platform = Path()
-      ..moveTo(0, grid.rows * 16.0)
-      ..relativeLineTo(grid.cols * 32.0, grid.cols * 16.0)
-      ..relativeLineTo(grid.rows * 32.0, -grid.rows * 16.0)
-      ..relativeLineTo(0, 8)
-      ..relativeLineTo(-grid.rows * 32.0, grid.rows * 16.0)
-      ..relativeLineTo(-grid.cols * 32.0, -grid.cols * 16.0)
-      ..close();
-    c.drawPath(platform, Paint()..color = const Color(0xff494453));
+    if (!_insideRoom) {
+      c.drawPath(_platform, Paint()..color = const Color(0xff494453));
+    }
     for (final cell in _queue.deck) {
       _tile(c, "queue_deck", cell);
     }
@@ -146,11 +228,13 @@ class KitchenRenderer extends PositionComponent
     _ground?.dispose();
     _ground = recorder.endRecording();
     _revision = grid.revision;
+    _groundInsideRoom = _insideRoom;
   }
 
   @override
   void onRemove() {
     _ground?.dispose();
+    _room?.dispose();
     for (final label in _labels.values) {
       label.dispose();
     }
@@ -159,8 +243,13 @@ class KitchenRenderer extends PositionComponent
 
   @override
   void render(Canvas canvas) {
-    if (_revision != game.grid.revision) _prepare();
+    if (_revision != game.grid.revision || _groundInsideRoom != _insideRoom) {
+      _prepare();
+    }
     _scenery(canvas);
+    if (_insideRoom) {
+      canvas.drawPicture(_room ??= _buildRoom());
+    }
     canvas.drawPicture(_ground!);
     final actors =
         <({double depth, int layer, int serial, void Function() draw})>[];

@@ -1,4 +1,5 @@
 import 'package:flame/game.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -9,7 +10,7 @@ import 'package:chaos_kitchen/ui/hud.dart';
 import 'package:chaos_kitchen/ui/pixel_ui.dart';
 
 void main() {
-  testWidgets('mobile match fits the kitchen and controls through rotation',
+  testWidgets('solo camera follows on touch and web, with controls clear',
       (tester) async {
     tester.view.physicalSize = const Size(320, 568);
     tester.view.devicePixelRatio = 1;
@@ -31,7 +32,7 @@ void main() {
       await game.ready();
     });
     game.pauseEngine();
-    game.hud.value = const HudState(
+    const sampleHud = HudState(
       score: 70,
       combo: 1,
       multiplier: 1,
@@ -49,6 +50,7 @@ void main() {
       message: '',
       levelName: 'First Shift',
     );
+    game.hud.value = sampleHud;
     await tester.pump();
 
     Rect screenKitchen() {
@@ -61,18 +63,27 @@ void main() {
       );
     }
 
+    Offset screenChef() {
+      final chef = game.players.single;
+      final foot = game.projection.project(chef.x, chef.y);
+      return game.camera
+          .localToGlobal(Vector2(foot.dx, foot.dy - 14))
+          .toOffset();
+    }
+
     final move = find.bySemanticsLabel('Move');
     final dash = find.bySemanticsLabel('Sprint');
     final use = find.bySemanticsLabel('Interact');
     final ticket = find.byWidgetPredicate(
         (w) => w is PixelSticker && w.source == PixelStickers.ticket);
     expect(tester.getSize(gameWidget), const Size(320, 568));
-    expect(screenKitchen().left, greaterThanOrEqualTo(0));
-    expect(screenKitchen().right, lessThanOrEqualTo(320));
-    expect(screenKitchen().width, greaterThan(300));
-    expect(screenKitchen().top,
+    expect(game.camera.viewfinder.zoom, greaterThan(1));
+    expect(screenKitchen().left, lessThan(0));
+    expect(screenKitchen().right, greaterThan(320));
+    expect(screenChef().dx, closeTo(160, 1));
+    expect(screenChef().dy,
         greaterThanOrEqualTo(tester.getRect(ticket.first).bottom));
-    expect(screenKitchen().bottom, lessThanOrEqualTo(tester.getRect(move).top));
+    expect(screenChef().dy, lessThan(tester.getRect(move).top));
     expect(tester.getRect(move).right, lessThan(tester.getRect(dash).left));
     expect(tester.getRect(ticket.at(1)).right, lessThanOrEqualTo(312));
     expect(tester.getRect(ticket.at(2)).left, greaterThanOrEqualTo(312));
@@ -83,18 +94,43 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.getTopLeft(ticket.first).dx, lessThan(start));
 
+    final initialPosition = game.camera.viewfinder.position;
+    game.setJoystick(Vector2(1, 0));
+    for (var frame = 0; frame < 30; frame++) {
+      game.update(1 / 60);
+    }
+    game.clearJoystick();
+    expect(
+        game.camera.viewfinder.position.x, greaterThan(initialPosition.x + 10));
+    game.hud.value = sampleHud;
+
     tester.view.physicalSize = const Size(844, 390);
     tester.view.padding =
         const FakeViewPadding(left: 36, right: 24, bottom: 18);
     await tester.pump();
     await tester.pump();
     expect(tester.getSize(gameWidget), const Size(844, 390));
-    expect(screenKitchen().left, greaterThan(tester.getRect(move).right));
-    expect(screenKitchen().right, lessThan(tester.getRect(use).left));
-    expect(screenKitchen().top,
+    expect(screenChef().dx, greaterThan(tester.getRect(move).right));
+    expect(screenChef().dx, lessThan(tester.getRect(use).left));
+    expect(screenChef().dy,
         greaterThanOrEqualTo(tester.getRect(ticket.first).bottom));
-    expect(screenKitchen().bottom, lessThanOrEqualTo(390 - 18));
-    expect(screenKitchen().height, greaterThan(235));
+    expect(screenChef().dy, lessThan(390 - 18));
+    expect(screenKitchen().height, greaterThan(390));
+
+    tester.view.physicalSize = const Size(1024, 768);
+    tester.view.padding = const FakeViewPadding();
+    await tester.pump();
+    await tester.pump();
+    expect(find.bySemanticsLabel('Move'), findsNothing);
+    if (kIsWeb) {
+      expect(game.camera.viewfinder.zoom, greaterThan(2));
+      expect(screenKitchen().left, lessThan(0));
+      expect(screenKitchen().right, greaterThan(1024));
+      expect(screenChef().dx, closeTo(512, 1));
+    } else {
+      expect(screenKitchen().left, greaterThan(0));
+      expect(screenKitchen().right, lessThan(1024));
+    }
     expect(tester.takeException(), isNull);
-  });
+  }, variant: const TargetPlatformVariant({TargetPlatform.linux}));
 }
