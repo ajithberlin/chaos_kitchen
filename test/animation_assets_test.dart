@@ -131,7 +131,7 @@ void main() {
     expect(sink.progress, greaterThan(0));
   });
 
-  testWidgets('sprinting moves faster and shows dirt with wind behind',
+  testWidgets('sprint follows projected travel and dissipates after release',
       (tester) async {
     final game = await _loadGame(tester);
     final player = game.players.single;
@@ -145,40 +145,27 @@ void main() {
 
     expect(player.sprinting, isTrue);
     expect(player.position.x - startX, closeTo(Player.sprintSpeed * 0.1, 0.01));
-    game.update(0.016);
-    expect(
-      game.world.children
-          .whereType<GameAnimationEffect>()
-          .map((effect) => effect.effectId),
-      contains('sprint_wind'),
-    );
-    expect(
-      game.world.children
-          .whereType<GameAnimationEffect>()
-          .map((effect) => effect.effectId),
-      contains('dirt_sprint'),
-    );
-    final sprintEffects =
-        game.world.children.whereType<GameAnimationEffect>().toList();
-    final wind =
-        sprintEffects.firstWhere((effect) => effect.effectId == 'sprint_wind');
-    final dirt =
-        sprintEffects.firstWhere((effect) => effect.effectId == 'dirt_sprint');
-    expect(wind.effectPriority, lessThan(dirt.effectPriority));
-    expect(wind.effectPriority, lessThan(player.priority));
-    expect(dirt.position.x, closeTo(player.position.x, 0.01));
-    expect(dirt.position.y, closeTo(player.position.y + 8, 0.01));
+    expect(player.trail.strength, 1);
+    expect(player.trail.direction.dy / player.trail.direction.dx,
+        closeTo(.5, .001));
+    expect(player.trail.hasDust, isTrue);
 
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.keyW);
+    game.update(.016);
+    expect(player.trail.direction.dx, closeTo(1, .001));
+    expect(player.trail.direction.dy, closeTo(0, .001));
+
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.keyW);
     await tester.sendKeyUpEvent(LogicalKeyboardKey.keyD);
     await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
-    game.update(0.016);
-    game.update(0.016);
+    game.update(.016);
     expect(player.sprinting, isFalse);
-    expect(
-      game.world.children
-          .whereType<GameAnimationEffect>()
-          .map((effect) => effect.effectId),
-      isNot(contains('sprint_wind')),
-    );
+    expect(player.trail.strength, inExclusiveRange(0, 1));
+    expect(player.trail.hasDust, isTrue);
+    for (var i = 0; i < 16; i++) {
+      game.update(.016);
+    }
+    expect(player.trail.strength, 0);
+    expect(player.trail.hasDust, isFalse);
   });
 }

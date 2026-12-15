@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import '../chaos_kitchen_game.dart';
 import '../level/grid.dart';
 import 'item.dart';
+import 'sprint_trail.dart';
 
 /// Keyboard bindings for one player (GDD 3).
 class ControlScheme {
@@ -117,6 +118,16 @@ class Player extends SpriteAnimationComponent
   String? movementDirection; // last non-zero movement, in screen space
   bool moving = false;
   bool sprinting = false;
+  final trail = SprintTrail();
+  Offset? _beforeMovement;
+
+  // Flame updates components before the game resolves collisions or applies
+  // a network snapshot. Sample both ends of that same movement tick.
+  void updateSprint(double dt) {
+    final foot = game.projection.project(x, y);
+    trail.update(dt, _beforeMovement ?? foot, foot,
+        sprinting: sprinting, client: game.isClient);
+  }
 
   String _animName = 'idle_down_left';
 
@@ -193,7 +204,8 @@ class Player extends SpriteAnimationComponent
       final next = anims == null ? null : _animationFor(anims, name);
       if (next != null) animation = next;
     }
-    super.update(dt);
+    _beforeMovement = game.projection.project(x, y);
+    super.update(dt * (1 + trail.strength * (sprintSpeed / speed - 1)));
   }
 
   @override
@@ -201,6 +213,13 @@ class Player extends SpriteAnimationComponent
 
   @override
   void render(Canvas canvas) {
+    final lean = trail.direction.dx * trail.strength * .14;
+    if (lean != 0) {
+      canvas.save();
+      canvas.translate(24, 42);
+      canvas.rotate(lean);
+      canvas.translate(-24, -42);
+    }
     // Fallback body when the character sheet failed to load.
     if (animation == null) {
       canvas.drawRect(
@@ -220,6 +239,8 @@ class Player extends SpriteAnimationComponent
     } else {
       super.render(canvas);
     }
+
+    if (lean != 0) canvas.restore();
 
     // Held item floats above the character's head.
     final heldItem = held;

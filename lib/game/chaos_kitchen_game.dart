@@ -127,10 +127,6 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
   final Map<int, GameAnimationEffect> _stationEffects =
       <int, GameAnimationEffect>{};
   final Map<int, String> _desiredStationEffects = <int, String>{};
-  final Map<int, GameAnimationEffect> _sprintWindEffects =
-      <int, GameAnimationEffect>{};
-  final Map<int, GameAnimationEffect> _sprintDirtEffects =
-      <int, GameAnimationEffect>{};
   late OrderSystem orders;
   late Scoring scoring;
   late FireHazard fire;
@@ -502,6 +498,7 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
     for (final p in players) {
       final frame = _frameFor(p);
       _updatePlayerMovement(p, dt, frame);
+      p.updateSprint(dt);
       final holdConsumed = _updateHoldInteraction(p, dt, frame);
       _pickupFloorItem(p);
 
@@ -547,7 +544,7 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
     final snapshot = bridge.latestSnapshot();
     if (snapshot != null) _applySnapshot(snapshot);
     for (final p in players) {
-      _syncSprintEffect(p);
+      p.updateSprint(dt);
     }
     _pushHud();
   }
@@ -798,10 +795,7 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
 
     p.moving = frame.isMoving;
     p.sprinting = p.moving && frame.sprint;
-    if (!p.moving) {
-      _syncSprintEffect(p);
-      return;
-    }
+    if (!p.moving) return;
 
     // Diagonal movement is allowed, but facing is snapped to a cardinal
     // direction so interaction / throwing never target an ambiguous tile.
@@ -820,57 +814,6 @@ class ChaosKitchenGame extends FlameGame with KeyboardEvents {
     if (isBoxFree(nx, p.position.y)) p.position.x = nx;
     final ny = p.position.y + dirY * step;
     if (isBoxFree(p.position.x, ny)) p.position.y = ny;
-    _syncSprintEffect(p);
-  }
-
-  void _syncSprintEffect(Player p) {
-    if (!p.sprinting) {
-      _sprintWindEffects.remove(p.playerIndex)?.removeFromParent();
-      _sprintDirtEffects.remove(p.playerIndex)?.removeFromParent();
-      return;
-    }
-
-    final windAnimation = manifest.effects['sprint_wind']?.animation;
-    if (windAnimation != null) {
-      final current = _sprintWindEffects[p.playerIndex];
-      final angle = _sprintWindAngle(p.facingCardinal);
-      if (current == null) {
-        final effect = GameAnimationEffect(
-          effectId: 'sprint_wind',
-          animation: windAnimation,
-          position: p.position.clone(),
-          effectPriority: 0,
-          angle: angle,
-        );
-        _sprintWindEffects[p.playerIndex] = effect;
-        world.add(effect);
-      } else {
-        current.position.setFrom(p.position);
-        current.angle = angle;
-      }
-    }
-
-    final dirtAnimation = manifest.effects['dirt_sprint']?.animation;
-    if (dirtAnimation != null) {
-      final current = _sprintDirtEffects[p.playerIndex];
-      if (current == null) {
-        final effect = GameAnimationEffect(
-          effectId: 'dirt_sprint',
-          animation: dirtAnimation,
-          position: p.position + Vector2(0, 8),
-          effectPriority: 8,
-        );
-        _sprintDirtEffects[p.playerIndex] = effect;
-        world.add(effect);
-      } else {
-        current.position.setFrom(p.position);
-        current.position.y += 8;
-      }
-    }
-  }
-
-  double _sprintWindAngle(Vector2 facing) {
-    return atan2((facing.x + facing.y) / 2, facing.x - facing.y);
   }
 
   /// Cardinal facing for the current input. When moving diagonally the

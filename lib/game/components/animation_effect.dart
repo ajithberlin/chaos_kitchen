@@ -2,8 +2,7 @@ import 'package:flame/components.dart';
 
 /// A shared non-character animation rendered at a world position.
 ///
-/// Station effects loop while their interaction is active. Sprint wind is
-/// managed by the player movement loop and is removed when sprinting stops.
+/// Station effects loop while their interaction is active.
 class GameAnimationEffect extends SpriteAnimationComponent {
   GameAnimationEffect({
     required this.effectId,

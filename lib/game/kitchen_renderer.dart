@@ -261,21 +261,20 @@ class KitchenRenderer extends PositionComponent
           actor is! ThrownItem) {
         continue;
       }
-      var foot = game.projection.project(actor.x, actor.y);
+      final foot = game.projection.project(actor.x, actor.y);
       var lift = 0.0;
       if (actor is Player) {
         lift = 18;
       } else if (actor is ThrownItem) {
         lift = actor.heightAboveGround;
       } else if (actor is GameAnimationEffect) {
-        if (actor.effectId == 'dirt_sprint') {
-          foot = game.projection.project(actor.x, actor.y - 8);
-        } else {
-          lift = actor.effectId == 'sprint_wind' ? 18 : 27;
-        }
+        lift = 27;
       }
       add(foot.dy, actor.priority, () {
-        if (actor is Player) _chefMarker(canvas, actor, foot);
+        if (actor is Player) {
+          _chefMarker(canvas, actor, foot);
+          actor.trail.render(canvas, foot);
+        }
         canvas.save();
         canvas.translate(foot.dx - actor.x, foot.dy - actor.y - lift);
         actor.renderTree(canvas);
